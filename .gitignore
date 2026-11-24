@@ -1,0 +1,23 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build outputs and dependency caches
+target/
+dist/
+build/
+.deno/
+node_modules/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local agent state / temporary files
+.agents/local/
+.planning/tmp/
