@@ -2,6 +2,11 @@
 
 Status: initial draft, to be refined as content and design decisions are made.
 
+## Project foundation
+
+- **BASE-01** The repository separates backend, frontend, API contracts, shared documentation, infrastructure, and planning artifacts.
+- **BASE-02** Project goals, requirements, roadmap, current state, and agent instructions are version-controlled so work can move between coding agents.
+
 ## First-release goals
 
 - **PORT-01** A visitor can understand the site owner and their focus from the landing page.
@@ -13,12 +18,18 @@ Status: initial draft, to be refined as content and design decisions are made.
 - **PORT-07** Public pages have page titles, descriptions, share metadata, and crawlable URLs.
 - **PORT-08** The frontend and backend can be developed independently and share an explicit API contract.
 - **PORT-09** Local development can run through documented commands and Docker where appropriate.
+- **CMS-01** The owner can authenticate to a private content-management area; public visitors cannot register or access administration functions.
+- **CMS-02** An authenticated owner can create, edit, publish/unpublish, and remove blogs, projects/work, experience/journey entries, and general pages.
+- **CMS-03** CMS content is persisted in PostgreSQL with documented migration and backup expectations.
+- **CMS-04** Public API responses expose published content only; draft and unpublished content remain private.
+- **CMS-05** The public contact details/content can be maintained using Markdown/YAML. Whether the site accepts form submissions remains undecided.
 
 ## Quality goals
 
 - Keep navigation and content structure understandable as new sections are added.
 - Keep public content readable without requiring a visitor account.
 - Avoid publishing private information, secrets, or unreviewed draft content.
+- Require authorization and CSRF protections appropriate to the selected browser authentication model for every CMS write operation.
 - Provide useful loading, empty, and error states wherever data is fetched.
 
 ## Later candidates (not committed for v1)

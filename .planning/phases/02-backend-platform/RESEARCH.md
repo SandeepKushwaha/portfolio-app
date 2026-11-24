@@ -10,7 +10,13 @@ Spring Security's servlet architecture is based on servlet filters and `Security
 
 Official reference: [Spring Security servlet architecture](https://docs.spring.io/spring-security/reference/servlet/architecture.html)
 
-Planning implication: use the framework's security chain and supported authentication integrations. The stated public portfolio scope does not currently create an authentication requirement.
+Planning implication: use the framework's security chain and supported authentication integrations. Owner-only CMS operations require authentication and authorization; public content reads do not. Avoid hand-written credential/token filters.
+
+### Passwords, sessions, and CSRF
+
+Spring Security's `PasswordEncoder` supports adaptive one-way password hashing and recommends tuning its work factor for the actual system. Spring Security also documents session fixation protection. Its servlet support enables CSRF protection by default, including protection for login/logout; state-changing CMS operations must retain CSRF defense when browser cookies carry authentication. OWASP likewise recommends adaptive password hashing rather than plaintext or reversible encryption.
+
+Official references: [Spring Security password storage](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html), [session management](https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html), [CSRF protection](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html), [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 
 ### Spring Boot images, health, and Docker Compose
 
@@ -32,9 +38,9 @@ Official references: [GitHub Actions secure use](https://docs.github.com/en/acti
 
 ## Planning implications
 
-- Design a stateless public API first; no user auth is required for the stated v1 audience.
-- Configure route-level authorization explicitly and deny unintended routes.
-- Use proven Spring Security components for a future OIDC/JWT resource server; do not invent token handling.
+- Separate anonymous public read routes from authenticated owner CMS routes; enforce an owner role and deny unlisted routes.
+- Use Spring Security's supported password encoder/authentication and session facilities; do not invent authentication filters. Keep CSRF protection for cookie-authenticated CMS writes.
+- Defer Google OIDC/JWT and multi-user role architecture until local success and an actual assistant/collaborator use case.
 - Choose layered container images or a multi-stage Dockerfile, expose only required health endpoints, and use Compose health conditions if a database is selected.
 - Make GitHub Actions minimum-permission, protected-environment aware, and provider-specific only after the deployment target is chosen.
 - Keep cross-agent project truth in Git; MCP servers and agent memory are tools, not the authoritative project record.

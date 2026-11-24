@@ -1,10 +1,11 @@
 # Project state
 
-- **Current stage:** planning / pre-implementation
-- **Current focus:** Phase 2 backend architecture and delivery planning
-- **Completed:** initial project brief, requirements draft, roadmap, repository and agent conventions, backend API/security/Docker/GitHub planning baseline, and Antigravity-compatible guidance
-- **Next action:** resolve or explicitly defer the choices in `.planning/phases/02-backend-platform/CONTEXT.md`; then create the Phase 3 backend implementation plan
-- **Open decisions:** see `.planning/PROJECT.md`, `.planning/decisions/`, and the backend phase CONTEXT.md
+- **Current stage:** Phases 1–2 complete / backend implementation not started
+- **Current focus:** Phase 3 — `.planning/phases/03-backend-service/03-01-PLAN.md`
+- **Completed:** backend architecture and request-flow documentation, public/admin OpenAPI draft, API conventions, backend threat model, PostgreSQL CMS/auth ADR, local Docker workflow, GitHub CI/CD plan, GSD project configuration, and Antigravity-compatible agent guidance
+- **Owner decisions captured:** PostgreSQL CMS for blogs/work/experience/projects/pages; one app-managed email/password owner account with server-side session; public contact details maintained in Markdown/YAML; no public registration; hosting deferred until local backend validation passes
+- **Next action:** execute the Phase 3 GSD backend plan. Choose hosting only after local acceptance succeeds.
+- **Open decisions:** detailed content schemas/media storage, contact submissions, and hosting target. Google OIDC/JWT/multiple users remain future options after local success and a collaborator need.
 
 ## Handoff
 

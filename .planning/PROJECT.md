@@ -12,7 +12,7 @@ Create a fast, accessible personal website that makes it easy for visitors to un
 
 ## Initial product boundaries
 
-The first release is a public, mostly read-only website with an owner-maintained content source. It includes a home/intro, about/journey, experience, selected projects/work, blog or writing index and article pages, and contact information or a contact path. Do not assume a public account system, comments, social feed, or elaborate content-management UI is needed for the first release.
+The first release includes public pages for home/intro, about/journey, experience, selected projects/work, blog or writing index and article pages, and contact information. The owner also needs a private login-protected CMS to create and manage portfolio content. There is no public registration, visitor account, comments, or social feed in v1.
 
 ## Growth direction
 
@@ -22,6 +22,9 @@ Later releases may add research notes, lifestyle writing, opinions, topic pages,
 
 - Frontend: React application using Deno for runtime, tasks, and dependency management.
 - Backend: Spring Boot service, containerized with Docker.
+- Persistence: PostgreSQL for CMS-managed portfolio content.
+- Content editing: owner-only CMS for blogs, work/projects, experience, and pages; public contact details may be maintained as Markdown/YAML as requested.
+- Authentication: private owner login is required for CMS operations. V1 uses app-managed email/password with a server-side session; Google OIDC/JWT is deferred until local success and a multi-user need.
 - Repository: monorepo with independently buildable/deployable `frontend/` and `backend/` folders.
 - API: documented shared contract under `contracts/`; avoid frontend/backend assumptions that exist only in one codebase.
 - Operations: local development and production deployment should be container-friendly, with secrets supplied outside version control.
