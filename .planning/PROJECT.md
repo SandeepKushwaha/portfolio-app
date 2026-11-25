@@ -26,13 +26,20 @@ Later releases may add research notes, lifestyle writing, opinions, topic pages,
 - Content editing: owner-only CMS for blogs, work/projects, experience, and pages; public contact details may be maintained as Markdown/YAML as requested.
 - Authentication: private owner login is required for CMS operations. V1 uses app-managed email/password with a server-side session; Google OIDC/JWT is deferred until local success and a multi-user need.
 - Repository: monorepo with independently buildable/deployable `frontend/` and `backend/` folders.
+- Git and delivery: one root Git repository (no nested app `.git` directories), with independent frontend/backend builds, CI jobs, and production container images; root `infra/` owns shared local orchestration and delivery documents.
 - API: documented shared contract under `contracts/`; avoid frontend/backend assumptions that exist only in one codebase.
 - Operations: local development and production deployment should be container-friendly, with secrets supplied outside version control.
+
+## Current v1 decisions
+
+- CMS content is stored in PostgreSQL and served through the Spring Boot API; contact details are maintained in Markdown/YAML and read publicly. V1 does not accept contact submissions.
+- The owner uses application-managed email/password with a server-side session cookie. There is no public registration. Google sign-in/JWT and assistant/editor users are deferred until local success and a real multi-user need.
+- Local backend acceptance must pass before Phase 6 compares hosting options; Phase 6 quality/recovery evidence must also pass before a host is selected.
+- The canonical Git branch, merge/rebase, fix/hotfix, milestone tag, and release tag process is documented in docs/development/git-workflow.md.
 
 ## Open product questions
 
 - Personal name/brand, visual direction, and domain
 - Which projects, roles, achievements, and writing are ready for launch
-- Whether the first content source is static files, a database-backed API, or a hybrid
-- Whether the contact path should be a mail link, form, or both
+- Which media assets are ready for launch and where approved public assets should live
 - Hosting, analytics, privacy, and search requirements
