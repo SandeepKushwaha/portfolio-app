@@ -67,3 +67,21 @@ Use semantic header/nav/main/footer landmarks, skip navigation, ordered headings
 ## Cross-agent source of truth
 
 Read `frontend/README.md`, `.planning/STATE.md`, the active Phase 4/5 plan, the API contract, and `.agents/skills/portfolio-react-deno/SKILL.md`. The official upstream Deno skill covers Deno runtime/package practices; the project skill covers portfolio-specific React/API/security conventions. Keep these tracked in the root Git repository so Codex, Claude Code, Antigravity, and other compatible agents use the same decisions.
+
+## Figma design exploration
+
+The project has a starter design file with public portfolio screens, an owner CMS view, and multiple visual explorations. It is a useful design baseline, but the default theme, exact routes, sample copy, and animation behavior have not been approved as implementation requirements.
+
+- **Figma file:** [Personal Portfolio & CMS - App Design](https://www.figma.com/design/ntZ4eDilmqaodeS6ZOaMHE/Personal-Portfolio-%26-CMS---App-Design)
+- **File key:** `ntZ4eDilmqaodeS6ZOaMHE`
+- The file includes a standard public landing/project/journey/articles/contact set, a trendy dark-labeled landing/projects/CMS exploration, and retro night/day landing explorations. Node links and the offline design notes are in `docs/design/design-system-and-agent-access.md`.
+
+### Preliminary review — 2026-11-25
+
+- The browser canvas preview shows a clear landing sequence: global navigation, hero and calls to action, featured work, recent writing, and footer. Public project, journey, article, contact, and owner CMS frame structures are also present in the file metadata.
+- The frame named `09_TRENDY_DARK_LANDING` currently reads as a light main canvas with dark cards in the available canvas preview. That conflicts with the “dark default” description in the earlier design notes. Treat this as an unresolved visual choice, not a confirmed theme.
+- The desktop frames include illustrative portfolio/project claims, dates, status labels, performance metrics, and a personal address in the CMS mockup. Treat all of these as placeholders until the owner verifies the exact text and approves what may appear publicly. Never implement sample claims as facts.
+- The CMS frame includes a “Database & Backup” navigation item, which is outside the currently planned content-management routes. Confirm scope before implementing it.
+- The visible frames are desktop-sized. Mobile layouts, keyboard/focus states, contrast, reduced-motion behavior, and a separate owner login view remain to be reviewed against PORT-06 and the authentication flow.
+
+Figma MCP screenshot exports were blocked during this review by the account's Starter-plan tool-call limit. The canvas preview and frame metadata support a preliminary structure/content review, but not a full-size visual or motion audit. Complete that audit before Phase 4 implementation and update this section with the approved theme, responsive variants, and verified owner content. Figma's current remote MCP setup is documented at [Figma Help](https://help.figma.com/hc/en-us/articles/39216419318551-Get-started-with-the-Figma-MCP-server).
