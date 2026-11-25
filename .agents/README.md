@@ -8,6 +8,12 @@ The repository is the durable shared memory between agents. Keep project truth i
 
 Keep this content portable and free of credentials. Configure MCP servers locally or through safe project configuration, and document their purpose and setup without committing tokens.
 
+## Shared memory integration
+
+- [Shared-memory setup and policy](../docs/agents/shared-memory.md) describes the canonical source-of-truth order, free/local GitMem option, MCP client setup, and privacy controls.
+- `.agents/mcp_config.json` is an Antigravity workspace MCP configuration for the optional local GitMem server; install the CLI before enabling it in an agent client.
+- Git-tracked `.planning/`, `docs/`, and `contracts/` remain authoritative when retrieved agent memory disagrees.
+
 ## Shared skills
 
 - `skills/deno/` — Deno-authored runtime, package, permission, and toolchain guidance pinned in `skills-lock.json`.

@@ -22,3 +22,5 @@ This repository is the shared source of truth across coding agents. Read these f
 ## Agent interoperability
 
 Use this file as the shared baseline. Antigravity discovers this `AGENTS.md` and `.agents/rules/`; other tools should link to these shared instructions rather than fork project decisions. Skills under `.agents/skills/` should describe repeatable project workflows, not replace the requirements or roadmap.
+
+For optional cross-agent memory, follow [docs/agents/shared-memory.md](docs/agents/shared-memory.md). Treat GitMem as a retrieval aid only: verify recalled claims against code and reviewed project docs, and do not store secrets, private portfolio content, or unreviewed raw transcripts.
