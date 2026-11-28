@@ -64,21 +64,24 @@ Every AI agent must auto-assign work to the matching branch based on `.planning/
 
 ```mermaid
 flowchart TD
-    A[Agent Starts Task] --> B[Read .planning/STATE.md]
-    B --> C[Run git status & git branch]
-    C --> D{Clean Tree & On Correct Branch?}
-    D -- No: Wrong Branch --> E[git switch -c / git switch <correct-branch>]
-    D -- No: Uncommitted --> F[Review diff & commit reviewable units]
-    D -- Yes --> G[Execute Plan Tasks]
+    A["Agent Starts Task"] --> B["Read .planning/STATE.md & ROADMAP.md"]
+    B --> C["Run git status & git branch"]
+    C --> D{"Clean Tree & On Correct Branch?"}
+    D -- "No: Wrong Branch" --> E["git switch -c / git switch <correct-branch>"]
+    D -- "No: Uncommitted" --> F["Review diff & commit reviewable units"]
+    D -- "Yes" --> G["Execute Plan Tasks"]
     F --> G
     E --> G
-    G --> H[Run Verification & Tests]
-    H --> I[Commit with Conventional Message]
-    I --> J{Phase Completed?}
-    J -- Subtask only --> K[Update .planning/STATE.md & continue]
-    J -- Whole Phase --> L[git switch main && git merge --no-ff <phase-branch>]
-    L --> M[git tag -a phase-nn-complete -m '...']
-    M --> N[Update .planning/STATE.md for next phase]
+    G --> H["Run Verification & Test Suite"]
+    H --> I["Commit with Conventional Message\n(feat/fix/docs)"]
+    I --> J["Rebase on Upstream:\ngit fetch && git rebase origin/<target>"]
+    J --> K["Push to Origin & Open GitHub PR/MR"]
+    K --> L["GitHub Actions CI Validates (.github/workflows/ci.yml)"]
+    L --> M{"Scope Complete?"}
+    M -- "Plan Task Complete" --> N["Merge PR/MR to Phase Branch\nUpdate .planning/STATE.md"]
+    M -- "Whole Phase Complete" --> O["Merge Phase PR/MR to main with --no-ff"]
+    O --> P["Create Milestone Tag:\ngit tag -a phase-nn-complete\ngit push origin --tags"]
+    P --> Q["Update .planning/STATE.md & ROADMAP.md for Next Phase"]
 ```
 
 ### Step 1: Automated State Discovery

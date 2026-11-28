@@ -4,6 +4,18 @@ Status: design baseline for review; v1 authentication is app-managed email/passw
 
 ## Boundaries
 
+```mermaid
+flowchart TD
+    REQ["Incoming HTTP Request"] --> CORS["CORS Filter\n(Exact Frontend Origins)"]
+    CORS --> CSRF["CSRF Filter\n(Validate X-CSRF-TOKEN on Unsafe Methods)"]
+    CSRF --> ROUTER{"Route Segregation"}
+
+    ROUTER -->|"/api/v1/public/**"| PUB["Public Endpoints\n- Anonymous Access\n- Filter: status == PUBLISHED\n- Draft Slugs Return 404"]
+    ROUTER -->|"/api/v1/auth/**"| AUTH["Auth Endpoints\n- GET /csrf (Public Token)\n- POST /login (Session Rotation)\n- GET /session (Session Status)\n- POST /logout (Invalidation)"]
+    ROUTER -->|"/api/v1/admin/**"| ADM["Admin CMS Endpoints\n- Requires ROLE_OWNER\n- Draft, Published, Archived Access\n- Audited Writes & State Transitions"]
+    ROUTER -->|"/api/v1/health/**"| HLTH["Health & Probes\n- Liveness & Readiness"]
+```
+
 - Public read routes live under `/api/v1/public`; they return published content only.
 - Owner CMS routes live under `/api/v1/admin`; every operation requires the owner role.
 - V1 login is Spring Security-managed email/password with server-side session. `/api/v1/auth/csrf`, `/api/v1/auth/login`, `/api/v1/auth/session`, and `/api/v1/auth/logout` are auth/session operations, not CMS CRUD resources.
@@ -22,6 +34,19 @@ Status: design baseline for review; v1 authentication is app-managed email/passw
 - Markdown is stored as source text and rendered/sanitized at a defined boundary. Raw HTML is disabled or sanitized with a maintained allowlist before public rendering.
 
 ## HTTP behavior
+
+```mermaid
+flowchart TD
+    EXC["Application Exception Raised"] --> HANDLER["GlobalExceptionHandler\n(@RestControllerAdvice)"]
+
+    HANDLER --> DTO{"Exception Classification"}
+    DTO -->|MethodArgumentNotValid| E400["400 Bad Request\nRFC 7807 ProblemDetail\ncode: 'VALIDATION_ERROR'\nerrors: [{field, message}]"]
+    DTO -->|BadCredentialsException| E401["401 Unauthorized\nRFC 7807 ProblemDetail\ncode: 'UNAUTHORIZED'\ndetail: 'Invalid credentials'"]
+    DTO -->|AccessDeniedException| E403["403 Forbidden\nRFC 7807 ProblemDetail\ncode: 'FORBIDDEN'\ndetail: 'Access denied'"]
+    DTO -->|ResourceNotFoundException| E404["404 Not Found\nRFC 7807 ProblemDetail\ncode: 'NOT_FOUND'\ndetail: 'Resource not found'"]
+    DTO -->|DataIntegrityViolation| E409["409 Conflict\nRFC 7807 ProblemDetail\ncode: 'CONFLICT'\ndetail: 'Slug or constraint conflict'"]
+    DTO -->|Generic Exception| E500["500 Internal Server Error\nRFC 7807 ProblemDetail\ncode: 'INTERNAL_ERROR'\ndetail: 'An unexpected error occurred'"]
+```
 
 - Keep the `/api/v1` prefix until a breaking API requires `/api/v2`; document additive changes.
 - Use `application/problem+json` for errors with `type`, `title`, `status`, `detail` (safe and user-facing), `instance`, stable `code`, and `requestId` extension. Do not return exception names, stack traces, SQL, or provider responses.

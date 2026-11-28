@@ -8,6 +8,31 @@ Planning is complete; frontend implementation has not started. Phase 4 selects t
 
 ## Architecture and boundaries
 
+```mermaid
+flowchart TD
+    subgraph DenoRuntime["Deno 2 Runtime Engine (frontend/)"]
+        SSR["React 19 SSR Server"]
+    end
+
+    subgraph RouteAreas["Frontend Route Areas"]
+        PUB["Public Presentation\n- / (Landing & Profile)\n- /about (About Me)\n- /journey (Experience)\n- /projects (Work)\n- /articles (Writing)\n- /contact (Read-Only)"]
+        ADMIN["Private Owner CMS\n- /admin/login\n- /admin/dashboard\n- /admin/articles, etc."]
+    end
+
+    subgraph APIClient["API Boundary"]
+        CLIENT["Typed OpenAPI Fetch Client\n(contracts/openapi.yaml)"]
+        AUTH_CTX["Auth Context & CSRF Token Manager"]
+    end
+
+    subgraph BackendAPI["Backend Spring Boot API"]
+        API["REST Endpoints (/api/v1/**)"]
+    end
+
+    SSR --> RouteAreas
+    RouteAreas --> APIClient
+    APIClient -->|HTTP with Credentials & CSRF| BackendAPI
+```
+
 - Public routes render crawlable server HTML and consume only anonymous, published-content operations from `contracts/openapi.yaml`.
 - Owner CMS routes call the Spring API with the server-side session cookie and documented CSRF flow. UI route guards supplement, but never replace, backend authorization.
 - The frontend owns presentation, navigation, accessible interaction, and API client mapping. Spring owns authorization, content validation/publication, persistence, and API error semantics.

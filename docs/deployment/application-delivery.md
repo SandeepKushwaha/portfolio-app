@@ -19,6 +19,43 @@ The local stack can run API/database in Docker while the Deno dev server runs on
 
 ## GitHub Actions plan
 
+```mermaid
+flowchart TD
+    REPO["Monorepo Commit / Pull Request (MR)"] --> CI["GitHub Actions CI Pipeline (.github/workflows/ci.yml)"]
+
+    subgraph CIJobs["Parallel CI Validation Jobs"]
+        BE_TEST["Backend Verification\n(Maven Wrapper test & verify)"]
+        FE_TEST["Frontend Lint & Test\n(Deno fmt, lint, check, test)"]
+        OAS_LINT["Contract Lint\n(Redocly CLI on openapi.yaml)"]
+        DOC_BUILD["Docker Image Builds\n(Multi-stage non-root OCI images)"]
+    end
+
+    CI --> BE_TEST
+    CI --> FE_TEST
+    CI --> OAS_LINT
+    CI --> DOC_BUILD
+
+    BE_TEST --> ARTIFACTS["Generate Immutable Artifacts (Commit SHA Tagged)"]
+    FE_TEST --> ARTIFACTS
+    OAS_LINT --> ARTIFACTS
+    DOC_BUILD --> ARTIFACTS
+
+    subgraph PromotionFlow["UAT & Production Promotion Pipeline"]
+        REGISTRY["Container Registry (Immutable Digests)"]
+        UAT_DEPLOY["Deploy to UAT Environment"]
+        UAT_VERIFY["Automated Integration & Smoke Tests"]
+        GATE{"Quality & Owner Approval"}
+        PROD_PROMOTED["Promote Exact Same Digest to PROD\n(Rolling Zero-Downtime Release)"]
+    end
+
+    ARTIFACTS --> REGISTRY
+    REGISTRY --> UAT_DEPLOY
+    UAT_DEPLOY --> UAT_VERIFY
+    UAT_VERIFY --> GATE
+    GATE -->|Approved| PROD_PROMOTED
+    GATE -->|Rejected| HALT["Halt & Fix on Task Branch"]
+```
+
 Keep one root workflow with separate, least-privilege jobs:
 
 1. **Backend:** Maven formatting/build/unit/integration checks; ephemeral PostgreSQL; migration, session/security, and container checks.

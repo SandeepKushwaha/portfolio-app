@@ -56,27 +56,27 @@ These are manually recorded design explorations, not a pixel-verified export fro
   --bg-deep-space: #08090C;
   --bg-surface-glass: rgba(18, 22, 33, 0.75);
   --bg-surface-elevated: rgba(25, 30, 46, 0.90);
-  
+
   /* Borders */
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-glow: rgba(99, 102, 241, 0.50);
-  
+
   /* Brand Accents */
   --accent-indigo: #6366F1;
   --accent-cyan: #06B6D4;
   --accent-violet: #8B5CF6;
   --status-success: #10B981;
   --status-warning: #F59E0B;
-  
+
   /* Typography Colors */
   --text-white: #FFFFFF;
   --text-secondary: #9BA7BC;
   --text-muted: #616B80;
-  
+
   /* Shadows & Elevation */
   --shadow-card: 0px 16px 32px rgba(0, 0, 0, 0.50);
   --shadow-glow: 0px 12px 36px rgba(99, 102, 241, 0.25);
-  
+
   /* Typography Families */
   --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Roboto Mono", "SF Mono", Consolas, monospace;

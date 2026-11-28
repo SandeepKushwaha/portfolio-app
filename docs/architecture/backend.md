@@ -68,6 +68,87 @@ stateDiagram-v2
   ARCHIVED --> DRAFT: owner restores
 ```
 
+### Database Entity-Relationship Diagram (ERD)
+
+Both tables use PostgreSQL 18 UUID primary keys (`gen_random_uuid()`) and strict check constraints:
+
+```mermaid
+erDiagram
+    OWNER_ACCOUNT {
+        uuid id PK "Primary Key"
+        string email UK "Unique Email"
+        string password_hash "BCrypt Hash (12 rounds)"
+        string display_name "Owner Name"
+        timestamp created_at "Creation Timestamp"
+        timestamp updated_at "Update Timestamp"
+    }
+
+    CONTENT_ENTRY {
+        uuid id PK "Primary Key"
+        string content_type "ARTICLE, PROJECT, JOURNEY, PROFILE, PAGE"
+        string slug "Unique per content_type"
+        string status "DRAFT, PUBLISHED, ARCHIVED"
+        string title "Entry Title"
+        jsonb payload "Structured Content Attributes"
+        int sort_order "Display Ordering Index"
+        timestamp published_at "Publication Timestamp"
+        timestamp created_at "Audit Creation"
+        timestamp updated_at "Audit Last Update"
+        string created_by "Audit Actor"
+        string updated_by "Audit Actor"
+    }
+```
+
+### Package & Layered Application Architecture
+
+All backend classes are strictly categorized under the base package `dev.kushwaha.sandeep.portfolio.app`:
+
+```mermaid
+flowchart TD
+    subgraph WebLayer["Controller Layer (dev.kushwaha.sandeep.portfolio.app.controller)"]
+        PUB_C["PublicContentController\n(/api/v1/public/**)"]
+        ADM_C["AdminContentController\n(/api/v1/admin/**)"]
+        AUTH_C["AuthController\n(/api/v1/auth/**)"]
+        CSRF_C["CsrfController\n(/api/v1/auth/csrf)"]
+        HLTH_C["HealthController\n(/api/v1/health/**)"]
+    end
+
+    subgraph SecurityLayer["Security & Filters (security / filter)"]
+        SEC_CFG["SecurityConfig\n(BCrypt, Session Fixation, Role Checks)"]
+        CSRF_F["SpaCsrfTokenFilter\n(CookieCsrfTokenRepository)"]
+    end
+
+    subgraph ServiceLayer["Service Layer (service / service.impl)"]
+        AUTH_S["AuthService / AuthServiceImpl"]
+        CONT_S["ContentService\n(CMS Lifecycle & Published Projections)"]
+        BOOT_CMD["OwnerBootstrapCommand\n(One-Time CLI Provisioning)"]
+    end
+
+    subgraph RepoLayer["Repository Layer (repository)"]
+        OWN_R["OwnerAccountRepository\n(Spring Data JPA)"]
+        CONT_R["ContentEntryRepository\n(Spring Data JPA)"]
+    end
+
+    subgraph EntityLayer["Entity Layer & Database (entity / PostgreSQL 18)"]
+        OWN_E["OwnerAccount Entity\n(UUID PK)"]
+        CONT_E["ContentEntry Entity\n(UUID PK)"]
+        PG_DB[(PostgreSQL 18 Database\n'portfolio-sandeep')]
+    end
+
+    subgraph DtoValidation["DTO, Validation & Exceptions (dto / validation / exception)"]
+        DTOS["DTO Records\n(PublicContentDto, AdminContentDto, ContentInput)"]
+        VAL["Validation\n(@ValidSlug, JSON limits)"]
+        EXC["GlobalExceptionHandler\n(RFC 7807 ProblemDetail)"]
+    end
+
+    WebLayer --> SecurityLayer
+    WebLayer --> DtoValidation
+    WebLayer --> ServiceLayer
+    ServiceLayer --> RepoLayer
+    RepoLayer --> EntityLayer
+    EntityLayer --> PG_DB
+```
+
 The data model will have a common content identity and publication fields (ID, type, slug, title, summary, status, ordering, created/updated/published timestamps, audit actor), with type-specific fields for article/project/experience/profile/page. Exact normalized table layout and media storage are implementation decisions; preserve slug uniqueness and publication-state constraints in PostgreSQL.
 
 Contact data is a separate content source. Example shape, with placeholders only:

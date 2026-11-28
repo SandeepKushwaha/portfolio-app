@@ -14,6 +14,21 @@ This guide provides the quickest, most reliable ways to run the **personal portf
 | **Check service health** | cURL / Browser | Visit [http://localhost:8080/api/v1/health/ready](http://localhost:8080/api/v1/health/ready) |
 | **Stop the services** | Docker Compose | `docker compose -f infra/compose.yaml stop` |
 
+```mermaid
+flowchart TD
+    GOAL{"What is your development goal?"}
+
+    GOAL -->|Run Full Stack Locally| DOCKER_STACK["Method 1: Docker Compose Stack\n`./infra/scripts/initialize-local-database.ps1`\n- Auto-creates DB 'portfolio-sandeep'\n- Applies Flyway migrations\n- Starts PostgreSQL (5438) & Backend (8080)"]
+
+    GOAL -->|Code / Debug with Breakpoints| IDE_RUN["Method 2: IntelliJ IDEA Native Run\n1. Ensure DB running (Native or -DatabaseOnly)\n2. Open PortfolioApplication.java\n3. Click Run (Shift + F10)\n- Auto-loads infra/.env via PostProcessor\n- Instant breakpoints & hot swap"]
+
+    GOAL -->|Terminal CLI / Test Suites| CLI_RUN["Method 3: Maven Terminal Run\n`cd backend; .\\mvnw.cmd spring-boot:run`\nOr test suite:\n`cd backend; .\\mvnw.cmd test`"]
+
+    DOCKER_STACK --> VERIFY["Verify Health Probes:\nGET http://localhost:8080/api/v1/health/ready\n(Should return status: UP, database: UP)"]
+    IDE_RUN --> VERIFY
+    CLI_RUN --> VERIFY
+```
+
 ---
 
 ## Prerequisites Check
