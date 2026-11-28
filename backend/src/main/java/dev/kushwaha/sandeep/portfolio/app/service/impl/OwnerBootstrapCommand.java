@@ -33,6 +33,17 @@ public class OwnerBootstrapCommand implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        // 1. Check for automated environment variable bootstrap (for containerized and local stacks)
+        String envEmail = System.getenv("OWNER_BOOTSTRAP_EMAIL");
+        String envPassword = System.getenv("OWNER_BOOTSTRAP_PASSWORD");
+        if (envEmail != null && envPassword != null && !envEmail.isBlank() && !envPassword.isBlank()) {
+            if (ownerAccountRepository.count() == 0) {
+                bootstrapOwner(envEmail.trim().toLowerCase(), envPassword);
+                log.info("Owner account [{}] automatically bootstrapped from environment configuration.", envEmail.trim().toLowerCase());
+            }
+            return;
+        }
+
         if (args == null || args.length == 0 || !Arrays.asList(args).contains("--bootstrap-owner")) {
             return;
         }
