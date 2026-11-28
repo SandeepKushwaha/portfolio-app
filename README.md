@@ -44,7 +44,7 @@ flowchart TD
     end
 
     subgraph Database["Persistence Layer (infra/)"]
-        PG[(PostgreSQL 18 Database\n'portfolio-sandeep'\nUUID Keys & JSONB Payloads)]
+        PG[("PostgreSQL 18 Database\n'portfolio-sandeep'\nUUID Keys & JSONB Payloads")]
         YAML_RES["contact/contact.yaml\n(Version-Controlled Read-Only Contact)"]
     end
 

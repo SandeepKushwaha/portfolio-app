@@ -21,7 +21,7 @@ flowchart LR
   ReactAdmin -->|/api/v1/auth/* and /api/v1/admin/*| API
   API --> SEC[Spring Security filter chain]
   SEC --> APP[Controllers, validation, services]
-  APP --> PG[(PostgreSQL CMS content)]
+  APP --> PG[("PostgreSQL CMS content")]
   APP --> YAML[Markdown/YAML contact content]
   GH[GitHub Actions] -->|PR checks, separate image builds| IMG[Backend API + Deno SSR OCI images]
   IMG -. deploy only after local checks + host choice .-> HOST[Chosen container host]
@@ -132,7 +132,7 @@ flowchart TD
     subgraph EntityLayer["Entity Layer & Database (entity / PostgreSQL 18)"]
         OWN_E["OwnerAccount Entity\n(UUID PK)"]
         CONT_E["ContentEntry Entity\n(UUID PK)"]
-        PG_DB[(PostgreSQL 18 Database\n'portfolio-sandeep')]
+        PG_DB[("PostgreSQL 18 Database\n'portfolio-sandeep'")]
     end
 
     subgraph DtoValidation["DTO, Validation & Exceptions (dto / validation / exception)"]
@@ -216,7 +216,7 @@ Exact route matrix and threats are documented in [SECURITY.md](../../.planning/p
 flowchart TB
   subgraph Local[Local development]
     Deno[Deno React dev server] -->|exact local origin, credentials| API[Spring Boot container]
-    API -->|private Compose network| DB[(PostgreSQL container + named volume)]
+    API -->|private Compose network| DB[("PostgreSQL container + named volume")]
   end
   PR[GitHub pull request] --> CI[CI: build, contract, DB/security checks, scans]
   CI --> Main[Protected main / reviewed release]
