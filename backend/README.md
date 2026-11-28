@@ -7,6 +7,30 @@ The `backend/` service provides the REST API and Content Management Service (CMS
 - **Build Tool:** Apache Maven Wrapper (`mvnw` / `mvnw.cmd`)
 - **Containerization:** Multi-stage non-root OCI image (`backend/Dockerfile`, runs as UID/GID `10001:10001`)
 
+```mermaid
+flowchart TD
+    subgraph Ingress["Web & Filter Layer"]
+        CTRL["Spring Controllers\n(Public, Admin CMS, Auth, Health, Csrf)"]
+        FILTER["Spring Security Chain\n(BCrypt, Session Fixation, SPA CSRF)"]
+    end
+
+    subgraph ServiceLayer["Service Layer (service / service.impl)"]
+        SVC["ContentService & AuthService\n(CMS Lifecycle & Published Projections)"]
+    end
+
+    subgraph Persistence["Persistence & Storage"]
+        REPO["ContentEntryRepository & OwnerAccountRepository\n(Spring Data JPA)"]
+        DB[(PostgreSQL 18 Database\n'portfolio-sandeep'\nUUID Keys & JSONB Payloads)]
+        YAML["contact/contact.yaml\n(Version-Controlled Read-Only Contact)"]
+    end
+
+    CTRL --> FILTER
+    FILTER --> SVC
+    SVC --> REPO
+    REPO --> DB
+    SVC --> YAML
+```
+
 ---
 
 ## 1. Environment Preparation

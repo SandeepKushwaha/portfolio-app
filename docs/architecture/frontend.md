@@ -4,6 +4,50 @@
 
 ## Responsibility boundary
 
+```mermaid
+flowchart TD
+    subgraph DenoRuntime["Deno 2 Runtime Engine (frontend/)"]
+        SERVER["Deno HTTP Server / SSR Engine"]
+        CONFIG["deno.json & Import Maps"]
+    end
+
+    subgraph ReactApp["React 19 Application Architecture"]
+        ROUTER["Router & Route Shell"]
+
+        subgraph PublicArea["Public Visitor Presentation (/...)"]
+            HOME["Home / Landing Page (/)"]
+            ABOUT["About & Profile (/about)"]
+            JOURNEY["Journey / Experience (/journey)"]
+            PROJECTS["Projects Showcase (/projects)"]
+            ARTICLES["Articles Index & Detail (/articles/*)"]
+            CONTACT["Read-Only Contact (/contact)"]
+        end
+
+        subgraph AdminArea["Protected Owner CMS (/admin/...)"]
+            LOGIN_UI["Owner Login & CSRF Hook"]
+            DASHBOARD["CMS Content Dashboard"]
+            EDITOR["Article/Project/Journey Editor"]
+        end
+
+        subgraph ApiBoundary["Frontend API Client Boundary"]
+            CLIENT["Typed OpenAPI Fetch Client"]
+            CSRF_HANDLER["CSRF Token & Cookie Manager"]
+            ERR_PARSER["RFC 7807 Problem Detail Parser"]
+        end
+    end
+
+    subgraph BackendRemote["Spring Boot Backend Service"]
+        SPRING_API["REST API (/api/v1/**)"]
+    end
+
+    SERVER --> ROUTER
+    ROUTER --> PublicArea
+    ROUTER --> AdminArea
+    PublicArea --> ApiBoundary
+    AdminArea --> ApiBoundary
+    ApiBoundary -->|HTTPS /api/v1/...| SPRING_API
+```
+
 `frontend/` is an independently buildable React application managed by Deno. It presents the public portfolio and private owner CMS, provides route-level loading/error/empty states, and maps API responses into UI view models. `backend/` is a separately buildable Spring Boot API that owns identity, authorization, CSRF validation, content validation/publication, persistence, and canonical API errors. The apps communicate through `contracts/openapi.yaml`; the frontend does not import backend persistence entities or assume undocumented fields.
 
 ## Route areas
@@ -39,6 +83,38 @@ sequenceDiagram
 Use only typed anonymous public operations for public SSR and route loaders. Do not include admin/editor fields, draft content, owner cookies, or CMS responses in public HTML or shared caches. Keep article/page Markdown rendering on the reviewed safe renderer with raw HTML disabled and safe URL handling. A direct URL request must return route content and title/description in initial HTML, not a JS-only shell.
 
 ## Owner authentication and writes
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as Owner Admin Browser
+    participant F as React CMS UI (Client)
+    participant A as Spring Boot API
+    participant D as PostgreSQL Database
+
+    Note over O,A: 1. CSRF Token & Login
+    F->>A: GET /api/v1/auth/csrf
+    A-->>F: Return CSRF token & set XSRF-TOKEN cookie
+    O->>F: Enter credentials (email/password)
+    F->>A: POST /api/v1/auth/login with X-CSRF-TOKEN & Credentials
+    A->>D: Verify owner password hash (BCrypt)
+    A-->>F: Rotate session ID & issue JSESSIONID (HttpOnly/Secure)
+
+    Note over O,A: 2. Session Verification
+    F->>A: GET /api/v1/auth/session
+    A-->>F: {"authenticated":true,"username":"owner"}
+
+    Note over O,A: 3. CMS Content Lifecycle Writes
+    O->>F: Create draft article
+    F->>A: POST /api/v1/admin/articles with X-CSRF-TOKEN & JSESSIONID
+    A->>D: INSERT content_entry (status: DRAFT)
+    A-->>F: 201 Created with Location header
+
+    O->>F: Publish article
+    F->>A: POST /api/v1/admin/articles/{id}/publish with X-CSRF-TOKEN
+    A->>D: UPDATE content_entry SET status = 'PUBLISHED', published_at = now()
+    A-->>F: 200 OK (Published)
+```
 
 The owner signs in with the app-managed email/password account. Spring issues a server-side session cookie; the frontend does not store passwords, session IDs, or CSRF tokens in web storage. Browser requests use credentials only for the exact configured API origin. The client obtains the documented CSRF token and sends it on login and every unsafe write; it refreshes token/session state after authentication/logout according to the backend contract. `401`/`403` route behavior is a UI concern only—the backend must reject unauthorized requests regardless of frontend route guards.
 

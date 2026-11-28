@@ -32,6 +32,27 @@ Install the following tools on your development workstation:
 
 ## 3. First-Time Setup (Step-by-Step)
 
+```mermaid
+flowchart TD
+    START["Developer Onboarding"] --> CLONE["Clone Repo & git switch to Active Branch"]
+    CLONE --> ENV["Configure infra/.env\n(Copy-Item infra/.env.example infra/.env)"]
+    ENV --> WORKFLOW{"Choose Local Run Workflow"}
+
+    WORKFLOW -->|Workflow A: Full Stack| DOCKER["Docker Compose Stack\n(./infra/scripts/initialize-local-database.ps1)"]
+    WORKFLOW -->|Workflow B: IDE Debugging| INTEL["IntelliJ IDEA Native Run\n(PortfolioApplication.java)"]
+    WORKFLOW -->|Workflow C: Terminal CLI| MAVEN["Maven CLI Run\n(cd backend; .\\mvnw.cmd spring-boot:run)"]
+
+    DOCKER --> HEALTH["Verify Health Probes\nGET /api/v1/health & /ready"]
+    INTEL --> HEALTH
+    MAVEN --> HEALTH
+
+    HEALTH --> BOOTSTRAP{"Owner Provisioned?"}
+    BOOTSTRAP -->|No| RUN_BOOT["Bootstrap Owner\nPOST /api/v1/auth/bootstrap"]
+    BOOTSTRAP -->|Yes| LOGIN["Login & Obtain CSRF\nPOST /api/v1/auth/login"]
+    RUN_BOOT --> LOGIN
+    LOGIN --> CMS["Admin CMS Operations & Public Reads"]
+```
+
 ### Step 1: Clone and Inspect Branch
 ```powershell
 # Clone the repository
