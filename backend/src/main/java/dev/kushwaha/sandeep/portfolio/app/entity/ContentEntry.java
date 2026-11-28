@@ -25,7 +25,8 @@ public class ContentEntry {
     private String slug;
 
     @Column(name = "status", nullable = false, length = 32)
-    private String status = "DRAFT";
+    @Enumerated(EnumType.STRING)
+    private Status status = Status.DRAFT;
 
     @Column(name = "title", nullable = false, length = 255)
     private String title;
@@ -78,11 +79,11 @@ public class ContentEntry {
         this.slug = slug;
     }
 
-    public String getStatus() {
+    public Status getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(Status status) {
         this.status = status;
     }
 
@@ -152,5 +153,23 @@ public class ContentEntry {
 
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
+    }
+
+    @PrePersist
+    void initializeTimestamps() {
+        Instant now = Instant.now();
+        if (createdAt == null) createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    void updateTimestamp() {
+        updatedAt = Instant.now();
+    }
+
+    public enum Status {
+        DRAFT,
+        PUBLISHED,
+        ARCHIVED
     }
 }
