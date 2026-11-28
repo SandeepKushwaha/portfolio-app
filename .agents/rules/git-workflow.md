@@ -9,10 +9,12 @@ For every prompt/chat, use the standing coordination protocol in [concurrent-age
 ## 1. Branching Commands Policy
 - **Branch switching and creation:** Always use `git switch` and `git switch -c <branch-name>`. Do not use legacy `git checkout`.
 - **Branch merging & GitHub PR/MR workflow:**
-  - All branch merges into integration branches and `main` proceed via GitHub Pull Requests / Merge Requests (PR/MR).
+  - **MANDATORY GITHUB PR POLICY:** Agents and developers must NEVER perform local `git merge` or directly push commits into integration branches (`codex/phase-*`) or `main`. All merges into integration branches and `main` MUST proceed exclusively via GitHub Pull Requests (PR/MR). Follow [docs/agents/github-pr-mr-guide.md](../../docs/agents/github-pr-mr-guide.md) for required labels (`phase:*`, `scope:*`, `type:*`, `status:*`) and milestone assignment.
+  - Use GitHub CLI (`gh pr create`, `.\scripts\gh-helper.ps1 pr create`, or `./scripts/gh-helper.sh pr create`) to open PRs.
   - Task branches must be rebased on top of their target upstream branch (`origin/<target>`) before opening/updating a PR/MR.
-  - Merges of phase integration branches into `main` must preserve phase boundaries using merge commits (`git merge --no-ff`).
+  - Merges of phase integration branches into `main` must preserve phase boundaries using merge commits (`gh pr merge <pr> --merge` or `git merge --no-ff`).
   - Automated GitHub Actions CI checks (`.github/workflows/ci.yml`) must pass cleanly before any PR/MR is merged.
+  - Once CI checks pass, merge the PR via GitHub (`gh pr merge <pr> --merge`), then switch to the target branch and pull (`git switch <target> && git pull --ff-only`).
 - **Clean state verification:** Before switching branches, always run `git status` to verify there are no uncommitted or untracked conflicting changes.
 
 ## 2. Deep Research & GSD Multi-Agent Interoperability
@@ -25,5 +27,6 @@ For every prompt/chat, use the standing coordination protocol in [concurrent-age
 - **State handoff:** Ensure `.planning/STATE.md` is updated at phase and plan boundaries so any AI agent (Antigravity, Codex, GSD, Claude Code) can seamlessly resume work from the exact same point.
 - **Contract and decision boundaries:**
   - `contracts/openapi.yaml` remains the authoritative contract between Spring Boot backend and React/Deno frontend.
+  - **Automated Postman synchronization:** Whenever any API endpoint is created, updated, or deprecated in `contracts/openapi.yaml`, run `deno run -A scripts/sync-postman.ts` (or `deno task postman:sync` in `frontend/`) to regenerate `contracts/postman/portfolio-backend.postman_collection.json`. CI verifies sync integrity via `git diff --exit-code contracts/postman/`.
   - Durable architecture decisions must be recorded in `.planning/decisions/`.
 - **Atomic reviewable commits:** Commit work in reviewable units corresponding to each plan task using conventional commit messages (`feat(...)`, `fix(...)`, `docs(...)`).

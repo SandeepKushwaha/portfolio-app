@@ -7,10 +7,59 @@ servers:
   - url: http://localhost:8080
     description: Local backend development
 tags:
+  - name: Health
+    description: Service liveness and PostgreSQL readiness probes
   - name: Public
+    description: Public published content reading endpoints
   - name: Authentication
+    description: Owner authentication and session management
   - name: CMS
+    description: Owner content creation, editing, and publishing operations
 paths:
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: Liveness probe
+      description: Verifies that the HTTP service is running independently of external dependencies.
+      operationId: getHealthLiveness
+      responses:
+        '200':
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: UP}
+                  service: {type: string, example: portfolio-backend}
+                required: [status, service]
+  /api/v1/health/ready:
+    get:
+      tags: [Health]
+      summary: Readiness probe
+      description: Verifies database connectivity and Flyway schema migration health.
+      operationId: getHealthReadiness
+      responses:
+        '200':
+          description: Service and database are ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: UP}
+                  database: {type: string, example: UP}
+                required: [status, database]
+        '503':
+          description: Database unreachable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: DOWN}
+                  database: {type: string, example: DOWN}
+                required: [status, database]
   /api/v1/public/profile:
     get:
       tags: [Public]

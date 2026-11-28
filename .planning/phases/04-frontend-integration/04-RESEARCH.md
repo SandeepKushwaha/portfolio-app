@@ -61,7 +61,23 @@ Use router-level data loading/prefetch where selected, with a shared API boundar
 
 ## Package Legitimacy Audit
 
-> The GSD package-legitimacy seam returned `SUS` for every candidate because age, downloads, and repository signals were unavailable in its registry lookup. `npm view` requests did not complete in this environment, so versions, age, download counts, and postinstall metadata could not be verified directly. Official project documentation establishes that each candidate is a real project/package, but the seam's required human-verification checkpoint still applies before installing any candidate. No package should be added during research.
+> **HUMAN VERIFICATION RECORD (Phase 04 Plan 01 Task 1 Checkpoint):**
+> On 2026-11-28, the operator explicitly approved the frontend SSR framework dependency set:
+> - `react@^19.0.0` & `react-dom@^19.0.0` (Core UI runtime)
+> - `react-router@^7.2.0`, `@react-router/dev@^7.2.0`, `@react-router/serve@^7.2.0` (Routing & SSR Engine)
+> - `vite@^6.2.0` (Toolchain & Bundler)
+> - `isbot@^5.1.23` (Crawler detection for SEO streaming)
+> - Runtime: Deno 2 (`deno 2.9.7`) with `"nodeModulesDir": "auto"` and `"jsxImportSourceTypes": "@types/react"`.
+>
+> The tracer implementation confirmed that `deno task check`, `deno task test`, and `deno task build` execute cleanly and serve valid server-rendered HTML at `GET /`.
+>
+> **HUMAN VERIFICATION RECORD (Phase 04 Plan 02 Task 1 Checkpoint):**
+> On 2026-11-28, the operator explicitly approved the OpenAPI type generation strategy:
+> - Package: `openapi-typescript@^7.13.0` (pinned to 7.13.0)
+> - Registry/Source: npm / `github.com/openapi-ts/openapi-typescript`
+> - Execution: `deno run --allow-read --allow-write --allow-env --allow-sys npm:openapi-typescript@^7.13.0 contracts/openapi.yaml -o frontend/app/api/openapi.d.ts`
+> - Verdict: APPROVED for type-only artifact generation (`openapi.d.ts`).
+> - Scope boundary: Pure type generation only; no generated runtime fetch client is added. All HTTP operations remain native Web Fetch boundaries with strict public/owner credential separation and RFC 7807 Problem Details parsing.
 
 | Package | Registry | Age | Downloads | Source Repo | Verdict | Disposition |
 |---|---|---|---|---|---|---|

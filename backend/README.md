@@ -20,7 +20,7 @@ flowchart TD
 
     subgraph Persistence["Persistence & Storage"]
         REPO["ContentEntryRepository & OwnerAccountRepository\n(Spring Data JPA)"]
-        DB[(PostgreSQL 18 Database\n'portfolio-sandeep'\nUUID Keys & JSONB Payloads)]
+        DB[("PostgreSQL 18 Database\n'portfolio-sandeep'\nUUID Keys & JSONB Payloads")]
         YAML["contact/contact.yaml\n(Version-Controlled Read-Only Contact)"]
     end
 
