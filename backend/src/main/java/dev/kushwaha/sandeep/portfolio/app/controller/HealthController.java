@@ -1,4 +1,4 @@
-package com.portfolio.app.api;
+package dev.kushwaha.sandeep.portfolio.app.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

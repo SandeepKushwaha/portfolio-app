@@ -26,6 +26,7 @@ The portfolio needs a private CMS to manage blogs, work/projects, experience, an
 - Account recovery and password reset are launch decisions; do not expose self-service reset without an approved delivery and abuse-control plan.
 - If a second editor is added, revisit identity provider, JWT need, owner/editor roles, invitations, revocation, audit policy, and session/token model.
 - Hosting choice is deliberately delayed until local validation succeeds.
+- Java uses `dev.kushwaha.sandeep.portfolio.app` as its base package, and persisted entity primary keys use UUID. Since V1 may already be applied, the UUID conversion is delivered as a forward Flyway migration rather than editing V1.
 
 ## Alternatives considered
 

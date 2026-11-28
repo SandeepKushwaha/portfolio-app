@@ -8,6 +8,8 @@ Status: design baseline for review; v1 authentication is app-managed email/passw
 - Owner CMS routes live under `/api/v1/admin`; every operation requires the owner role.
 - V1 login is Spring Security-managed email/password with server-side session. `/api/v1/auth/csrf`, `/api/v1/auth/login`, `/api/v1/auth/session`, and `/api/v1/auth/logout` are auth/session operations, not CMS CRUD resources.
 - Keep controller DTOs separate from JPA entities. PostgreSQL is the source of truth for CMS-managed content. Public contact details are configuration content maintained in Markdown/YAML and are not a contact-submission store.
+- Use `dev.kushwaha.sandeep.portfolio.app` as the Java base package. Keep web controllers, services (`service.impl` for implementations), Spring Data repositories, configuration, filters, DTOs, entities, validation, security, utilities, and exceptions in their matching packages. Spring Data repository interfaces do not need hand-written `impl` classes; do not add a custom security filter unless a concrete protocol requires one.
+- Use UUID primary keys for persisted entities and `string`/`uuid` identifiers in OpenAPI. Schema changes after an applied migration must use a new Flyway migration.
 - Public content types: profile/about, journey/experience, projects/work, articles, and general pages. Flexible categories/tags allow future research, lifestyle, and opinion content.
 
 ## Resource and publication rules

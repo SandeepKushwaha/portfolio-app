@@ -1,6 +1,7 @@
-package com.portfolio.app.api;
+package dev.kushwaha.sandeep.portfolio.app;
 
 import org.junit.jupiter.api.BeforeEach;
+import dev.kushwaha.sandeep.portfolio.app.controller.HealthController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
