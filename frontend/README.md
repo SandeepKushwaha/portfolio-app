@@ -4,7 +4,36 @@ The frontend is a React application managed and run with Deno. It is an independ
 
 ## Current status
 
-Planning is complete; frontend implementation has not started. Phase 4 selects the React SSR mode, compatible runtime/tool versions, dependencies, lockfile, and exact Deno task names at its blocking package-review checkpoint. Phase 5 builds the owner-approved portfolio experience. Do not treat commands below as runnable until Phase 4 records them here and in `deno.json`.
+Phase 04 Plan 01 is implemented and verified. The frontend uses **React 19 + React Router 7 (Framework Mode) + Vite 6** running under the **Deno 2** runtime with Web Streams SSR.
+
+## Runnable Deno tasks
+
+All frontend commands run through the Deno toolchain:
+
+```powershell
+cd frontend
+
+# Start local development server with hot-module reload (HMR):
+deno task dev
+
+# Type-check TypeScript files across app/:
+deno task check
+
+# Run automated tests:
+deno task test
+
+# Lint source files:
+deno task lint
+
+# Format code:
+deno task fmt
+
+# Build client and SSR server bundles:
+deno task build
+
+# Start production SSR server:
+deno task start
+```
 
 ## Architecture and boundaries
 

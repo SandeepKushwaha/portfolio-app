@@ -16,8 +16,8 @@ flowchart TD
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 03 (Backend Service) execution is complete and merged to `main` with milestone tag `phase-03-backend-service-complete`. Phase 04 (Frontend Skeleton & Contract Integration) is the next active working stage.
-- **Current focus:** Setup Phase 04 integration branch `codex/phase-04-frontend-integration`, prepare React/Deno SSR scaffolding, generate client types from `contracts/openapi.yaml`, and follow the GitHub PR/MR workflow with automated CI and rebase protocol.
+- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) execution is in progress. Plan 04-01 is completed and verified.
+- **Current focus:** Merge Plan 04-01 (`codex/phase-04/plan-01-scaffold`) into `codex/phase-04-frontend-integration` and proceed to Plan 04-02 (OpenAPI 3.1 Type Generation and Typed API Client).
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete`):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
