@@ -9,4 +9,6 @@ export default [
   route("articles/:slug", "routes/article.$slug.tsx"),
   route("pages/:slug", "routes/page.$slug.tsx"),
   route("contact", "routes/contact.tsx"),
+  route("login", "routes/login.tsx"),
+  route("admin", "routes/admin.tsx"),
 ] satisfies RouteConfig;
