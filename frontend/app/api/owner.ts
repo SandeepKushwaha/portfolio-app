@@ -186,6 +186,9 @@ export async function getAdminContentList(
   );
 }
 
+/** Alias for getAdminContentList */
+export const listAdminContent = getAdminContentList;
+
 /**
  * Get a specific content entry by id.
  */

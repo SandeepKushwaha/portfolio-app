@@ -16,8 +16,8 @@ flowchart TD
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) foundation merged into `main` via GitHub PR #1 (commit `8bba5e8`). Plans 04-01 and 04-02 are completed, verified, containerized, and synchronized with OpenAPI and Postman collections.
-- **Current focus:** Branch off `main` for Plan 04-03 (`codex/phase-04/plan-03-public-routes`) to implement public read routes (Home/Profile, About/Journey, Projects, Articles, YAML Contact) using the typed OpenAPI client.
+- **Current stage:** Phase 04 (Frontend Skeleton & API Integration). Plans 04-01, 04-02, and 04-03 are completed, verified, containerized, synchronized with OpenAPI/Postman, and merged into `codex/phase-04-frontend-integration` via GitHub PR #2.
+- **Current focus:** Plan 04-04 (`codex/phase-04/plan-04-owner-auth-cms`): Owner authentication, CSRF cookie handling, session revalidation, protected admin shell UX, and content management actions.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
