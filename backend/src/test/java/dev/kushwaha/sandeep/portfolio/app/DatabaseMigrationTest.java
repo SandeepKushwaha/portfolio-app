@@ -1,6 +1,6 @@
-package com.portfolio.app;
+package dev.kushwaha.sandeep.portfolio.app;
 
-import com.portfolio.app.api.HealthController;
+import dev.kushwaha.sandeep.portfolio.app.controller.HealthController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
@@ -29,7 +29,7 @@ class DatabaseMigrationTest {
 
     @Container
     @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18-alpine");
 
     @Autowired
     private JdbcTemplate jdbcTemplate;

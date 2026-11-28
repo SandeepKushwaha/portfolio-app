@@ -10,7 +10,7 @@ This guide walks you through opening, configuring, and running the `portfolio-ap
 ## 1. Prerequisites
 
 - **Java JDK:** Java 21 LTS (e.g., Amazon Corretto 21 or Eclipse Adoptium Temurin 21).
-- **PostgreSQL Database:** PostgreSQL 16 or 17 (either locally installed or via Docker Compose).
+- **PostgreSQL Database:** PostgreSQL 18 via Docker Compose (`postgres:18-alpine`).
 - **IDE:** IntelliJ IDEA Community or Ultimate Edition.
 
 ---

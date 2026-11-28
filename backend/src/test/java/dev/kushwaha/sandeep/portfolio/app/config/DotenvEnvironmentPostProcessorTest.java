@@ -1,4 +1,4 @@
-package com.portfolio.app.config;
+package dev.kushwaha.sandeep.portfolio.app.config;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
