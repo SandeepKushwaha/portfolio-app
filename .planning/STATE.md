@@ -16,17 +16,23 @@ flowchart TD
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) execution is in progress. Plans 04-01 and 04-02 are completed and verified.
-- **Current focus:** Merge Plan 04-02 (`codex/phase-04/plan-02-api-client`) into `codex/phase-04-frontend-integration` and proceed to Plan 04-03 (Public read routes: Home/Profile, About/Journey, Projects, Articles, YAML Contact).
+- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) foundation merged into `main` via GitHub PR #1 (commit `8bba5e8`). Plans 04-01 and 04-02 are completed, verified, containerized, and synchronized with OpenAPI and Postman collections.
+- **Current focus:** Branch off `main` for Plan 04-03 (`codex/phase-04/plan-03-public-routes`) to implement public read routes (Home/Profile, About/Journey, Projects, Articles, YAML Contact) using the typed OpenAPI client.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
-  - **Phase 01 (`phase-01-foundation-complete`):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
-  - **Phase 02 (`phase-02-backend-platform-complete`):** Content model, owner auth, CSRF, PostgreSQL schema design, and local Docker delivery specifications.
-  - **Phase 03 (`phase-03-backend-service-complete`):**
+  - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
+  - **Phase 02 (`phase-02-backend-platform-complete` / GitHub Milestone 2):** Content model, owner auth, CSRF, PostgreSQL schema design, and local Docker delivery specifications.
+  - **Phase 03 (`phase-03-backend-service-complete` / GitHub Milestone 3):**
     - Plan 03-01: Spring Boot 3.4.3 + Java 21 foundation, Flyway migrations, health endpoints (`/api/v1/health`, `/api/v1/health/ready`), multi-stage Dockerfile, and Compose.
     - Plan 03-02: Package hierarchy under `dev.kushwaha.sandeep.portfolio.app`, UUID entity keys in JPA/DB/OpenAPI, Spring Security with BCrypt, session fixation protection, CSRF cookie repository and SPA filter, one-time owner bootstrap, AuthController (`/login`, `/session`, `/logout`, `/csrf`), Redocly OpenAPI validation tooling (`.redocly.yaml`, `validate-openapi.ps1/sh`).
     - Plan 03-03: Public read endpoints (`/api/v1/public/**`: profile, contact from YAML, journey, projects, articles, pages), admin CMS endpoints (`/api/v1/admin/{contentType}`: draft creation, get, update, publish, unpublish, archive), JSONB payload serialization and DTO projections, centralized `PUBLISHED` filtering, RFC 7807 `ProblemDetail` error responses.
     - Plan 03-04: Local runtime hardening (multi-stage non-root image with UID 10001, loopback-bound DB port, `.dockerignore`), least-privilege GitHub Actions CI (`.github/workflows/ci.yml`), local recovery procedures with `pg_dump`/`pg_restore`, provider-neutral hosting evaluation criteria, and full acceptance testing.
+  - **Phase 04 In-Progress Foundation (GitHub Milestone 4):**
+    - Plan 04-01: React Router 7 SSR application under Deno 2 with Vite and Web Streams architecture.
+    - Plan 04-02: Typed OpenAPI client, RFC 7807 problem details parsing, CSRF cookie-to-header token handling.
+    - Containerization: Multi-stage frontend Dockerfile, unified multi-service fullstack container with supervisor and health probes.
+    - Contract Sync: 100% deterministic Postman sync script (`scripts/sync-postman.ts`), enforced in CI to eliminate contract drift.
+    - GitHub PR & Milestone Governance: Standardized GitHub Milestones 1–6, multi-dimensional labels taxonomy, automated `scripts/gh-helper.ps1` and `scripts/gh-helper.sh`, comprehensive guide `docs/agents/github-pr-mr-guide.md`. Merged via GitHub PR #1.
 - **Working Tasks (Phase 04):**
   - Task 04-01: React 19 + Deno 2 runtime scaffolding and SSR foundation.
   - Task 04-02: OpenAPI 3.1 type generation and type-safe API client against Spring Boot backend.
