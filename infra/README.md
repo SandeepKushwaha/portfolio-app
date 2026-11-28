@@ -7,7 +7,7 @@ The infrastructure folder owns whole-application orchestration, environment exam
 - `infra/compose.yaml` — local PostgreSQL and Spring Boot services, private Compose network, health checks, named database volume, and a local-only backend port.
 - `infra/.env.example` — placeholder local database and backend configuration. Real `.env` values remain ignored and are never committed.
 - `backend/.dockerignore` — excludes build output, `.git`, local env files, credentials, and editor artifacts from the backend build context.
-- `frontend/Dockerfile` and `frontend/.dockerignore` — Phase 6 production image for the Deno SSR runtime, separate from the backend image. Local frontend development runs through Deno on the host; local Compose currently orchestrates the backend and PostgreSQL.
+- `frontend/Dockerfile` and `frontend/.dockerignore` — multi-stage production image for the React 19 / Deno 2 Web Streams SSR runtime (`infra-frontend-1`), wired into `infra/compose.yaml` with automated health checks on port 3000.
 
 The compose project should start PostgreSQL first and wait for its health check before the backend migrates the schema. The database port should be bound to loopback for optional local database tools; it must not be exposed publicly. The backend should expose only the API port. Destructive local volume reset must be a separate, clearly named command.
 
