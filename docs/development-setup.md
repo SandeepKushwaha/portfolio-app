@@ -148,7 +148,98 @@ Once started, test the service endpoints using PowerShell or curl:
 
 ---
 
-## 6. Team Development Agreements & Git Workflow
+## 6. One-Time Owner Account Bootstrap
+
+When running on a fresh database without any owner account:
+
+```bash
+# Verify bootstrap is required:
+curl -s http://localhost:8080/api/v1/auth/session
+
+# Bootstrap the single owner account:
+curl -s -X POST http://localhost:8080/api/v1/auth/bootstrap \
+  -H "Content-Type: application/json" \
+  -d '{"username":"owner","displayName":"Sandeep Kushwaha","password":"AStrongPassword123!","confirmPassword":"AStrongPassword123!"}'
+```
+
+---
+
+## 7. Authentication, CSRF, Session, and Logout Flow
+
+```bash
+# 1. Fetch CSRF token:
+curl -s -c cookies.txt http://localhost:8080/api/v1/auth/csrf
+
+# 2. Login:
+curl -s -b cookies.txt -c cookies.txt -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -H "X-CSRF-TOKEN: <csrf-token>" \
+  -d '{"username":"owner","password":"AStrongPassword123!"}'
+
+# 3. Verify Session:
+curl -s -b cookies.txt http://localhost:8080/api/v1/auth/session
+
+# 4. Logout:
+curl -s -b cookies.txt -c cookies.txt -X POST http://localhost:8080/api/v1/auth/logout \
+  -H "X-CSRF-TOKEN: <csrf-token>"
+```
+
+---
+
+## 8. Public Content Reads & Admin CMS Lifecycle
+
+- **Public Reads (No auth required):**
+  - `GET /api/v1/public/profile`
+  - `GET /api/v1/public/contact` *(Read-only contact details from YAML; no public form submission endpoint)*
+  - `GET /api/v1/public/articles` *(Paginated)*
+  - `GET /api/v1/public/articles/{slug}`
+  - `GET /api/v1/public/projects` *(Paginated)*
+  - `GET /api/v1/public/journey`
+  - `GET /api/v1/public/pages/{slug}`
+
+- **Admin CMS Lifecycle (Owner auth + CSRF required):**
+  - `POST /api/v1/admin/articles` *(Create draft)*
+  - `PUT /api/v1/admin/articles/{id}` *(Update content)*
+  - `POST /api/v1/admin/articles/{id}/publish` *(Publish content)*
+  - `POST /api/v1/admin/articles/{id}/unpublish` *(Revert to draft)*
+  - `POST /api/v1/admin/articles/{id}/archive` *(Archive)*
+
+---
+
+## 9. Local Backup and Recovery (`pg_dump` and `pg_restore`)
+
+For local disaster recovery and database snapshot verification:
+
+```powershell
+# 1. Logical export using pg_dump from Docker container:
+docker exec -i infra-db-1 pg_dump -U portfolio_user -d portfolio-sandeep -F c -b -v -f /tmp/portfolio-sandeep.dump
+docker cp infra-db-1:/tmp/portfolio-sandeep.dump ./portfolio-sandeep.dump
+
+# 2. Logical restore using pg_restore to Docker container:
+docker cp ./portfolio-sandeep.dump infra-db-1:/tmp/portfolio-sandeep.dump
+docker exec -i infra-db-1 pg_restore -U portfolio_user -d portfolio-sandeep -v --clean --if-exists /tmp/portfolio-sandeep.dump
+```
+
+> [!NOTE]
+> Production backup frequency, retention schedules, and automated recovery targets remain deferred to Phase 6 hosting selection.
+
+---
+
+## 10. Destructive Reset
+
+To completely wipe the local database volume and re-initialize from scratch:
+
+```powershell
+# Stop containers and remove volumes
+docker compose --env-file infra/.env -f infra/compose.yaml down -v
+
+# Re-run initialization
+./infra/scripts/initialize-local-database.ps1
+```
+
+---
+
+## 11. Team Development Agreements & Git Workflow
 
 All contributors and coding agents must follow these agreements:
 
@@ -169,7 +260,7 @@ All contributors and coding agents must follow these agreements:
 
 ---
 
-## 7. Relevant Documentation Links
+## 12. Relevant Documentation Links
 
 - **Deployment to UAT & Prod:** [docs/deployment/uat-prod-deployment-guide.md](deployment/uat-prod-deployment-guide.md)
 - **Monorepo Delivery Architecture:** [docs/deployment/application-delivery.md](deployment/application-delivery.md)

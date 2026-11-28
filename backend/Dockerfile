@@ -21,10 +21,10 @@ RUN java -Djarmode=layertools -jar /workspace/target/*.jar extract
 FROM eclipse-temurin:21-jre-alpine AS runner
 WORKDIR /app
 
-# Create a non-root system user and group for security
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+# Create a dedicated non-root system user and group for security
+RUN addgroup -S -g 10001 appgroup && adduser -S -u 10001 -G appgroup -h /app -s /sbin/nologin appuser
 
-# Copy layered jar dependencies and application classes
+# Copy layered jar dependencies and application classes with non-root ownership
 COPY --from=builder --chown=appuser:appgroup /workspace/target/extracted/dependencies/ ./
 COPY --from=builder --chown=appuser:appgroup /workspace/target/extracted/spring-boot-loader/ ./
 COPY --from=builder --chown=appuser:appgroup /workspace/target/extracted/snapshot-dependencies/ ./
