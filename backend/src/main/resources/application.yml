@@ -6,9 +6,9 @@ spring:
   application:
     name: portfolio-backend
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/portfolio}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/portfolio_db}
     username: ${SPRING_DATASOURCE_USERNAME:portfolio_user}
-    password: ${SPRING_DATASOURCE_PASSWORD:portfolio_secret}
+    password: ${SPRING_DATASOURCE_PASSWORD:Postgre@123}
     driver-class-name: org.postgresql.Driver
     hikari:
       connection-timeout: 30000
