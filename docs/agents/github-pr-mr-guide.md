@@ -116,12 +116,19 @@ Follow Conventional Commits:
 - `docs(workflow): mandate GitHub PR merges and add gh-helper scripts`
 
 ### 5.2 Description Template
-Every PR must include this structured Markdown description:
+Every PR must include this structured Markdown description containing a visual Mermaid diagram:
 
 ```markdown
 ## Summary of Changes
 - Bullet point summary of what was implemented or fixed.
 - Reference to plan task (e.g., Phase 04 Plan 02, Task 1).
+
+## Visual Architecture / Workflow Diagram
+```mermaid
+flowchart LR
+    ComponentA["Component / Module A"] -->|Data / Event| ComponentB["Component / Module B"]
+    ComponentB -->|Store / Response| Target["Target State / API"]
+```
 
 ## Scope & Architectural Impact
 - Frontend / Backend / Contracts changes.
@@ -132,13 +139,25 @@ Every PR must include this structured Markdown description:
 - Contract validation (Redocly lint & Postman sync diff check).
 - Local container or dev server verification.
 
+## Documentation Updates
+- List of documentation files under `docs/` updated with matching diagrams (if applicable).
+
 ## Checklist
 - [x] Branch rebased onto target upstream (`origin/<target>`).
 - [x] Zero merge conflicts.
 - [x] Appropriate labels attached (`phase:*`, `scope:*`, `type:*`).
 - [x] Milestone assigned.
+- [x] Visual Mermaid diagram included in PR body.
+- [x] Corresponding `docs/` files updated with diagrams (if architecture changed).
 - [x] Automated CI checks passing cleanly.
 ```
+
+### 5.3 Mandatory Visual Diagrams & Docs Sync Policy
+
+> [!IMPORTANT]
+> **DIAGRAM INCLUSION & DOCUMENTATION SYNC REQUIREMENT**
+> 1. **Visual Diagram in Every PR:** Every PR body must embed at least one Mermaid diagram (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, or `classDiagram`) illustrating the architecture, interaction lifecycle, or component structure introduced by the changes. Quotes must surround special characters in node labels (e.g., `id["Label (Extra Info)"]`).
+> 2. **Continuous Documentation Sync:** When PRs alter system boundaries, routing patterns, API endpoints, container topology, or security lifecycles, agents must simultaneously update the authoritative documentation in `docs/` with corresponding diagrams. Architecture documentation must never drift from implemented code.
 
 ---
 

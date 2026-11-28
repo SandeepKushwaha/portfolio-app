@@ -9,7 +9,7 @@ For every prompt/chat, use the standing coordination protocol in [concurrent-age
 ## 1. Branching Commands Policy
 - **Branch switching and creation:** Always use `git switch` and `git switch -c <branch-name>`. Do not use legacy `git checkout`.
 - **Branch merging & GitHub PR/MR workflow:**
-  - **MANDATORY GITHUB PR POLICY:** Agents and developers must NEVER perform local `git merge` or directly push commits into integration branches (`codex/phase-*`) or `main`. All merges into integration branches and `main` MUST proceed exclusively via GitHub Pull Requests (PR/MR). Follow [docs/agents/github-pr-mr-guide.md](../../docs/agents/github-pr-mr-guide.md) for required labels (`phase:*`, `scope:*`, `type:*`, `status:*`) and milestone assignment.
+  - **MANDATORY GITHUB PR POLICY:** Agents and developers must NEVER perform local `git merge` or directly push commits into integration branches (`codex/phase-*`) or `main`. All merges into integration branches and `main` MUST proceed exclusively via GitHub Pull Requests (PR/MR). Follow [docs/agents/github-pr-mr-guide.md](../../docs/agents/github-pr-mr-guide.md) for required labels (`phase:*`, `scope:*`, `type:*`, `status:*`), milestone assignment, mandatory visual Mermaid diagrams in PR bodies, and continuous documentation sync in `docs/`.
   - Use GitHub CLI (`gh pr create`, `.\scripts\gh-helper.ps1 pr create`, or `./scripts/gh-helper.sh pr create`) to open PRs.
   - Task branches must be rebased on top of their target upstream branch (`origin/<target>`) before opening/updating a PR/MR.
   - Merges of phase integration branches into `main` must preserve phase boundaries using merge commits (`gh pr merge <pr> --merge` or `git merge --no-ff`).
