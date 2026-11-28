@@ -16,8 +16,8 @@ flowchart TD
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration). Plans 04-01, 04-02, 04-03, and 04-04 are completed, verified, containerized, synchronized with OpenAPI/Postman, and merged into `codex/phase-04-frontend-integration` via GitHub PRs #2 and #3.
-- **Current focus:** Plan 04-05 (`codex/phase-04/plan-05-local-orchestration`) and Plan 04-06 (`codex/phase-04/plan-06-acceptance-verification`): Local multi-service orchestration (Frontend + Backend + PostgreSQL 18), fullstack container verification, and Phase 4 whole-package acceptance.
+- **Current stage:** Phase 04 (Frontend Skeleton & API Integration). Plans 04-01, 04-02, 04-03, 04-04, and the containerized auth/bootstrap/CORS fix are completed, verified, containerized, synchronized with OpenAPI/Postman, and merged into `codex/phase-04-frontend-integration` via GitHub PRs #1, #2, #3, and #4.
+- **Current focus:** Plan 04-05 (`codex/phase-04/plan-05-local-orchestration`) and Plan 04-06 (`codex/phase-04/plan-06-acceptance-verification`): Local multi-service orchestration (Frontend + Backend + PostgreSQL 18), fullstack container verification, and Phase 4 whole-package acceptance before final merge into `main`.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
