@@ -14,6 +14,7 @@ The compose project should start PostgreSQL first and wait for its health check 
 ## Environments and secrets
 
 - **Local:** Compose provides PostgreSQL and the backend. A developer bootstraps one owner account with a unique local password. No default credentials are committed.
+- **Local database:** PostgreSQL 18 (`postgres:18-alpine`) hosts the `portfolio-sandeep` application database. `infra/scripts/initialize-local-database.ps1` creates that database idempotently for an existing named volume and starts the backend; Flyway creates the planned tables. PostgreSQL 17 is installed locally but PostgreSQL 18 is the newest installed version selected for this project.
 - **CI:** GitHub Actions uses independent backend, frontend, and API-contract jobs in the root repository. Backend jobs start an ephemeral PostgreSQL service/container; frontend jobs run pinned Deno checks. Shared contract, workflow, and infra changes trigger the relevant cross-app checks. CI does not receive production credentials.
 - **Production:** intentionally unspecified until Phase 3 local backend acceptance and Phase 6 whole-application quality/recovery evidence pass. Select container host, registry, database, domain/TLS, runtime secrets, backups, and rollback at the Phase 6 hosting checkpoint.
 

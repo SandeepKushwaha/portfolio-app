@@ -8,7 +8,7 @@ Implement the first runnable Spring Boot service for the portfolio: public publi
 
 - Spring Boot servlet application; Java and framework versions must be selected from the current supported compatibility matrix when implementation begins.
 - Maven is the planned build tool; include Maven Wrapper so local and CI builds use the same tool version.
-- PostgreSQL is the CMS database; all schema changes are versioned migrations.
+- PostgreSQL 18 is the local CMS database engine (newest version installed locally); local application database is `portfolio-sandeep`. All schema changes are versioned Flyway migrations; the backend applies the planned tables on startup after database creation.
 - One app-managed owner account for v1; no public registration or password reset in this phase.
 - Server-side session cookie, Spring Security's standard authentication/session/CSRF components, adaptive password hashing, and no custom authentication filter.
 - Public APIs return published content only. Admin APIs require `OWNER` and can read/write drafts.

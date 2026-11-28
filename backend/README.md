@@ -19,14 +19,14 @@ The `backend/` service provides the REST API and Content Management Service for 
    *(The backend automatically loads `infra/.env` through `DotenvEnvironmentPostProcessor`).*
 
 2. **Run Application:**
-   - **From IntelliJ IDEA:** Open `src/main/java/com/portfolio/app/PortfolioApplication.java` and click **Run** (`Shift + F10`).
+   - **From IntelliJ IDEA:** Open `src/main/java/dev/kushwaha/sandeep/portfolio/app/PortfolioApplication.java` and click **Run** (`Shift + F10`).
    - **From Terminal:**
      ```powershell
      .\mvnw.cmd spring-boot:run
      ```
    - **From Docker Compose (Full Stack):**
      ```powershell
-     docker compose --env-file ../infra/.env -f ../infra/compose.yaml up -d
+     ..\infra\scripts\initialize-local-database.ps1
      ```
 
 3. **Run Tests:**

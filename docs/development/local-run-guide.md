@@ -8,8 +8,8 @@ This guide provides the quickest, most reliable ways to run the **personal portf
 
 | I want to... | Best Method | Command / Action |
 |---|---|---|
-| **Start everything with 1 command** | Docker Compose | `docker compose --env-file infra/.env -f infra/compose.yaml up -d` |
-| **Develop / Debug in IDE** | IntelliJ IDEA | Open [PortfolioApplication.java](file:///c:/Users/sande/OneDrive/Projects/MyProjects/portfolio-app/backend/src/main/java/com/portfolio/app/PortfolioApplication.java) and click **Run (▶)** |
+| **Initialize and start the stack** | PowerShell + Docker Compose | `./infra/scripts/initialize-local-database.ps1` |
+| **Develop / Debug in IDE** | IntelliJ IDEA | Open `backend/src/main/java/dev/kushwaha/sandeep/portfolio/app/PortfolioApplication.java` and click **Run (▶)** |
 | **Run from PowerShell / Terminal** | Maven Wrapper | `cd backend; .\mvnw.cmd spring-boot:run` |
 | **Check service health** | cURL / Browser | Visit [http://localhost:8080/api/v1/health/ready](http://localhost:8080/api/v1/health/ready) |
 | **Stop the services** | Docker Compose | `docker compose -f infra/compose.yaml stop` |
@@ -32,14 +32,14 @@ This method starts both **PostgreSQL 18** and the **Spring Boot backend** inside
 ### 1. Start the stack
 Open PowerShell in the project root:
 ```powershell
-docker compose --env-file infra/.env -f infra/compose.yaml up -d
+./infra/scripts/initialize-local-database.ps1
 ```
 
 ### 2. Verify container health
 ```powershell
 docker compose --env-file infra/.env -f infra/compose.yaml ps
 ```
-Both containers will report `(healthy)`:
+The script creates `portfolio-sandeep` if it does not already exist, starts the backend, and Flyway applies the planned tables. Both containers should report `(healthy)`:
 - `infra-db-1`: PostgreSQL 18 on internal network + port `5438` on host.
 - `infra-backend-1`: Spring Boot API on port `8080`.
 
@@ -64,11 +64,11 @@ docker compose -f infra/compose.yaml down
 This method runs the Spring Boot application natively on your workstation for instant code reload, breakpoint debugging, and fast tests.
 
 ### 1. Database Connection
-Ensure PostgreSQL 18 is running. You have two options:
+Ensure PostgreSQL 18 is running and `portfolio-sandeep` exists. Flyway creates application tables when Spring Boot starts. You have two options:
 - **Option A (Local Windows Service):** Your native `postgresql-x64-18` service on port `5433` is already configured in `infra/.env`.
 - **Option B (Docker DB Container):** Start only the database container:
   ```powershell
-  docker compose --env-file infra/.env -f infra/compose.yaml up -d db
+  ./infra/scripts/initialize-local-database.ps1 -DatabaseOnly
   ```
 
 ### 2. Open and Run in IntelliJ IDEA
@@ -76,7 +76,7 @@ Ensure PostgreSQL 18 is running. You have two options:
 2. Verify SDK is set to **Java 21**:
    - Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> ➔ **Project Settings** ➔ **Project** ➔ SDK: **Java 21**.
 3. In the Project Explorer, open:
-   `backend/src/main/java/com/portfolio/app/PortfolioApplication.java`
+   `backend/src/main/java/dev/kushwaha/sandeep/portfolio/app/PortfolioApplication.java`
 4. Click the **green Play button (▶)** in the left gutter next to `public static void main` (or press <kbd>Shift</kbd> + <kbd>F10</kbd>).
 
 > [!TIP]

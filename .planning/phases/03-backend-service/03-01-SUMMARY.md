@@ -39,3 +39,7 @@
 - Commit Plan 01 changes to `codex/phase-03/plan-01-schema`.
 - Merge `codex/phase-03/plan-01-schema` into `codex/phase-03-backend-service`.
 - Proceed to Plan 03-02 (`03-02-PLAN.md`): Server-side session authentication, CSRF protection, and owner login endpoints.
+
+## Local Database Follow-up
+
+ADR 0003 supersedes the original local database default: use PostgreSQL 18 (the newest locally installed major) and database `portfolio-sandeep`. `infra/scripts/initialize-local-database.ps1` safely creates this database inside an existing named volume, then starts the backend so Flyway applies schema migrations. This follow-up does not alter or remove the previous database.

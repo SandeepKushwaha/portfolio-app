@@ -38,21 +38,21 @@ Start-Process "C:\Users\sande\AppData\Local\Programs\IntelliJ IDEA Community Edi
 
 The application requires PostgreSQL for Flyway migrations and schema validation. You have two options:
 
-### Option 1: Native Local PostgreSQL (Port 5432 / 5433)
-You already have local PostgreSQL services running on your machine (`postgresql-x64-17` on port 5432 and `postgresql-x64-18` on port 5433).
+### Option 1: Native Local PostgreSQL 18 (Port 5433)
+PostgreSQL 17 and 18 are installed locally. Use PostgreSQL 18, the newest installed version, for this project.
 
 1. Connect to PostgreSQL using `psql` or pgAdmin / DBeaver:
    ```powershell
-   & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -p 5432
+   & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -p 5433 -d postgres
    ```
-2. Create the portfolio database and user matching default configuration:
+2. Create the project role/database if missing, set its local password when prompted, then make it database owner:
    ```sql
-   CREATE DATABASE portfolio;
-   CREATE USER portfolio_user WITH ENCRYPTED PASSWORD 'portfolio_secret';
-   GRANT ALL PRIVILEGES ON DATABASE portfolio TO portfolio_user;
-   ALTER DATABASE portfolio OWNER TO portfolio_user;
+   SELECT 'CREATE ROLE portfolio_user LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'portfolio_user') \gexec
+   SELECT format('CREATE DATABASE %I OWNER %I', 'portfolio-sandeep', 'portfolio_user') WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'portfolio-sandeep') \gexec
+   ALTER DATABASE "portfolio-sandeep" OWNER TO portfolio_user;
+   \password portfolio_user
    ```
-   *(Or if using your existing `postgres` user, pass environment variables as shown in Section 4).*
+   Flyway creates and evolves the application tables when the backend starts. Do not create those tables manually.
 
 ---
 
@@ -62,9 +62,10 @@ If Docker Desktop is running, start the pre-configured database container with o
 # Copy environment template if not already present
 Copy-Item infra/.env.example infra/.env
 
-# Start only the PostgreSQL database container in the background
-docker compose --env-file infra/.env -f infra/compose.yaml up -d db
+# Ensure PostgreSQL and the app database exist without starting the backend container
+./infra/scripts/initialize-local-database.ps1 -DatabaseOnly
 ```
+For a natively running Spring Boot process using the Docker database, set `POSTGRES_PORT=5438` and `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5438/portfolio-sandeep` in `infra/.env`; Compose publishes the database on host port 5438.
 
 To stop the database container when finished:
 ```powershell
@@ -75,16 +76,18 @@ docker compose -f infra/compose.yaml stop db
 
 ## 4. Starting the Application
 
+Set `POSTGRES_DB=portfolio-sandeep` and update the database suffix in `SPRING_DATASOURCE_URL` in your ignored `infra/.env` before running natively. Keep the password local and out of Git.
+
 ### Option A: From IntelliJ IDEA (Recommended for Debugging)
-1. In the Project Explorer, expand `backend/src/main/java/com/portfolio/app`.
-2. Locate [PortfolioApplication.java](file:///c:/Users/sande/OneDrive/Projects/MyProjects/portfolio-app/backend/src/main/java/com/portfolio/app/PortfolioApplication.java).
+1. In the Project Explorer, expand `backend/src/main/java/dev/kushwaha/sandeep/portfolio/app`.
+2. Locate `PortfolioApplication.java` in that package.
 3. Right-click anywhere in the file and click **Run 'PortfolioApplication'** (or press `Shift + F10`).
 4. **Custom Database Credentials (Optional):**
    If your local PostgreSQL has a custom password, edit the Run Configuration:
    - Click **Run -> Edit Configurations...**
    - Under **Environment variables**, add:
      ```
-     SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/portfolio;SPRING_DATASOURCE_USERNAME=postgres;SPRING_DATASOURCE_PASSWORD=your_password
+     SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/portfolio-sandeep;SPRING_DATASOURCE_USERNAME=portfolio_user;SPRING_DATASOURCE_PASSWORD=<your-local-password>
      ```
    - Click **Apply** and re-run.
 

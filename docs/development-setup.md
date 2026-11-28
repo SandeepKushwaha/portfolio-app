@@ -64,20 +64,20 @@ POSTGRES_PORT=5433
 POSTGRES_HOST_PORT=5438
 
 # Authentication & Database Identity
-POSTGRES_DB=portfolio_db
+POSTGRES_DB=portfolio-sandeep
 POSTGRES_USER=portfolio_user
-POSTGRES_PASSWORD=Postgre@123
+POSTGRES_PASSWORD=<set-a-local-only-password>
 
 # Spring JDBC URL & Connection URI
-SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/portfolio_db
-DATABASE_URL=postgresql://portfolio_user:Postgre@123@localhost:5433/portfolio_db?sslmode=disable
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/portfolio-sandeep
+DATABASE_URL=postgresql://portfolio_user:<url-encoded-local-password>@localhost:5433/portfolio-sandeep?sslmode=disable
 
 # Application HTTP Port
 SERVER_PORT=8080
 ```
 
 > [!NOTE]
-> The backend includes a custom `DotenvEnvironmentPostProcessor` that automatically discovers `infra/.env`. Changing any property in `infra/.env` (such as `POSTGRES_PORT` or `POSTGRES_DB`) automatically cascades to both your local Spring Boot instance and Docker Compose!
+> The backend includes a custom `DotenvEnvironmentPostProcessor` that automatically discovers `infra/.env`. Native runs need an existing `portfolio-sandeep` database and a matching database suffix in `SPRING_DATASOURCE_URL`. Compose uses the same database name; the initializer handles volumes created before this database was added.
 
 ---
 
@@ -88,8 +88,8 @@ You can run the backend using any of the following three workflows:
 ### Workflow A: Full Docker Compose Stack (Easiest)
 Starts both PostgreSQL 18 and the Spring Boot backend inside Docker:
 ```powershell
-# Start database and backend in the background
-docker compose --env-file infra/.env -f infra/compose.yaml up --build -d
+# Create portfolio-sandeep if needed, start the backend, and apply Flyway migrations
+./infra/scripts/initialize-local-database.ps1
 
 # Check service health status
 docker compose --env-file infra/.env -f infra/compose.yaml ps
@@ -105,9 +105,10 @@ docker compose -f infra/compose.yaml stop
 ---
 
 ### Workflow B: In IntelliJ IDEA (Recommended for Debugging)
+Create `portfolio-sandeep` first using the native PostgreSQL or `-DatabaseOnly` Compose instructions in the backend local guide. Flyway creates/evolves `owner_account` and `content_entry` on startup; future tables are added through migrations.
 1. Launch IntelliJ IDEA and open the `backend/` directory as a Maven project (or select `backend/pom.xml`).
 2. Verify SDK: Go to **File -> Project Structure** (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>) and select **Java 21**.
-3. Locate `src/main/java/com/portfolio/app/PortfolioApplication.java`.
+3. Locate `src/main/java/dev/kushwaha/sandeep/portfolio/app/PortfolioApplication.java`.
 4. Right-click the `main` method and click **Run 'PortfolioApplication'** (<kbd>Shift</kbd> + <kbd>F10</kbd>).
 5. The application will automatically detect `infra/.env`, run Flyway migrations against your PostgreSQL instance, and bind to `http://localhost:8080`.
 
