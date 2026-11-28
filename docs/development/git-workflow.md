@@ -2,6 +2,28 @@
 
 This repository uses protected main with short-lived phase, task, fix, and hotfix branches. There is no permanent develop branch. GSD plans and validation artifacts define scope; branch names point back to that work.
 
+```mermaid
+flowchart TD
+    MAIN["Protected 'main' Branch"]
+    PHASE["Phase Integration Branch\n(e.g., codex/phase-04-frontend-integration)"]
+    TASK["Short-Lived Task Branch\n(e.g., codex/phase-04/plan-01-scaffold)"]
+    CI["GitHub Actions CI (.github/workflows/ci.yml)\n- Maven Verify\n- OpenAPI Lint\n- Docker Build"]
+    PR["GitHub Pull Request / Merge Request (MR)\n(Code Review + Green CI Checks)"]
+    TAG["Immutable Milestone Tag\n(e.g., phase-04-frontend-integration-complete)"]
+
+    MAIN -->|git switch -c codex/phase-nn-...| PHASE
+    PHASE -->|git switch -c codex/phase-nn/plan-...| TASK
+    TASK -->|Implement atomic commits| TASK
+    TASK -->|git fetch && git rebase origin/phase| TASK
+    TASK -->|git push -u origin task-branch| PR
+    PR --> CI
+    CI -->|Pass| PR
+    PR -->|Squash / Rebase & Merge via GitHub MR/PR| PHASE
+    PHASE -->|Phase Complete: Open PR to main| PR
+    PR -->|git merge --no-ff via GitHub PR/MR| MAIN
+    MAIN -->|git tag -a phase-nn-complete| TAG
+```
+
 ## Branch map by phase
 
 Create a phase branch when execution begins, not while plans are only being reviewed. Completed historical phases are not retroactively branched.
@@ -90,15 +112,39 @@ git switch codex/phase-03-backend-service
 git merge --no-ff origin/main
 ~~~
 
-## Review and merge
+## Review and merge (GitHub PR/MR Workflow)
 
-1. Open a pull request from the task branch to its active phase branch, or from the phase branch to protected main when the phase is ready.
-2. Confirm the PR names the GSD plan/requirements, includes a focused diff, updates docs/contracts where needed, and records validation results.
-3. Require CI and security checks to pass. Review workflows, migrations, contracts, and auth changes carefully.
-4. Squash-merge a single task branch into its phase branch. Merge the completed phase branch into main with a merge commit so the phase boundary remains visible.
-5. Delete a merged short-lived task branch after the merge is verified. Keep protected main; do not delete an active phase branch before its final merge.
+All branch integrations into phase integration branches and `main` must proceed via GitHub Pull Requests / Merge Requests (PR/MR). Direct unreviewed pushes to `main` are disallowed.
 
-When a phase has no independent work, skip task branches and commit its GSD tasks directly on the phase integration branch. Do not create empty branches just to follow the table.
+### Pull Request & Merge Request Protocol
+1. **Rebase Before Submitting MR/PR:**
+   Always rebase your local task branch onto the latest `origin/<target-branch>` before pushing and opening the PR/MR.
+   ```powershell
+   git fetch origin
+   git switch codex/phase-04/plan-01-scaffold
+   git rebase origin/codex/phase-04-frontend-integration
+   git push -u origin codex/phase-04/plan-01-scaffold
+   ```
+2. **Open the GitHub Pull Request (MR):**
+   - Provide a concise title identifying the phase and plan: `feat(frontend): scaffold React/Deno app structure`.
+   - Link the PR description to the GSD plan (`.planning/phases/.../PLAN.md`) and requirements.
+   - List key changes, affected files, and verification steps.
+3. **Automated CI Status Checks:**
+   - GitHub Actions CI (`.github/workflows/ci.yml`) runs automatically on push/PR.
+   - All status checks must pass:
+     - `Backend Test & Verification` (`mvnw verify`)
+     - `OpenAPI 3.1 Specification Lint` (Redocly CLI)
+     - `Backend Docker Image Build` (`docker build`)
+4. **GitHub Merge Strategies:**
+   - **Task branch into Phase branch:** Rebase & Merge or Squash & Merge (keeps task commits clean).
+   - **Phase branch into `main`:** Merge Commit (`--no-ff`) to preserve the clear phase boundary in git history.
+   - GitHub auto-merge (`gh pr merge --auto --rebase` or via GitHub web UI) can be enabled once review and CI requirements pass.
+5. **Post-Merge Cleanup:**
+   - Delete the remote and local task branch after merge verification:
+     ```powershell
+     git branch -d codex/phase-04/plan-01-scaffold
+     git push origin --delete codex/phase-04/plan-01-scaffold
+     ```
 
 ## Fix and hotfix flow
 

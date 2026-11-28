@@ -32,7 +32,7 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 
 ## Phase 3 — Backend service foundation
 
-- **Status:** NEXT
+- **Status:** COMPLETE
 - Implement the Spring Boot public/admin APIs, PostgreSQL content model, owner login, security baseline, Docker workflow, and CI checks.
 - After local backend checks pass, record acceptance evidence and hand off to frontend integration. Phase 6 owns the hosting decision after whole-application quality/recovery checks; production setup follows only after an explicit selection.
 - **Done when:** public API routes and operational controls meet the backend plan's acceptance criteria.
@@ -41,10 +41,12 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 - **Plans:** `phases/03-backend-service/03-01-PLAN.md` → `03-02-PLAN.md` → `03-03-PLAN.md` → `03-04-PLAN.md`
 - **Validation:** `phases/03-backend-service/03-VALIDATION.md`
 - **Review:** `phases/03-backend-service/PLAN-REVIEW.md`
+- **Completed in:** `phases/03-backend-service/03-01-SUMMARY.md`, `phases/03-backend-service/03-02-SUMMARY.md`, `phases/03-backend-service/03-03-SUMMARY.md`, and `phases/03-backend-service/03-04-SUMMARY.md`
+- **Milestone tag:** `phase-03-backend-service-complete`
 
 ## Phase 4 — Frontend skeleton and API integration
 
-- **Status:** PLANNED
+- **Status:** NEXT (Active Working Stage)
 - Add the React/Deno public site and private owner CMS interface as independently runnable frontend areas.
 - Integrate public and authenticated admin flows against the shared API contract and document whole-app local orchestration.
 - **Done when:** public visitors can browse published content and the owner can sign in and manage content locally.

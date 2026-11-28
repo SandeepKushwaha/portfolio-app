@@ -1,71 +1,151 @@
-# Shared memory for coding agents
+# Planner & Agent Shared Space Architecture and Memory
 
-## Decision
+This document defines the shared space, coordination protocol, roadmap status, and GitHub PR/MR workflow for all autonomous and interactive coding agents (Antigravity, Codex, GSD Planner, Claude Code, and Gemini CLI).
 
-Use Git-tracked project documents as the source of truth and add **GitMem (`dev-boz/gitmem`) local mode** as an optional memory assistant for Codex, Claude Code, Antigravity, Gemini CLI, and other MCP-capable tools. The workspace MCP entry is in `.agents/mcp_config.json` for Antigravity. It starts the locally installed `gitmem mcp` stdio server.
+---
 
-This is a project-tooling integration. It is not part of the portfolio runtime, backend Docker Compose stack, PostgreSQL schema, or application CI/CD.
+## 1. Multi-Agent Shared Space Architecture
 
-The upstream GitMem project is MIT-licensed and its local mode stores memory in a separate `~/.umx` directory, uses local SQLite/FTS search, supports Codex session capture, and does not require an API key. It currently describes itself as alpha; remote/hybrid GitHub governance and provider-backed review are experimental. Review the project status and source before upgrading. [GitMem repository](https://github.com/dev-boz/gitmem)
+All coding agents operating on this repository share a single source of truth grounded in Git-tracked files, augmented by optional local MCP memory (`gitmem`).
 
-## Source-of-truth order
+```mermaid
+flowchart TD
+    subgraph Agents["Autonomous & Interactive Coding Agents"]
+        AGY["Antigravity Agent"]
+        CDX["Codex CLI / IDE"]
+        GSD["GSD Planner"]
+        CLC["Claude Code / Others"]
+    end
 
-1. Implemented code, tests, and the OpenAPI contract describe current behavior.
-2. `.planning/`, `docs/`, and `contracts/` hold reviewed project decisions and plans.
-3. GitMem is a retrieval aid for prior work; it may be stale, incomplete, or wrong.
-4. Chat transcripts and model-generated recollections are not durable project decisions.
+    subgraph SharedSpace["Shared Repository Workspace (Source of Truth)"]
+        STATE[".planning/STATE.md\n(Live Execution Handoff)"]
+        ROADMAP[".planning/ROADMAP.md\n(Milestones & Scope)"]
+        CONTRACT["contracts/openapi.yaml\n(Authoritative API Contract)"]
+        DECISIONS[".planning/decisions/\n(Durable ADRs)"]
+        PHASE_DOCS[".planning/phases/\n(Plans, Research, Summaries)"]
+        CODE["Application Source Code\n(backend/ & frontend/)"]
+    end
 
-When memory conflicts with code or reviewed docs, follow the canonical source and correct or retire the stale memory. Link memory claims to a repository path, commit, or other evidence when possible.
+    subgraph MemoryLayer["Local Agent Memory (Retrieval Aid)"]
+        GITMEM["GitMem Local MCP\n(SQLite/FTS ~/.umx)"]
+        TRANSCRIPTS["Session Contexts & Handoffs"]
+    end
 
-## Free/local setup
+    subgraph GitHubRemote["GitHub Cloud Platform"]
+        PR_MR["GitHub Pull Requests / Merge Requests"]
+        GHA["GitHub Actions CI (.github/workflows/ci.yml)"]
+        REMOTE_BRANCHES["Protected Branches (main, codex/**)"]
+    end
 
-Requirements: Python 3.11 or newer and Git. Use an isolated Python tool environment (for example `pipx` or `uv tool`) rather than adding GitMem dependencies to the Spring Boot or Deno applications. The upstream install is currently documented as:
+    AGY <--> STATE
+    CDX <--> STATE
+    GSD <--> STATE
+    CLC <--> STATE
 
-```powershell
-python -m pip install git+https://github.com/dev-boz/gitmem.git
-gitmem init
-gitmem init-project --cwd .
-gitmem status --cwd .
-gitmem health --cwd .
+    AGY <--> CONTRACT
+    CDX <--> CONTRACT
+
+    SharedSpace <--> GITMEM
+    Agents --> PR_MR
+    PR_MR --> GHA
+    GHA --> REMOTE_BRANCHES
 ```
 
-Review the generated `.umx-project` marker before deciding whether to commit it. GitMem keeps memory data outside the project repo by default. Local mode is free of hosted-service fees and API keys; local CPU/disk use still applies. Optional semantic embeddings and remote LLM/reviewer providers are not required and may add compute or API cost.
+### Source-of-Truth Hierarchy
+1. **Source Code, Tests, and OpenAPI Contract:** Authoritative representation of runtime behavior.
+2. **`.planning/` and `docs/`:** Authoritative product decisions, architectural decision records (ADRs), phase plans, and validation matrices.
+3. **`.planning/STATE.md`:** The live synchronization whiteboard across all agents. Must be updated at every plan boundary or handoff.
+4. **GitMem MCP (`dev-boz/gitmem`):** Local machine retrieval aid for past lessons, patterns, and historical context. Memory must always be verified against code and docs.
 
-### Agent connections
+---
 
-The checked-in `.agents/mcp_config.json` configures Antigravity's workspace MCP discovery. Install the CLI first, then restart/reload the MCP server in Antigravity.
+## 2. Planning Roadmap, Working Tasks & Future Tasks
 
-For Codex CLI and the Codex desktop/IDE integration, register the same local stdio server in user configuration:
+The project roadmap is staged across 6 distinct phases. Phases 1, 2, and 3 are complete and tagged. Phase 4 is the current active stage.
 
-```powershell
-codex mcp add gitmem -- gitmem mcp
-codex mcp list
+```mermaid
+flowchart TD
+    classDef done fill:#d4edda,stroke:#28a745,stroke-width:2px;
+    classDef active fill:#cce5ff,stroke:#004085,stroke-width:3px;
+    classDef future fill:#e2e3e5,stroke:#6c757d,stroke-width:1px,stroke-dasharray: 5 5;
+
+    P1["Phase 01: Product & Technical Foundation\n(Status: COMPLETE - Tagged: phase-01-foundation-complete)"]:::done
+    P2["Phase 02: Backend Platform & Decisions\n(Status: COMPLETE - Tagged: phase-02-backend-platform-complete)"]:::done
+    P3["Phase 03: Backend Service Foundation\n(Status: COMPLETE - Tagged: phase-03-backend-service-complete)"]:::done
+    P4["Phase 04: Frontend Skeleton & API Integration\n(Status: NEXT / ACTIVE WORKING TASK)"]:::active
+    P5["Phase 05: Portfolio Experience & Responsive UI\n(Status: FUTURE PLANNED)"]:::future
+    P6["Phase 06: Quality, Launch & Hosting Decision\n(Status: FUTURE PLANNED - Gated by P3+P4 Evidence)"]:::future
+
+    P1 --> P2
+    P2 --> P3
+    P3 --> P4
+    P4 --> P5
+    P5 --> P6
 ```
 
-For Claude Code, add it at project scope:
+### Phase Breakdown & Work Status Matrix
 
-```powershell
-claude mcp add gitmem --scope project -- gitmem mcp
-claude mcp list
+| Phase | Title | Status | Integration Branch | Milestone Tag | Primary Deliverables |
+|---|---|---|---|---|---|
+| **Phase 01** | Foundation | **DONE** | `codex/phase-01-foundation` | `phase-01-foundation-complete` | Monorepo layout, agent working agreements, project requirements |
+| **Phase 02** | Backend Platform | **DONE** | `codex/phase-02-backend-platform` | `phase-02-backend-platform-complete` | Architecture decisions, OpenAPI 3.1 contract, threat model, delivery specs |
+| **Phase 03** | Backend Service | **DONE** | `codex/phase-03-backend-service` | `phase-03-backend-service-complete` | Spring Boot 3.4.3, PostgreSQL 18, UUID keys, Owner Auth & CSRF, Public Reads, Admin CMS, Multi-stage Docker, CI workflow |
+| **Phase 04** | Frontend Integration | **ACTIVE (NEXT)** | `codex/phase-04-frontend-integration` | `phase-04-frontend-integration-complete` | React + Deno runtime, SSR, OpenAPI type generation, public routes, owner CMS UI |
+| **Phase 05** | Portfolio Experience | **PLANNED** | `codex/phase-05-portfolio-experience` | `phase-05-portfolio-experience-complete` | Responsive Figma UI, journey/timeline, project showcases, markdown articles |
+| **Phase 06** | Quality & Launch | **PLANNED** | `codex/phase-06-quality-launch` | `phase-06-quality-launch-complete` | Host selection (gated), automated recovery, staging verification, production release |
+
+---
+
+## 3. GitHub PR/MR Workflow & Rebase Protocol
+
+All contributors and coding agents must follow the GitHub Pull Request / Merge Request (PR/MR) workflow. Direct unreviewed pushes to `main` and integration branches are restricted.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Agent as Coding Agent (Codex/Antigravity)
+    participant Local as Local Git Repository
+    participant Remote as GitHub Remote (Origin)
+    participant CI as GitHub Actions CI
+    participant Main as Protected Main / Phase Branch
+
+    Note over Agent,Local: 1. Start Task Branch
+    Agent->>Local: git switch -c codex/phase-04/plan-01-scaffold
+    Agent->>Local: Implement task & commit in reviewable units
+
+    Note over Agent,Local: 2. Rebase before PR/MR
+    Agent->>Remote: git fetch origin
+    Agent->>Local: git rebase origin/codex/phase-04-frontend-integration
+    Note over Local: Resolve conflicts if any
+
+    Note over Agent,Remote: 3. Push and Open PR/MR
+    Agent->>Remote: git push -u origin codex/phase-04/plan-01-scaffold
+    Agent->>Remote: Open GitHub Pull Request (MR) with plan summary
+
+    Note over Remote,CI: 4. Automated Quality Gate
+    Remote->>CI: Trigger CI (.github/workflows/ci.yml)
+    CI-->>Remote: Verify Maven, OpenAPI lint, Docker build (PASS)
+
+    Note over Remote,Main: 5. Review & Rebase/Merge
+    Remote->>Main: Merge PR/MR into Phase branch (or main with --no-ff)
+    Main->>Local: git switch main && git pull --ff-only
 ```
 
-Other MCP-capable clients can use `command: gitmem`, `args: ["mcp"]`. MCP configuration belongs to each client; the shared project config is a discovery example and does not rewrite personal Codex/Claude settings. Antigravity supports workspace MCP config at `.agents/mcp_config.json`; Codex stores MCP registrations in user `config.toml`. [Antigravity MCP configuration](https://antigravity.google/docs/mcp), [Codex MCP setup](https://developers.openai.com/learn/docs-mcp)
+### Git Rules Summary
+1. **Branch Switching:** Always use `git switch` and `git switch -c <branch>`. Never use legacy `git checkout`.
+2. **Rebase Before Merge Request:** Always rebase short-lived task branches on top of their target upstream branch (`origin/<target>`) before opening or updating a PR/MR.
+3. **GitHub Pull / Merge Requests:** All merges into phase integration branches and `main` proceed through GitHub PRs/MRs with required automated CI status checks.
+4. **Integration Merge Policy:**
+   - Sequential task branches into phase integration branch: Rebase & Merge or Squash & Merge.
+   - Phase integration branches into `main`: `git merge --no-ff` (preserve milestone boundaries).
+5. **No Force Pushes to Shared Branches:** Never force push to `main` or active phase integration branches. Force-with-lease (`git push --force-with-lease`) is permitted only on private task branches after rebasing.
 
-## Memory workflow
+---
 
-- At task start, check GitMem for relevant decisions or prior lessons when the MCP server is available. Verify retrieved claims against the source-of-truth files before acting.
-- Capture only durable, reusable engineering lessons and unresolved handoff items. Keep product decisions in `.planning/decisions/` and task handoffs in `.planning/STATE.md` or the phase's GSD artifacts.
-- Do not store credentials, tokens, private keys, personal contact details, unpublished portfolio content, or raw user/private data in memory.
-- Do not auto-import or sync full chat/session transcripts without reviewing redaction and scope. Keep local-mode memory private to the current machine unless the owner deliberately configures a dedicated, access-controlled memory remote.
-- Use explicit capture/review for initial adoption. Do not run model-driven consolidation/pruning automatically until its output has been inspected and the memory backup/rollback path is understood.
-- If several agents edit shared memory, treat updates like code: inspect the diff, resolve conflicts, and preserve provenance. Do not commit machine-local indexes or private memory into this application repository.
+## 4. Multi-Agent Coordination Whiteboard
 
-## Alternatives and fit
-
-| Tool | Best fit here | Cost and caveats |
-| --- | --- | --- |
-| **GitMem (`dev-boz/gitmem`)** — selected optional agent-memory layer | Git-native project/user facts and local MCP; the upstream documents Codex capture and MCP support across multiple coding agents. | MIT/local mode; no required API key or hosted service. Alpha; GitHub remote/hybrid governance is experimental. |
-| **GitMem (`gitmem.ai`, `gitmem-dev/gitmem`)** | Lightweight MCP memory emphasizing scars, wins, decisions, and session continuity. | Separate project with the same name; local-first MIT setup. Its hosted Pro tier is optional. Do not configure alongside the selected GitMem server until a comparison shows a concrete need. [Docs](https://gitmem.ai/docs/) |
-| **Mem0 OSS** | Future portfolio product features that need user/agent-specific semantic memory behind an application API. | Self-hostable open-source engine, but the documented defaults call OpenAI models and its server includes a Docker stack with PostgreSQL/pgvector. “Open source” does not guarantee zero model or hosting cost. Keep it out of the coding-agent setup unless there is a separate product requirement. [OSS overview](https://docs.mem0.ai/open-source/overview) |
-
-Do not run multiple overlapping memory servers by default. Re-evaluate tools after local adoption with a small retrieval/forgetting/conflict-resolution exercise and check current maintenance, client compatibility, privacy behavior, and license.
+When multiple agents work concurrently:
+- Inspect `git status`, recent commits, and `.planning/STATE.md` at task startup.
+- Announce file ownership and planned tasks via direct agent messaging if available, or write an immediate note into `.planning/STATE.md`.
+- Never discard or overwrite work by another agent.
+- Keep credentials, personal secrets, and private draft portfolio content out of git, memory, and commit messages.
