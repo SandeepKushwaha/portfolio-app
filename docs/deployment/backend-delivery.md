@@ -46,12 +46,33 @@ Before deployment, define:
 
 ## Release and rollback flow
 
+Detailed operational instructions and pipeline diagrams are documented in the [UAT and Production Deployment Guide](uat-prod-deployment-guide.md).
+
 1. Merge reviewed change to protected `main`; CI must pass.
 2. Publish image tagged with commit SHA and create signed/reviewed release tag when appropriate.
-3. After hosting gate is approved, deploy to staging/non-production via protected environment.
-4. Verify health, public API contract, owner login, CMS writes, published/draft visibility, and database migrations.
+3. Deploy to UAT (staging) via protected environment pipeline.
+4. Verify health (`/api/v1/health` and `/api/v1/health/ready`), public API contract, owner login, CMS writes, published/draft visibility, and database migrations.
 5. Promote exact image digest to production; do not rebuild a different image for promotion.
 6. On failure, restore prior image digest and use an explicitly compatible migration rollback or forward-fix plan. Restore database backup only under documented recovery procedure.
+
+## Cloud Host Evaluation Criteria (Phase 6 Selection Gate)
+
+Hosting selection is intentionally postponed until Phase 3 local backend acceptance and Phase 6 whole-application quality/recovery checks pass. The following provider-neutral evaluation criteria will govern host selection:
+
+1. **OCI Container Registry:**
+   - Secure private container registry with vulnerability scanning and immutable digest tagging.
+2. **Custom Domain & TLS Termination:**
+   - Automated certificate provisioning (Let's Encrypt / Cloudflare / cloud CA) and HTTP-to-HTTPS redirect.
+3. **Secret Store / Secrets Management:**
+   - Narrowly scoped secret management (e.g. AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, or platform-managed environment secrets) with zero secrets stored in code or git.
+4. **Managed PostgreSQL Service & Backups:**
+   - Managed PostgreSQL 18-compatible engine, automated daily backups, point-in-time recovery (PITR), retention policy, and health monitoring.
+5. **Health Probes & Container Orchestration:**
+   - Support for HTTP liveness (`/api/v1/health`) and readiness (`/api/v1/health/ready`) probes with configurable restart policies.
+6. **Zero-Downtime Deployment & Instant Rollback:**
+   - Rolling update or blue/green release capability with instant rollback to prior verified container digest.
+7. **Resource Consumption & Operational Costs:**
+   - Cost-effective tier aligned with expected portfolio traffic and minimal idle resource burn.
 
 No provider-specific workflow file is added until the post-quality/recovery hosting decision.
 

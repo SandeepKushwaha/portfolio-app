@@ -22,7 +22,7 @@ Later releases may add research notes, lifestyle writing, opinions, topic pages,
 
 - Frontend: React application using Deno for runtime, tasks, and dependency management.
 - Backend: Spring Boot service, containerized with Docker.
-- Persistence: PostgreSQL for CMS-managed portfolio content.
+- Persistence: PostgreSQL for CMS-managed portfolio content; local development currently targets PostgreSQL 18 and database `portfolio-sandeep`.
 - Content editing: owner-only CMS for blogs, work/projects, experience, and pages; public contact details may be maintained as Markdown/YAML as requested.
 - Authentication: private owner login is required for CMS operations. V1 uses app-managed email/password with a server-side session; Google OIDC/JWT is deferred until local success and a multi-user need.
 - Repository: monorepo with independently buildable/deployable `frontend/` and `backend/` folders.

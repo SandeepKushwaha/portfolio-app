@@ -8,7 +8,7 @@ Implement the first runnable Spring Boot service for the portfolio: public publi
 
 - Spring Boot servlet application; Java and framework versions must be selected from the current supported compatibility matrix when implementation begins.
 - Maven is the planned build tool; include Maven Wrapper so local and CI builds use the same tool version.
-- PostgreSQL is the CMS database; all schema changes are versioned migrations.
+- PostgreSQL 18 is the local CMS database engine (newest version installed locally); local application database is `portfolio-sandeep`. All schema changes are versioned Flyway migrations; the backend applies the planned tables on startup after database creation.
 - One app-managed owner account for v1; no public registration or password reset in this phase.
 - Server-side session cookie, Spring Security's standard authentication/session/CSRF components, adaptive password hashing, and no custom authentication filter.
 - Public APIs return published content only. Admin APIs require `OWNER` and can read/write drafts.
@@ -49,6 +49,7 @@ The backend is ready for a hosting decision only after a clean local start confi
 
 - Exact Java/Spring Boot/Spring Security/PostgreSQL/Docker versions and migration tool.
 - Relational content schema and JSONB/type-table decision.
-- Package namespace if the owner chooses a domain before scaffold; current plan default is `com.portfolio.app`.
+- Java package namespace: `dev.kushwaha.sandeep.portfolio.app` (owner-selected before continuing Plan 03-02).
+- Persisted entity IDs use UUIDs; applied schema changes are introduced through forward Flyway migrations.
 - Test strategy for PostgreSQL integration (Testcontainers or Compose service) and exact CI runner commands.
 - Whether Markdown rendering occurs in frontend or backend; sanitize/allowlist output at the rendering boundary either way.

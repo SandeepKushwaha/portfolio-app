@@ -1,0 +1,11 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+.git/
+.gitignore
+*.log
+.DS_Store
+*.cmd
+.env
+.env.*
+*.md
+infra/

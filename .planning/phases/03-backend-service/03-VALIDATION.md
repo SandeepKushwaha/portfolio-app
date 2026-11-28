@@ -25,7 +25,8 @@ From repository root in PowerShell:
 .\backend\mvnw.cmd verify
 ./infra/scripts/validate-openapi.ps1
 docker compose --env-file infra/.env -f infra/compose.yaml config --quiet
-docker compose --env-file infra/.env -f infra/compose.yaml up --build --wait
+./infra/scripts/initialize-local-database.ps1
+docker compose --env-file infra/.env -f infra/compose.yaml up --wait
 ```
 
 From repository root in Bash (also used by GitHub Actions; on Windows, use the PowerShell command if Docker bind-mount path conversion fails):
@@ -34,10 +35,11 @@ From repository root in Bash (also used by GitHub Actions; on Windows, use the P
 ./backend/mvnw verify
 ./infra/scripts/validate-openapi.sh
 docker compose --env-file infra/.env -f infra/compose.yaml config --quiet
-docker compose --env-file infra/.env -f infra/compose.yaml up --build --wait
+./infra/scripts/initialize-local-database.ps1
+docker compose --env-file infra/.env -f infra/compose.yaml up --wait
 ```
 
-Before Compose commands, copy `infra/.env.example` to ignored `infra/.env` and set a local database password. No production credential is used. OpenAPI validation runs the official Redocly CLI Docker image pinned to `redocly/cli:2.82.0` with the checked-in `.redocly.yaml` ruleset. The scripts mount the repository root read-only at `/spec` and lint `/spec/contracts/openapi.yaml`.
+Before Compose commands, copy `infra/.env.example` to ignored `infra/.env` and set a local database password. The initializer creates `portfolio-sandeep` (including when an existing PostgreSQL volume was initialized with another database name) and starts the backend, where Flyway creates the planned tables. No production credential is used. OpenAPI validation runs the official Redocly CLI Docker image pinned to `redocly/cli:2.82.0` with the checked-in `.redocly.yaml` ruleset. The scripts mount the repository root read-only at `/spec` and lint `/spec/contracts/openapi.yaml`.
 
 ## Phase Gate
 

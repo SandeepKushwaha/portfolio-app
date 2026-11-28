@@ -4,6 +4,8 @@ trigger: always_on
 
 # Git Branching, Switch/Merge, and Multi-Agent Planning Rules
 
+For every prompt/chat, use the standing coordination protocol in [concurrent-agent-coordination.md](concurrent-agent-coordination.md). Coordinate with relevant active agents before overlapping edits, and use `.planning/STATE.md` as the shared fallback handoff when direct messaging is unavailable.
+
 ## 1. Branching Commands Policy
 - **Branch switching and creation:** Always use `git switch` and `git switch -c <branch-name>`. Do not use legacy `git checkout`.
 - **Branch merging:** Use `git merge` (specifically `git merge --no-ff` when merging phase integration branches into `main`) as specified in [docs/development/git-workflow.md](../../docs/development/git-workflow.md) and [docs/agents/git-phase-prompting-guide.md](../../docs/agents/git-phase-prompting-guide.md).

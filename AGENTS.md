@@ -18,9 +18,14 @@ This repository is the shared source of truth across coding agents. Read these f
 - Update `.planning/STATE.md` when completing a phase or changing the next step, so another agent can resume from the same point.
 - Keep credentials and machine-specific settings out of Git. Do not put secrets in agent memory, prompts, or committed MCP configuration.
 - Prefer small, reviewable changes. Explain assumptions when personal content or behavior has not yet been specified.
+- Coordinate with concurrent coding agents on every repository task, across chats and tools. At task start, inspect the shared Git status/branch, `.planning/STATE.md`, recent commits, and active-agent list when available. Send a concise kickoff to relevant active agents through an available agent-to-agent channel, including scope, owned files, and likely conflicts. Recheck before overlapping edits, commits, or merges; preserve their work and coordinate any shared-file changes.
+- The project owner gives standing authorization for direct agent-to-agent coordination messages about this repository's work. Use only channels/tools that are actually available and appropriate. If no direct channel exists, record a concise handoff in `.planning/STATE.md` or the active plan summary; never claim a direct message was sent when it was not. Do not broadcast unrelated work or send messages outside project coordination.
+- At meaningful milestones, share status, changed files/commit, verification result, and next owner/action with relevant agents. Keep messages useful rather than sending repetitive progress noise. Follow `.agents/rules/concurrent-agent-coordination.md`.
 
 ## Agent interoperability
 
 Use this file as the shared baseline. Antigravity discovers this `AGENTS.md` and `.agents/rules/`; other tools should link to these shared instructions rather than fork project decisions. Skills under `.agents/skills/` should describe repeatable project workflows, not replace the requirements or roadmap.
 
 For optional cross-agent memory, follow [docs/agents/shared-memory.md](docs/agents/shared-memory.md). Treat GitMem as a retrieval aid only: verify recalled claims against code and reviewed project docs, and do not store secrets, private portfolio content, or unreviewed raw transcripts.
+
+Concurrent-agent coordination is a standing repository requirement across prompts and chats. Reuse the shared handoff and message relevant active agents when their channel is available; do not make the owner repeat this instruction.
