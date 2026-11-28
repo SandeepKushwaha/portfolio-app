@@ -3,10 +3,11 @@
     "dev": "react-router dev",
     "build": "react-router build",
     "start": "react-router-serve ./build/server/index.js",
+    "openapi:generate": "deno run --allow-read --allow-write --allow-env --allow-sys npm:openapi-typescript@^7.13.0 ../contracts/openapi.yaml -o app/api/openapi.d.ts",
     "fmt": "deno fmt",
     "fmt:check": "deno fmt --check",
     "lint": "deno lint",
-    "check": "deno check app/**/*.ts app/**/*.tsx",
+    "check": "deno check app/**/*.ts app/**/*.tsx tests/**/*.ts",
     "test": "deno test -A tests/"
   },
   "nodeModulesDir": "auto",
@@ -24,7 +25,8 @@
     "react-dom/server": "npm:react-dom@^19.0.0/server",
     "react-router": "npm:react-router@^7.2.0",
     "react-router/dom": "npm:react-router@^7.2.0/dom",
-    "vite": "npm:vite@^6.2.0"
+    "vite": "npm:vite@^6.2.0",
+    "@std/assert": "jsr:@std/assert@^1.0.0"
   },
   "compilerOptions": {
     "jsx": "react-jsx",
@@ -34,12 +36,13 @@
     "strict": true
   },
   "lint": {
-    "include": ["app/"]
+    "include": ["app/", "tests/"]
   },
   "fmt": {
     "include": [
       "app/",
       "tests/",
+      "src/",
       "deno.json",
       "vite.config.ts",
       "react-router.config.ts"

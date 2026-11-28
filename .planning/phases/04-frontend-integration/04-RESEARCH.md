@@ -70,6 +70,14 @@ Use router-level data loading/prefetch where selected, with a shared API boundar
 > - Runtime: Deno 2 (`deno 2.9.7`) with `"nodeModulesDir": "auto"` and `"jsxImportSourceTypes": "@types/react"`.
 >
 > The tracer implementation confirmed that `deno task check`, `deno task test`, and `deno task build` execute cleanly and serve valid server-rendered HTML at `GET /`.
+>
+> **HUMAN VERIFICATION RECORD (Phase 04 Plan 02 Task 1 Checkpoint):**
+> On 2026-11-28, the operator explicitly approved the OpenAPI type generation strategy:
+> - Package: `openapi-typescript@^7.13.0` (pinned to 7.13.0)
+> - Registry/Source: npm / `github.com/openapi-ts/openapi-typescript`
+> - Execution: `deno run --allow-read --allow-write --allow-env --allow-sys npm:openapi-typescript@^7.13.0 contracts/openapi.yaml -o frontend/app/api/openapi.d.ts`
+> - Verdict: APPROVED for type-only artifact generation (`openapi.d.ts`).
+> - Scope boundary: Pure type generation only; no generated runtime fetch client is added. All HTTP operations remain native Web Fetch boundaries with strict public/owner credential separation and RFC 7807 Problem Details parsing.
 
 | Package | Registry | Age | Downloads | Source Repo | Verdict | Disposition |
 |---|---|---|---|---|---|---|
