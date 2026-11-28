@@ -1,4 +1,4 @@
-import { assertEquals } from "jsr:@std/assert";
+import { assertEquals } from "@std/assert";
 import routes from "../app/routes.ts";
 import { meta } from "../app/routes/home.tsx";
 
@@ -12,14 +12,18 @@ Deno.test("Routes configuration defines home route as index", () => {
 Deno.test("Home route meta defines page title and description", () => {
   const metaTags = meta();
   assertEquals(Array.isArray(metaTags), true);
-  const titleTag = metaTags.find((m: any) => "title" in m) as
+  const titleTag = metaTags.find((m: Record<string, unknown>) =>
+    "title" in m
+  ) as
     | { title: string }
     | undefined;
   assertEquals(titleTag !== undefined, true);
   assertEquals(typeof titleTag?.title, "string");
   assertEquals(Boolean(titleTag?.title.includes("Sandeep Kushwaha")), true);
 
-  const descTag = metaTags.find((m: any) => m.name === "description") as {
+  const descTag = metaTags.find((m: Record<string, unknown>) =>
+    m.name === "description"
+  ) as {
     name: string;
     content: string;
   } | undefined;

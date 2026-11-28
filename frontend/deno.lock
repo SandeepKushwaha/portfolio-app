@@ -2,6 +2,7 @@
   "version": "5",
   "specifiers": {
     "jsr:@std/assert@*": "1.0.9",
+    "jsr:@std/assert@1": "1.0.9",
     "jsr:@std/internal@^1.0.5": "1.0.5",
     "npm:@react-router/dev@^7.2.0": "7.18.7_@react-router+serve@7.18.7_react-router@7.18.7_vite@6.4.6_react-dom@19.3.1",
     "npm:@react-router/fs-routes@^7.2.0": "7.18.7_@react-router+dev@7.18.7_@react-router+serve@7.18.7_react-dom@19.3.1_vite@6.4.6",
@@ -1413,6 +1414,7 @@
   },
   "workspace": {
     "dependencies": [
+      "jsr:@std/assert@1",
       "npm:@react-router/dev@^7.2.0",
       "npm:@react-router/fs-routes@^7.2.0",
       "npm:@react-router/node@^7.2.0",
