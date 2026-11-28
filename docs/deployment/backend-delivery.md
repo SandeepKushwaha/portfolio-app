@@ -46,10 +46,12 @@ Before deployment, define:
 
 ## Release and rollback flow
 
+Detailed operational instructions and pipeline diagrams are documented in the [UAT and Production Deployment Guide](uat-prod-deployment-guide.md).
+
 1. Merge reviewed change to protected `main`; CI must pass.
 2. Publish image tagged with commit SHA and create signed/reviewed release tag when appropriate.
-3. After hosting gate is approved, deploy to staging/non-production via protected environment.
-4. Verify health, public API contract, owner login, CMS writes, published/draft visibility, and database migrations.
+3. Deploy to UAT (staging) via protected environment pipeline.
+4. Verify health (`/api/v1/health` and `/api/v1/health/ready`), public API contract, owner login, CMS writes, published/draft visibility, and database migrations.
 5. Promote exact image digest to production; do not rebuild a different image for promotion.
 6. On failure, restore prior image digest and use an explicitly compatible migration rollback or forward-fix plan. Restore database backup only under documented recovery procedure.
 

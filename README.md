@@ -11,4 +11,11 @@ A personal website for presenting my journey, selected work, writing, experience
 - `.planning/` — product context, requirements, research, decisions, and roadmap
 - `.agents/` — portable instructions, skills, and handoff conventions for AI agents
 
-See [getting started](docs/development-setup.md) for the intended local workflow, [application delivery model](docs/deployment/application-delivery.md) for the single-Git/two-application CI and container strategy, and [Git workflow](docs/development/git-workflow.md) for phase/task branches, rebase/merge rules, fixes, hotfixes, and tags. Phases 1–2 establish the repo and backend design; implementation proceeds from Phase 3 according to the roadmap.
+## Getting Started & Documentation
+
+- **Team Onboarding & Getting Started:** Follow the [Developer Getting Started Guide](docs/development-setup.md) for local prerequisites, setting up `infra/.env`, running Spring Boot locally or via Docker Compose, and testing health probes.
+- **UAT & Production Deployment:** Read the [UAT and Production Deployment Guide](docs/deployment/uat-prod-deployment-guide.md) for environment matrices, secret management, reverse proxy topology, and zero-downtime release pipelines.
+- **Git & Branching Workflow:** Review [Git Workflow](docs/development/git-workflow.md) and [.agents/rules/git-workflow.md](.agents/rules/git-workflow.md) for branch naming conventions (`git switch`), PR merges (`--no-ff`), and tagging policies.
+- **Application Delivery Model:** See [Monorepo Application Delivery](docs/deployment/application-delivery.md) for container build boundaries and CI promotion strategies.
+- **Backend Architecture & Conventions:** See [Backend Architecture](docs/architecture/backend.md) and [Backend Conventions](docs/api/backend-conventions.md).
+- **Design System & Figma:** Review [Design System and Agent Access](docs/design/design-system-and-agent-access.md).

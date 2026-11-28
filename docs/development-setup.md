@@ -1,64 +1,177 @@
-# Development setup
+# Developer Getting Started & Team Onboarding Guide
 
-Status: backend workflow design. Service files and exact task names are created during Phase 3; this document defines their required behavior.
+Welcome to the **Personal Portfolio & CMS** project repository! This guide provides everything a new team member needs to configure their local environment, run the backend and database, execute tests, and follow our team development practices.
 
-## Local service topology
+---
 
-Run the following services with Docker Compose:
+## 1. Project Architecture Overview
 
-- **backend** — Spring Boot REST API and owner CMS, exposed on `localhost:8080`.
-- **postgres** — PostgreSQL used by the CMS, reachable to the backend on the Compose network. Do not publish its port beyond localhost in local development, and never expose it publicly in production.
-- **frontend** — React app using Deno, exposed on a separate local port and allowed as the only local credentialed CORS origin. Frontend is implemented in a later phase.
+This monorepo contains:
+- **`backend/`**: Spring Boot 3.4 REST API & Content Management Service (Java 21 LTS, JPA, Flyway, Testcontainers).
+- **`frontend/`**: React application running with the Deno runtime (SSR and interactive client).
+- **`contracts/`**: Authoritative OpenAPI contract ([openapi.yaml](../../contracts/openapi.yaml)) shared between frontend and backend.
+- **`infra/`**: Docker Compose configuration, health-gated multi-service setup, and local environment templates.
+- **`docs/`**: Architecture, Git workflows, deployment specifications, and developer guides.
+- **`.planning/`**: Product roadmap, phase execution plans, and architectural decision records (ADRs).
 
-The backend should support starting independently for API work, and Compose should start PostgreSQL with a health check before the backend attempts database migrations or readiness. Use a named local volume for PostgreSQL data; local reset must be an explicit documented command because it deletes development data.
+---
 
-## Prerequisites and versioning
+## 2. Prerequisites
 
-At backend scaffold time, select a currently supported Java LTS and compatible Spring Boot/Spring Security versions from official documentation and record them in the build files. Require Docker Engine/Desktop with Compose v2 and Deno for frontend work. Pin runtime and container base versions; avoid floating `latest` tags.
+Install the following tools on your development workstation:
 
-## Configuration and secrets
+| Tool | Recommended Version | Verification Command | Notes |
+|---|---|---|---|
+| **Java JDK** | Java 21 LTS (Amazon Corretto or Eclipse Temurin) | `java -version` | Required for backend development |
+| **Docker Engine / Desktop** | Latest with Compose v2 | `docker compose version` | For running PostgreSQL and containerized services |
+| **Deno** | Latest (v2.x) | `deno --version` | For running and testing the frontend |
+| **Git** | 2.40+ | `git --version` | Configured with your name and email |
+| **IDE** | IntelliJ IDEA (Community or Ultimate) or VS Code | — | Recommended for Java and Spring Boot debugging |
 
-- Commit `infra/.env.example` with harmless placeholders for local PostgreSQL database/user/password and application datasource configuration. Do not duplicate environment examples under `backend/`.
-- Ignore `.env`, provider credential files, private keys, and production secret files.
-- Do not put owner passwords, real credentials, or tokens into Compose YAML, Docker build args, source control, shell history, or logs.
-- Create the initial owner through a one-time local bootstrap command or setup flow that requires the operator to supply the email and password. There must be no default admin password and no public sign-up route.
-- Use a dedicated local-only password and data volume. Production credentials and keys are not reused locally.
+---
 
-## Required commands to implement in Phase 3
+## 3. First-Time Setup (Step-by-Step)
 
-Use consistent task names in `backend/` and document their exact arguments once scaffolded:
+### Step 1: Clone and Inspect Branch
+```powershell
+# Clone the repository
+git clone <repo-url> portfolio-app
+cd portfolio-app
 
-1. Build/compile the Spring Boot app and container image.
-2. Start backend plus PostgreSQL and wait for database health.
-3. Apply/inspect database migrations.
-4. Query the minimal readiness endpoint and public API.
-5. Sign in as the local owner, then exercise a CMS draft/publish flow.
-6. View backend/PostgreSQL logs, stop services, and reset only local data.
+# Switch to the active development branch (e.g. Phase 3 backend service)
+git switch codex/phase-03-backend-service
+```
+*(Always use `git switch` and `git switch -c`; do not use legacy `git checkout` per project rules).*
 
-The chosen task names must appear in `backend/README.md` and this document. No command may print secrets.
+---
 
-## Health and startup behavior
+### Step 2: Configure Local Environment (`infra/.env`)
+Copy the sanitized environment template to create your local `.env`:
 
-- Define separate liveness and readiness behavior. Liveness must not fail merely because PostgreSQL or another external dependency is temporarily unavailable; readiness may report the service cannot serve CMS reads/writes until required dependencies are available.
-- Expose only a minimal health endpoint needed for local orchestration. Do not expose Actuator env/config/beans/loggers/heapdump or unrestricted metrics.
-- Compose must use a PostgreSQL health check (`pg_isready` or equivalent) and wait for healthy state before backend initialization. A running container alone is not proof the database is ready.
-- Fail fast on invalid configuration and avoid logging connection passwords or auth data.
+```powershell
+Copy-Item infra/.env.example infra/.env
+```
 
-## Local auth, CORS, and browser session
+Your `infra/.env` contains specialized configuration for PostgreSQL 18:
+```env
+# Database Engine & Version
+POSTGRES_VERSION=18
+POSTGRES_IMAGE=postgres:18-alpine
 
-V1 uses an app-managed email/password account for the owner, with a server-side session cookie. Local frontend origin must be exact (for example the chosen Deno dev URL), and credentialed requests must include CSRF token flow. Configure and document the exact allowed development origin when the React app port is fixed. Use a local bootstrap password that is unique and discarded before any production setup.
+# Ports & Network
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5433
+POSTGRES_HOST_PORT=5438
 
-## PostgreSQL data lifecycle
+# Authentication & Database Identity
+POSTGRES_DB=portfolio_db
+POSTGRES_USER=portfolio_user
+POSTGRES_PASSWORD=Postgre@123
 
-- Use versioned database migrations from the first schema.
-- Keep database credentials scoped to the app; use a separate migration/admin account only if needed.
-- Persist local data in a named volume. Document a safe backup/export command and a separate destructive reset command with a clear warning in the runbook.
-- Test migrations against an empty database and an existing previous schema before release.
+# Spring JDBC URL & Connection URI
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/portfolio_db
+DATABASE_URL=postgresql://portfolio_user:Postgre@123@localhost:5433/portfolio_db?sslmode=disable
 
-## Troubleshooting
+# Application HTTP Port
+SERVER_PORT=8080
+```
 
-Document how to distinguish database-not-ready from app configuration errors, inspect Compose service status, tail logs, clear an invalid local volume, and refresh the local owner session. Never resolve configuration issues by committing secrets.
+> [!NOTE]
+> The backend includes a custom `DotenvEnvironmentPostProcessor` that automatically discovers `infra/.env`. Changing any property in `infra/.env` (such as `POSTGRES_PORT` or `POSTGRES_DB`) automatically cascades to both your local Spring Boot instance and Docker Compose!
 
-## Git and phase workflow
+---
 
-Use the protected-main branching and review process in [Git workflow](development/git-workflow.md). Create a phase integration branch only when that phase begins execution; use task branches for independent work, rebase only private/unshared branches, and merge reviewed changes through a PR. Fix and hotfix branches start from the appropriate main/release base. Create immutable annotated phase tags only after the phase summary and validation evidence are merged; create semantic release tags only after the Phase 6 release gate.
+## 4. Running the Application Locally
+
+You can run the backend using any of the following three workflows:
+
+### Workflow A: Full Docker Compose Stack (Easiest)
+Starts both PostgreSQL 18 and the Spring Boot backend inside Docker:
+```powershell
+# Start database and backend in the background
+docker compose --env-file infra/.env -f infra/compose.yaml up --build -d
+
+# Check service health status
+docker compose --env-file infra/.env -f infra/compose.yaml ps
+
+# Stream backend application logs
+docker compose --env-file infra/.env -f infra/compose.yaml logs -f backend
+```
+To stop the stack:
+```powershell
+docker compose -f infra/compose.yaml stop
+```
+
+---
+
+### Workflow B: In IntelliJ IDEA (Recommended for Debugging)
+1. Launch IntelliJ IDEA and open the `backend/` directory as a Maven project (or select `backend/pom.xml`).
+2. Verify SDK: Go to **File -> Project Structure** (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>) and select **Java 21**.
+3. Locate `src/main/java/com/portfolio/app/PortfolioApplication.java`.
+4. Right-click the `main` method and click **Run 'PortfolioApplication'** (<kbd>Shift</kbd> + <kbd>F10</kbd>).
+5. The application will automatically detect `infra/.env`, run Flyway migrations against your PostgreSQL instance, and bind to `http://localhost:8080`.
+
+---
+
+### Workflow C: From Terminal using Maven Wrapper
+```powershell
+cd backend
+
+# Run the Spring Boot application
+.\mvnw.cmd spring-boot:run
+
+# Or run tests
+.\mvnw.cmd test
+```
+
+---
+
+## 5. Verifying the Running Application
+
+Once started, test the service endpoints using PowerShell or curl:
+
+1. **Liveness Probe (Verifies HTTP web server is alive):**
+   ```powershell
+   curl http://localhost:8080/api/v1/health
+   # Response: {"status":"UP","service":"portfolio-backend"}
+   ```
+
+2. **Readiness Probe (Verifies PostgreSQL database connection and Flyway migrations):**
+   ```powershell
+   curl http://localhost:8080/api/v1/health/ready
+   # Response: {"status":"UP","database":"UP"}
+   ```
+
+3. **Spring Boot Actuator Health:**
+   Visit: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
+
+---
+
+## 6. Team Development Agreements & Git Workflow
+
+All contributors and coding agents must follow these agreements:
+
+1. **Branching Rules:**
+   - Always use `git switch` and `git switch -c <branch-name>`.
+   - Feature branches: `codex/phase-<nn>-<scope>`.
+   - Task branches: `codex/phase-<nn>/plan-<nn>-<scope>`.
+   - Fix branches: `codex/fix/<area>-<scope>`.
+2. **Merging Policy:**
+   - Always integrate phase branches into `main` using `git merge --no-ff` as documented in [git-workflow.md](development/git-workflow.md).
+3. **Secrets & Credentials:**
+   - Never commit passwords, `.env` files, or API keys to Git.
+   - `infra/.env` is ignored by `.gitignore`.
+4. **Contract-First API:**
+   - Keep `contracts/openapi.yaml` in sync whenever API routes or payloads change.
+5. **State Tracking:**
+   - Update `.planning/STATE.md` when completing major tasks so any team member or agent can seamlessly resume work.
+
+---
+
+## 7. Relevant Documentation Links
+
+- **Deployment to UAT & Prod:** [docs/deployment/uat-prod-deployment-guide.md](deployment/uat-prod-deployment-guide.md)
+- **Monorepo Delivery Architecture:** [docs/deployment/application-delivery.md](deployment/application-delivery.md)
+- **Git Branching & Release Workflow:** [docs/development/git-workflow.md](development/git-workflow.md)
+- **Backend Architecture & Security:** [docs/architecture/backend.md](architecture/backend.md)
+- **Figma Design System:** [docs/design/design-system-and-agent-access.md](design/design-system-and-agent-access.md)

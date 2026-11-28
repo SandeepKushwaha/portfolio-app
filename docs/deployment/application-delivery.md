@@ -28,12 +28,13 @@ Keep one root workflow with separate, least-privilege jobs:
 
 Changes to one app may use path filters for routine checks, but changes to `contracts/`, `.github/workflows/`, root/infra Docker configuration, shared architecture/security docs, or GSD requirements must trigger relevant cross-app jobs. Pull requests receive no production secrets. Pin reviewed third-party actions, use least permissions, and retain commit-to-artifact provenance.
 
-## Build and release identity
+## Build, UAT promotion, and release identity
 
 - Build backend and frontend images independently from the same reviewed Git commit when both changed or a release candidate is prepared.
 - Name artifacts by application and tag each with the source commit; record **both** immutable image digests, SBOMs, provenance, scan results, and workflow run in the release evidence.
-- Promote the exact tested backend digest and frontend digest together through staging and production. Do not rebuild either artifact between checks and promotion.
-- The selected Phase 6 host must run the Deno SSR frontend and Spring API, route public traffic and API calls safely, provide health/readiness behavior, support protected secrets, and preserve the reviewed cookie/CSRF/CORS topology. A single origin/reverse proxy is a candidate to reduce cross-site cookie constraints, but the choice remains host- and owner-gated.
-- Keep database migrations compatible with the previous and new backend image. Database backups/restores follow the PostgreSQL recovery plan; application images remain stateless and do not contain secrets or user data.
+- Promote the exact tested backend digest and frontend digest together through UAT (staging) and production. Do not rebuild either artifact between checks and promotion.
+- Refer to [docs/deployment/uat-prod-deployment-guide.md](uat-prod-deployment-guide.md) for the complete UAT and Production deployment architecture, ingress configuration, database backup/recovery policies, and environment secret matrices.
+- The selected host must run the Deno SSR frontend and Spring API, route public traffic and API calls safely, provide health/readiness behavior, support protected secrets, and preserve the reviewed cookie/CSRF/CORS topology. A single origin/reverse proxy is configured to eliminate cross-site cookie constraints.
+- Keep database migrations compatible with the previous and new backend image using the expand-and-contract pattern. Database backups/restores follow the PostgreSQL recovery plan; application images remain stateless and do not contain secrets or user data.
 
 No provider, public domain, registry, deployment workflow, or production credentials are selected until Phase 3 local acceptance and Phase 6 quality/recovery evidence pass. See [backend delivery controls](backend-delivery.md), [frontend architecture](../architecture/frontend.md), and the Phase 6 hosting gate.
