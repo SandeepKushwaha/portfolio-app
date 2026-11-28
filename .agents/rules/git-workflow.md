@@ -8,7 +8,11 @@ For every prompt/chat, use the standing coordination protocol in [concurrent-age
 
 ## 1. Branching Commands Policy
 - **Branch switching and creation:** Always use `git switch` and `git switch -c <branch-name>`. Do not use legacy `git checkout`.
-- **Branch merging:** Use `git merge` (specifically `git merge --no-ff` when merging phase integration branches into `main`) as specified in [docs/development/git-workflow.md](../../docs/development/git-workflow.md) and [docs/agents/git-phase-prompting-guide.md](../../docs/agents/git-phase-prompting-guide.md).
+- **Branch merging & GitHub PR/MR workflow:**
+  - All branch merges into integration branches and `main` proceed via GitHub Pull Requests / Merge Requests (PR/MR).
+  - Task branches must be rebased on top of their target upstream branch (`origin/<target>`) before opening/updating a PR/MR.
+  - Merges of phase integration branches into `main` must preserve phase boundaries using merge commits (`git merge --no-ff`).
+  - Automated GitHub Actions CI checks (`.github/workflows/ci.yml`) must pass cleanly before any PR/MR is merged.
 - **Clean state verification:** Before switching branches, always run `git status` to verify there are no uncommitted or untracked conflicting changes.
 
 ## 2. Deep Research & GSD Multi-Agent Interoperability
@@ -17,6 +21,7 @@ For every prompt/chat, use the standing coordination protocol in [concurrent-age
   - Feature / phase integration branches: `codex/phase-<nn>-<scope>` (e.g., `codex/phase-03-backend-service`, `codex/phase-04-frontend-integration`, `codex/phase-05-portfolio-experience`).
   - Sequential task branches: `codex/phase-<nn>/plan-<nn>-<scope>`.
   - Fixes: `codex/fix/<area>-<scope>`.
+  - Documentation: `codex/docs/<scope>`.
 - **State handoff:** Ensure `.planning/STATE.md` is updated at phase and plan boundaries so any AI agent (Antigravity, Codex, GSD, Claude Code) can seamlessly resume work from the exact same point.
 - **Contract and decision boundaries:**
   - `contracts/openapi.yaml` remains the authoritative contract between Spring Boot backend and React/Deno frontend.

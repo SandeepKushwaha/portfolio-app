@@ -1,20 +1,49 @@
-# Project state
+# Project state & Agent Shared Workspace
 
-- **Current stage:** Phase 03 (Backend Service) execution is complete. All plans (Plan 03-01 through 03-04) are completed, hardened, and verified.
-- **Current focus:** Merge Plan 03-04 (`codex/phase-03/plan-04-hardening-delivery`) into `codex/phase-03-backend-service`, merge into `main` with `--no-ff`, tag milestone `phase-03-backend-service-complete`, and hand off to Phase 04 (Frontend Foundation & Contract Integration).
+```mermaid
+flowchart TD
+    classDef done fill:#d4edda,stroke:#28a745,stroke-width:2px;
+    classDef current fill:#cce5ff,stroke:#004085,stroke-width:3px;
+    classDef future fill:#f8f9fa,stroke:#6c757d,stroke-width:1px,stroke-dasharray: 5 5;
+
+    P1["Phase 01: Foundation\n[COMPLETE]"]:::done
+    P2["Phase 02: Platform & Decisions\n[COMPLETE]"]:::done
+    P3["Phase 03: Backend Service\n[COMPLETE]"]:::done
+    P4["Phase 04: Frontend Integration\n[ACTIVE WORKING TASK]"]:::current
+    P5["Phase 05: Portfolio Experience\n[FUTURE PLANNED]"]:::future
+    P6["Phase 06: Quality & Launch\n[FUTURE PLANNED]"]:::future
+
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6
+```
+
+- **Current stage:** Phase 03 (Backend Service) execution is complete and merged to `main` with milestone tag `phase-03-backend-service-complete`. Phase 04 (Frontend Skeleton & Contract Integration) is the next active working stage.
+- **Current focus:** Setup Phase 04 integration branch `codex/phase-04-frontend-integration`, prepare React/Deno SSR scaffolding, generate client types from `contracts/openapi.yaml`, and follow the GitHub PR/MR workflow with automated CI and rebase protocol.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
-- **Completed:**
-  - Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
-  - Git branching, merge/rebase, fix/hotfix, and tagging conventions (`docs/development/git-workflow.md`, `.agents/rules/git-workflow.md`).
-  - Milestone tags `phase-01-foundation-complete` and `phase-02-backend-platform-complete` on `main`.
-  - Phase 03, Plan 01: Spring Boot 3.4.3 + Java 21 foundation, Maven wrapper 3.9.12, Flyway `V1__create_content_schema.sql`, health endpoints (`/api/v1/health`, `/api/v1/health/ready`), multi-stage Dockerfile, and health-gated `infra/compose.yaml`.
-  - Phase 03, Plan 02: Standardized package hierarchy under `dev.kushwaha.sandeep.portfolio.app`, UUID entity keys in JPA/DB/OpenAPI, Spring Security with BCrypt (12), session fixation protection, CSRF cookie repository and SPA filter, one-time `--bootstrap-owner` CLI command, AuthController (`/login`, `/session`, `/logout`, `/csrf`), Redocly OpenAPI validation tooling (`.redocly.yaml`, `validate-openapi.ps1/sh`), and passing integration test suite.
-  - Phase 03, Plan 03: Public read endpoints (`/api/v1/public/**`: profile, contact from YAML, journey, projects, articles, pages), admin CMS endpoints (`/api/v1/admin/{contentType}`: draft creation, get, update, publish, unpublish, archive), JSONB payload serialization and DTO projections, centralized `PUBLISHED` filtering, RFC 7807 `ProblemDetail` error responses, OpenAPI validation passing with 0 errors, and automated test suite (`AdminContentApiTest`, `PublicContentApiTest`).
-  - Phase 03, Plan 04: Local runtime hardening (multi-stage non-root image with UID 10001, loopback-bound DB port, `.dockerignore`), least-privilege GitHub Actions CI (`.github/workflows/ci.yml`), local recovery procedures with `pg_dump`/`pg_restore`, provider-neutral hosting evaluation criteria, and full acceptance testing.
-- **Owner decisions captured:** PostgreSQL CMS for blogs/work/experience/projects/pages; one app-managed email/password owner account with a server-side session; no public registration; public contact details maintained in Markdown/YAML; hosting deferred until local backend validation passes (Phase 6).
-- **Next action:** Merge Plan 03-04 into `codex/phase-03-backend-service`, merge into `main` using `git merge --no-ff`, create milestone tag `phase-03-backend-service-complete`, push to remote, and proceed to Phase 04 planning/execution.
-- **Open decisions:** final visual theme and responsive Figma variants; verified public copy/portfolio claims and assets; canonical journey route and final navigation labels at the Phase 5 checkpoints; SSR/framework and conditional frontend package gates recorded in Phase 4 research; hosting provider, backup targets, and production operations at the Phase 6 checkpoint. Contact is read-only with no submission in v1; Google OIDC/JWT/multiple users remain future options after local success and a collaborator need.
+- **Completed Milestones:**
+  - **Phase 01 (`phase-01-foundation-complete`):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
+  - **Phase 02 (`phase-02-backend-platform-complete`):** Content model, owner auth, CSRF, PostgreSQL schema design, and local Docker delivery specifications.
+  - **Phase 03 (`phase-03-backend-service-complete`):**
+    - Plan 03-01: Spring Boot 3.4.3 + Java 21 foundation, Flyway migrations, health endpoints (`/api/v1/health`, `/api/v1/health/ready`), multi-stage Dockerfile, and Compose.
+    - Plan 03-02: Package hierarchy under `dev.kushwaha.sandeep.portfolio.app`, UUID entity keys in JPA/DB/OpenAPI, Spring Security with BCrypt, session fixation protection, CSRF cookie repository and SPA filter, one-time owner bootstrap, AuthController (`/login`, `/session`, `/logout`, `/csrf`), Redocly OpenAPI validation tooling (`.redocly.yaml`, `validate-openapi.ps1/sh`).
+    - Plan 03-03: Public read endpoints (`/api/v1/public/**`: profile, contact from YAML, journey, projects, articles, pages), admin CMS endpoints (`/api/v1/admin/{contentType}`: draft creation, get, update, publish, unpublish, archive), JSONB payload serialization and DTO projections, centralized `PUBLISHED` filtering, RFC 7807 `ProblemDetail` error responses.
+    - Plan 03-04: Local runtime hardening (multi-stage non-root image with UID 10001, loopback-bound DB port, `.dockerignore`), least-privilege GitHub Actions CI (`.github/workflows/ci.yml`), local recovery procedures with `pg_dump`/`pg_restore`, provider-neutral hosting evaluation criteria, and full acceptance testing.
+- **Working Tasks (Phase 04):**
+  - Task 04-01: React 19 + Deno 2 runtime scaffolding and SSR foundation.
+  - Task 04-02: OpenAPI 3.1 type generation and type-safe API client against Spring Boot backend.
+  - Task 04-03: Public read routes (Home/Profile, About/Journey, Projects, Articles, YAML Contact).
+  - Task 04-04: Owner authentication, CSRF cookie handling, session lifecycle, and CMS management dashboard.
+  - Task 04-05: Local multi-service orchestration (Frontend + Backend + PostgreSQL 18).
+  - Task 04-06: Frontend test suite, linting, containerization, and Phase 4 acceptance.
+- **Future Tasks (Phases 05 & 06):**
+  - Phase 05: Responsive Figma variants, rich interactive animations, typography refinements, and owner-approved portfolio assets.
+  - Phase 06: Whole-application quality checks, disaster recovery drills, hosting provider evaluation & selection, staging deployment, and production launch.
+- **Git & Coordination Protocol:**
+  - Branching: Always `git switch` and `git switch -c`.
+  - Rebase before review: Task branches must be rebased on `origin/<target>` before PR/MR creation.
+  - PR/MR with CI: All merges into integration branches and `main` must proceed via GitHub Pull Requests / Merge Requests with green GitHub Actions CI checks (`.github/workflows/ci.yml`).
+  - Integration to `main`: Always use `git merge --no-ff`.
+  - Concurrent agents: Inspect `git status` and `.planning/STATE.md` at task startup; announce file ownership; never discard another agent's work.
 
 ## Handoff
 
-This file is the quick resume point for any agent. Update it when the active phase, next action, or important blocker changes. Link detailed context instead of copying it here.
+This file is the quick resume point for any agent (Codex, Antigravity, GSD, Claude Code). Update it when the active phase, next action, or important blocker changes.
