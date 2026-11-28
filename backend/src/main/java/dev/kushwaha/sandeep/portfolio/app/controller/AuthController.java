@@ -5,6 +5,8 @@ import dev.kushwaha.sandeep.portfolio.app.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +25,8 @@ import java.util.Map;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
     private final AuthService authService;
     private final HttpSessionSecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
@@ -30,18 +34,49 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @PostMapping(value = "/login", consumes = {MediaType.APPLICATION_FORM_URLENCODED_VALUE, MediaType.APPLICATION_JSON_VALUE})
-    public ResponseEntity<Void> login(
+    public record LoginPayload(String email, String username, String password) {
+        public String resolveEmail() {
+            if (email != null && !email.isBlank()) {
+                return email.trim().toLowerCase();
+            }
+            if (username != null && !username.isBlank()) {
+                return username.trim().toLowerCase();
+            }
+            return null;
+        }
+    }
+
+    @PostMapping(value = "/login", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    public ResponseEntity<Void> loginForm(
             @RequestParam(name = "email", required = false) String formEmail,
+            @RequestParam(name = "username", required = false) String formUsername,
             @RequestParam(name = "password", required = false) String formPassword,
-            @RequestBody(required = false) Map<String, String> body,
             HttpServletRequest request,
             HttpServletResponse response
     ) {
-        String email = formEmail != null ? formEmail : (body != null ? body.get("email") : null);
-        String password = formPassword != null ? formPassword : (body != null ? body.get("password") : null);
+        String email = formEmail != null && !formEmail.isBlank() ? formEmail : formUsername;
+        return executeLogin(email, formPassword, request, response);
+    }
+
+    @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> loginJson(
+            @RequestBody LoginPayload payload,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        return executeLogin(payload.resolveEmail(), payload.password(), request, response);
+    }
+
+    private ResponseEntity<Void> executeLogin(
+            String email,
+            String password,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        log.info("Processing login attempt for email: [{}]", email != null ? email.trim().toLowerCase() : "null");
 
         if (email == null || password == null || !authService.authenticate(email, password)) {
+            log.warn("Login failed for email: [{}] - invalid credentials or unprovisioned owner", email);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
@@ -62,7 +97,40 @@ public class AuthController {
         }
 
         securityContextRepository.saveContext(context, request, response);
+        log.info("Owner [{}] authenticated successfully. Session ID rotated.", email.trim().toLowerCase());
 
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/bootstrap", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    public ResponseEntity<Void> bootstrapForm(
+            @RequestParam(name = "email", required = false) String formEmail,
+            @RequestParam(name = "username", required = false) String formUsername,
+            @RequestParam(name = "password", required = false) String formPassword
+    ) {
+        String email = formEmail != null && !formEmail.isBlank() ? formEmail : formUsername;
+        return executeBootstrap(email, formPassword);
+    }
+
+    @PostMapping(value = "/bootstrap", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> bootstrapJson(
+            @RequestBody LoginPayload payload
+    ) {
+        return executeBootstrap(payload.resolveEmail(), payload.password());
+    }
+
+    private ResponseEntity<Void> executeBootstrap(String email, String password) {
+        if (email == null || password == null || password.length() < 8) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        boolean success = authService.bootstrapOwner(email, password);
+        if (!success) {
+            log.warn("Bootstrap rejected: Owner account already provisioned.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        log.info("One-time bootstrap succeeded for owner [{}]", email.trim().toLowerCase());
         return ResponseEntity.noContent().build();
     }
 

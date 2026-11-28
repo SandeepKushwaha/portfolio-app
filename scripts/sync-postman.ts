@@ -8,14 +8,18 @@
  */
 
 import { parse as parseYaml } from "jsr:@std/yaml@^1.0.0";
+import { fromFileUrl, join } from "jsr:@std/path";
 
-const OPENAPI_PATH = "contracts/openapi.yaml";
-const POSTMAN_OUTPUT_PATH = "contracts/postman/portfolio-backend.postman_collection.json";
+const SCRIPT_DIR = import.meta.dirname ?? fromFileUrl(new URL(".", import.meta.url));
+const REPO_ROOT = join(SCRIPT_DIR, "..");
+const OPENAPI_PATH = join(REPO_ROOT, "contracts/openapi.yaml");
+const POSTMAN_OUTPUT_PATH = join(REPO_ROOT, "contracts/postman/portfolio-backend.postman_collection.json");
 
 console.log(`[POSTMAN-SYNC] Converting ${OPENAPI_PATH} to Postman Collection v2.1.0...`);
 
 // 1. Run openapi-to-postmanv2 CLI
 const command = new Deno.Command(Deno.execPath(), {
+  cwd: REPO_ROOT,
   args: [
     "run",
     "-A",

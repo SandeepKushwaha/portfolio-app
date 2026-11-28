@@ -64,6 +64,7 @@ public class SecurityConfig {
                         // Authentication endpoints
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/bootstrap").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/session").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated()
 
@@ -89,7 +90,16 @@ public class SecurityConfig {
                 .toList();
         config.setAllowedOrigins(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"));
-        config.setAllowedHeaders(List.of("Content-Type", "Accept", "X-CSRF-TOKEN", "Authorization"));
+        config.setAllowedHeaders(List.of(
+                "Content-Type",
+                "Accept",
+                "X-CSRF-TOKEN",
+                "X-XSRF-TOKEN",
+                "Authorization",
+                "Cache-Control",
+                "Pragma",
+                "X-Requested-With"
+        ));
         config.setExposedHeaders(List.of("X-CSRF-TOKEN"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);

@@ -38,6 +38,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-portfolio-sandeep}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-portfolio_user}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      OWNER_BOOTSTRAP_EMAIL: ${OWNER_BOOTSTRAP_EMAIL:-}
+      OWNER_BOOTSTRAP_PASSWORD: ${OWNER_BOOTSTRAP_PASSWORD:-}
     networks:
       - backend_network
     healthcheck:
