@@ -37,7 +37,7 @@ jobs:
           ./mvnw -B verify
 
   openapi-lint:
-    name: OpenAPI 3.1 Specification Lint
+    name: OpenAPI 3.1 Specification Lint & Postman Sync Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -46,6 +46,16 @@ jobs:
       - name: Lint OpenAPI Contract
         run: |
           docker run --rm --mount "type=bind,source=$GITHUB_WORKSPACE,target=/spec,readonly" redocly/cli:2.82.0 lint /spec/contracts/openapi.yaml --config=/spec/.redocly.yaml
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Verify Postman Collection Sync
+        run: |
+          deno run -A scripts/sync-postman.ts
+          git diff --exit-code contracts/postman/
 
   docker-build:
     name: Backend Docker Image Build

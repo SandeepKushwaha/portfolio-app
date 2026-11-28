@@ -9,7 +9,7 @@ This repository is the shared source of truth across coding agents. Read these f
 ## Working agreements
 
 - Keep the Spring Boot service in `backend/` and the React/Deno app in `frontend/`.
-- Keep API changes reflected in `contracts/` and document compatibility implications.
+- Keep API changes reflected in `contracts/openapi.yaml` and document compatibility implications. Whenever endpoints are created, modified, or removed, always execute the automated Postman sync (`deno run -A scripts/sync-postman.ts` or `deno task postman:sync` in `frontend/`) and commit the resulting `contracts/postman/portfolio-backend.postman_collection.json` alongside the contract to prevent drift.
 - Before implementing API endpoints, read and review `docs/architecture/backend.md`, `docs/api/backend-conventions.md`, the OpenAPI contract, and the security model. The architecture/flow documentation must be agreed before endpoint implementation begins.
 - Before frontend route/API implementation, read `docs/architecture/frontend.md`, `frontend/README.md`, `docs/design/design-system-and-agent-access.md`, the shared OpenAPI contract, the relevant Phase 4/5 plan, and `.agents/skills/portfolio-react-deno/SKILL.md`; update docs when a selected framework/runtime changes the planned flow.
 - Treat the current portfolio scope as the first release. Design content and navigation so later personal publishing sections can be added without turning the first release into a generic CMS.

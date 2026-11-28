@@ -25,5 +25,6 @@ For every prompt/chat, use the standing coordination protocol in [concurrent-age
 - **State handoff:** Ensure `.planning/STATE.md` is updated at phase and plan boundaries so any AI agent (Antigravity, Codex, GSD, Claude Code) can seamlessly resume work from the exact same point.
 - **Contract and decision boundaries:**
   - `contracts/openapi.yaml` remains the authoritative contract between Spring Boot backend and React/Deno frontend.
+  - **Automated Postman synchronization:** Whenever any API endpoint is created, updated, or deprecated in `contracts/openapi.yaml`, run `deno run -A scripts/sync-postman.ts` (or `deno task postman:sync` in `frontend/`) to regenerate `contracts/postman/portfolio-backend.postman_collection.json`. CI verifies sync integrity via `git diff --exit-code contracts/postman/`.
   - Durable architecture decisions must be recorded in `.planning/decisions/`.
 - **Atomic reviewable commits:** Commit work in reviewable units corresponding to each plan task using conventional commit messages (`feat(...)`, `fix(...)`, `docs(...)`).
