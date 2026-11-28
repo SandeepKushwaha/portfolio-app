@@ -1,6 +1,6 @@
 # Requirements
 
-Status: initial draft, to be refined as content and design decisions are made.
+Status: v1 scope baseline; unresolved owner content and launch decisions are tracked in `.planning/PROJECT.md` and the phase checkpoints.
 
 ## Project foundation
 
@@ -22,7 +22,7 @@ Status: initial draft, to be refined as content and design decisions are made.
 - **CMS-02** An authenticated owner can create, edit, publish/unpublish, and remove blogs, projects/work, experience/journey entries, and general pages.
 - **CMS-03** CMS content is persisted in PostgreSQL with documented migration and backup expectations.
 - **CMS-04** Public API responses expose published content only; draft and unpublished content remain private.
-- **CMS-05** The public contact details/content can be maintained using Markdown/YAML. Whether the site accepts form submissions remains undecided.
+- **CMS-05** Public contact details/content are maintained using Markdown/YAML and displayed read-only. V1 has no contact submission endpoint, form, or visitor-data storage.
 
 ## Quality goals
 

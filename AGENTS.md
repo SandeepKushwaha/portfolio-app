@@ -10,9 +10,11 @@ This repository is the shared source of truth across coding agents. Read these f
 
 - Keep the Spring Boot service in `backend/` and the React/Deno app in `frontend/`.
 - Keep API changes reflected in `contracts/` and document compatibility implications.
+- Before implementing API endpoints, read and review `docs/architecture/backend.md`, `docs/api/backend-conventions.md`, the OpenAPI contract, and the security model. The architecture/flow documentation must be agreed before endpoint implementation begins.
+- Before frontend route/API implementation, read `docs/architecture/frontend.md`, `frontend/README.md`, `docs/design/design-system-and-agent-access.md`, the shared OpenAPI contract, the relevant Phase 4/5 plan, and `.agents/skills/portfolio-react-deno/SKILL.md`; update docs when a selected framework/runtime changes the planned flow.
 - Treat the current portfolio scope as the first release. Design content and navigation so later personal publishing sections can be added without turning the first release into a generic CMS.
 - Record durable product or architecture decisions in `.planning/decisions/`.
-- For every major feature, fix, hotfix, release, or development milestone, use Git deliberately: inspect status, work on a task-appropriate branch, review the diff, and commit in reviewable units when implementation is complete. Never overwrite or discard another contributor's changes.
+- For every major feature, fix, hotfix, release, or development milestone, use Git deliberately: inspect status, work on a task-appropriate branch, review the diff, and commit in reviewable units when implementation is complete. Follow `docs/development/git-workflow.md` and [docs/agents/git-phase-prompting-guide.md](docs/agents/git-phase-prompting-guide.md) for phase/task branches, merge/rebase rules, fix/hotfix flow, phase milestone tags, and release tags. Never overwrite or discard another contributor's changes.
 - Update `.planning/STATE.md` when completing a phase or changing the next step, so another agent can resume from the same point.
 - Keep credentials and machine-specific settings out of Git. Do not put secrets in agent memory, prompts, or committed MCP configuration.
 - Prefer small, reviewable changes. Explain assumptions when personal content or behavior has not yet been specified.
@@ -20,3 +22,5 @@ This repository is the shared source of truth across coding agents. Read these f
 ## Agent interoperability
 
 Use this file as the shared baseline. Antigravity discovers this `AGENTS.md` and `.agents/rules/`; other tools should link to these shared instructions rather than fork project decisions. Skills under `.agents/skills/` should describe repeatable project workflows, not replace the requirements or roadmap.
+
+For optional cross-agent memory, follow [docs/agents/shared-memory.md](docs/agents/shared-memory.md). Treat GitMem as a retrieval aid only: verify recalled claims against code and reviewed project docs, and do not store secrets, private portfolio content, or unreviewed raw transcripts.

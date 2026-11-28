@@ -45,6 +45,14 @@ Official references: [GitHub Actions secure use](https://docs.github.com/en/acti
 - Make GitHub Actions minimum-permission, protected-environment aware, and provider-specific only after the deployment target is chosen.
 - Keep cross-agent project truth in Git; MCP servers and agent memory are tools, not the authoritative project record.
 
+## Validation Architecture
+
+Phase 2 validates the architecture and planning artifacts, not a running Spring service. The requirement-to-design matrix and handoff conditions live in 02-VALIDATION.md. Review the API contract, security model, request flows, local Compose topology, and provider-neutral delivery sequence against that matrix; use the GSD plan checker for 02-01 through 02-03 and `git diff --check` for documentation changes. Do not treat those design checks as a runtime API, security, or Docker test.
+
+At the transition to Phase 3, the backend plan must translate each design claim into a runnable test or a named human review. In particular: session/CSRF tests, published-only list/direct-slug tests, migration/constraint tests against PostgreSQL, credentialed CORS browser checks, local Compose health/persistence, OpenAPI lint, and secret-safe CI. Phase 2 leaves these as implementation gates, not claims that the behavior already works.
+
+The shared Git process for these artifacts and all later implementation phases is documented in `docs/development/git-workflow.md`; Phase 2 design changes merge through the project's protected-main review flow.
+
 ## Still to verify at implementation time
 
 - Select and verify compatible Spring Boot, Java, Spring Security, Docker, and database versions from their current official docs when the scaffold is planned.

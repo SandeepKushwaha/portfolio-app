@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "skills": {
+    "docker-build-strategies": {
+      "source": "docker/skills",
+      "commit": "5cf37e721e6190622b4dc2d81d4cd7f15933ee9c",
+      "sourceType": "github",
+      "skillPath": "skills/docker-build-strategies/SKILL.md",
+      "computedHash": "4217f5a94c765d2a10897be31699ed5f7c5539d7834d5b8b045ce7ddc9f96131"
+    },
+    "docker-compose-patterns": {
+      "source": "docker/skills",
+      "commit": "5cf37e721e6190622b4dc2d81d4cd7f15933ee9c",
+      "sourceType": "github",
+      "skillPath": "skills/docker-compose-patterns/SKILL.md",
+      "computedHash": "2d4288a29773e0b3bf0c5fc4b4c65ebee9fbb47c3d1f20aa2eb857e13b4212f8"
+    },
+    "docker-project-foundations": {
+      "source": "docker/skills",
+      "commit": "5cf37e721e6190622b4dc2d81d4cd7f15933ee9c",
+      "sourceType": "github",
+      "skillPath": "skills/docker-project-foundations/SKILL.md",
+      "computedHash": "b405014be9fe2bdc8b697174078aef613644f3266c5a87ac4c729fe514a9c612"
+    },
+    "deno": {
+      "source": "denoland/skills",
+      "commit": "d5f6ace6b113aee71ba5286612fa1bde34c7d102",
+      "sourceType": "github",
+      "skillPath": "skills/deno/SKILL.md",
+      "computedHash": "96bcaefb9ec0b388fcf0fbffbc7aa5d566860076f706ab3972f7f5fc59494527"
+    },
+    "postgresql-best-practices": {
+      "source": "microsoft/postgres-skills",
+      "commit": "b7908c0b53b2a292fb8286d4d4bdba7ea4690291",
+      "sourceType": "github",
+      "skillPath": "plugin/skills/postgresql-best-practices/SKILL.md",
+      "computedHash": "c62d400bb097e82ce97a27680a0fa4ab77c2db317df7934f4de8c10b939842b8"
+    }
+  }
+}
