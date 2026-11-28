@@ -5,7 +5,7 @@
 - **Plan:** 02
 - **Branch:** `codex/phase-03/plan-02-auth`
 - **Parent Branch:** `codex/phase-03-backend-service`
-- **Status:** Implementation complete; Docker-backed verification remains pending.
+- **Status:** Implementation merged; database and backend startup smoke passed; auth tests and OpenAPI lint remain pending.
 
 ## Delivered Artifacts
 1. **Package Architecture & Namespace Standardization:**
@@ -57,6 +57,14 @@
 - `cd backend; .\mvnw.cmd -Dtest=OwnerAuthenticationTest test`: Build success; all 3 tests skipped because Testcontainers could not access `\\.\pipe\docker_engine` (Access denied).
 - Full Maven tests and the Redocly lint remain unverified. A full test run was interrupted while local runtime checks were waiting; no test failure was established.
 
+### Local database startup smoke (2026-11-28)
+
+- The idempotent initializer confirmed `portfolio-sandeep` already existed, preserved the PostgreSQL volume, rebuilt `infra-backend:latest`, and restarted the backend.
+- PostgreSQL 18 is healthy; Flyway migrations V1 and V2 are recorded in `flyway_schema_history`.
+- Tables verified: `content_entry`, `owner_account`, and `flyway_schema_history`.
+- `GET /api/v1/health/ready` returned `{"database":"UP","status":"UP"}`; both Compose services reported healthy.
+- Auth/database integration tests and Redocly lint were not run as part of this database setup update.
+
 ## Next Steps
-- Re-run `cd backend; .\mvnw.cmd -Dtest=DatabaseMigrationTest,OwnerAuthenticationTest test` and `./infra/scripts/validate-openapi.ps1` when Docker Desktop's engine pipe is available to the build process.
+- Re-run `cd backend; .\mvnw.cmd -Dtest=DatabaseMigrationTest,OwnerAuthenticationTest test` and `./infra/scripts/validate-openapi.ps1` with Docker engine access. The local Compose smoke was verified through the elevated host process; the earlier unprivileged test process could not access the Docker pipe.
 - After those checks pass, complete Plan 03-02's verification record, then proceed to Plan 03-03 (`03-03-PLAN.md`): Public and admin content endpoints.

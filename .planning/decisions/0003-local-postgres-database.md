@@ -26,4 +26,4 @@ Local setup currently uses PostgreSQL 18 and the default database name `portfoli
 ## References
 
 - [PostgreSQL supported versions](https://www.postgresql.org/support/versioning/)
-- [PostgreSQL 19 release announcement](https://www.postgresql.org/about/news/postgresql-19-released-3447/)
+- [PostgreSQL 19 release announcement](https://www.postgresql.org/about/news/postgresql-19-released-3449/)
