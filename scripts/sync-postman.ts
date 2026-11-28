@@ -133,12 +133,20 @@ interface PostmanItem {
 
 function normalizeUrl(url?: {
   variable?: Array<{ key?: string; value?: unknown }>;
+  query?: Array<{ key?: string; value?: unknown }>;
   [key: string]: unknown;
 }): void {
   if (url?.variable && Array.isArray(url.variable)) {
     for (const v of url.variable) {
       if (v.key) {
         v.value = `<${v.key}>`;
+      }
+    }
+  }
+  if (url?.query && Array.isArray(url.query)) {
+    for (const q of url.query) {
+      if (q.key === "status") {
+        q.value = "PUBLISHED";
       }
     }
   }
