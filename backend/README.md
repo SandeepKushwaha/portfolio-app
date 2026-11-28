@@ -43,6 +43,7 @@ The `backend/` service provides the REST API and Content Management Service for 
 
 ## Documentation Links
 
+- [Local Run Guide (Quick Start)](../docs/development/local-run-guide.md)
 - [Developer Getting Started Guide](../docs/development-setup.md)
 - [Backend Local Development Guide](../docs/development/backend-local-guide.md)
 - [UAT & Production Deployment Guide](../docs/deployment/uat-prod-deployment-guide.md)

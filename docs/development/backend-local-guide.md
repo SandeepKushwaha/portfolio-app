@@ -1,5 +1,8 @@
 # Backend Local Development Guide
 
+> [!TIP]
+> For the quickest 1-minute start methods across Docker, IntelliJ IDEA, and Terminal, see the **[Local Run Guide](local-run-guide.md)**.
+
 This guide walks you through opening, configuring, and running the `portfolio-app` Spring Boot backend locally, either through **IntelliJ IDEA** or via the **Command Line (Terminal)**.
 
 ---

@@ -13,7 +13,8 @@ A personal website for presenting my journey, selected work, writing, experience
 
 ## Getting Started & Documentation
 
-- **Team Onboarding & Getting Started:** Follow the [Developer Getting Started Guide](docs/development-setup.md) for local prerequisites, setting up `infra/.env`, running Spring Boot locally or via Docker Compose, and testing health probes.
+- **🚀 Local Run Guide (Start the App):** Read the [Local Run Guide](docs/development/local-run-guide.md) for the 1-minute quick start via Docker Desktop, IntelliJ IDEA, or PowerShell.
+- **Team Onboarding & Development Setup:** Follow the [Developer Getting Started Guide](docs/development-setup.md) for full workstation prerequisites, environment settings, and team conventions.
 - **UAT & Production Deployment:** Read the [UAT and Production Deployment Guide](docs/deployment/uat-prod-deployment-guide.md) for environment matrices, secret management, reverse proxy topology, and zero-downtime release pipelines.
 - **Git & Branching Workflow:** Review [Git Workflow](docs/development/git-workflow.md) and [.agents/rules/git-workflow.md](.agents/rules/git-workflow.md) for branch naming conventions (`git switch`), PR merges (`--no-ff`), and tagging policies.
 - **Application Delivery Model:** See [Monorepo Application Delivery](docs/deployment/application-delivery.md) for container build boundaries and CI promotion strategies.
