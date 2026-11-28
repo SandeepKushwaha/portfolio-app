@@ -1,0 +1,48 @@
+{
+  "tasks": {
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "start": "react-router-serve ./build/server/index.js",
+    "fmt": "deno fmt",
+    "fmt:check": "deno fmt --check",
+    "lint": "deno lint",
+    "check": "deno check app/**/*.ts app/**/*.tsx",
+    "test": "deno test -A tests/"
+  },
+  "nodeModulesDir": "auto",
+  "imports": {
+    "@react-router/dev": "npm:@react-router/dev@^7.2.0",
+    "@react-router/fs-routes": "npm:@react-router/fs-routes@^7.2.0",
+    "@react-router/node": "npm:@react-router/node@^7.2.0",
+    "@react-router/serve": "npm:@react-router/serve@^7.2.0",
+    "@types/react": "npm:@types/react@^19.0.10",
+    "@types/react-dom": "npm:@types/react-dom@^19.0.4",
+    "isbot": "npm:isbot@^5.1.23",
+    "react": "npm:react@^19.0.0",
+    "react-dom": "npm:react-dom@^19.0.0",
+    "react-dom/client": "npm:react-dom@^19.0.0/client",
+    "react-dom/server": "npm:react-dom@^19.0.0/server",
+    "react-router": "npm:react-router@^7.2.0",
+    "react-router/dom": "npm:react-router@^7.2.0/dom",
+    "vite": "npm:vite@^6.2.0"
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "jsxImportSourceTypes": "@types/react",
+    "lib": ["dom", "dom.iterable", "deno.window"],
+    "strict": true
+  },
+  "lint": {
+    "include": ["app/"]
+  },
+  "fmt": {
+    "include": [
+      "app/",
+      "tests/",
+      "deno.json",
+      "vite.config.ts",
+      "react-router.config.ts"
+    ]
+  }
+}
