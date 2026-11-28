@@ -7,7 +7,7 @@ WORKDIR /workspace
 # Copy Maven wrapper and POM first for dependency layer caching
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw dependency:go-offline -B
 
 # Copy source code and build production jar
 COPY src/ src/
