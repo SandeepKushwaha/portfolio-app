@@ -199,6 +199,71 @@ curl.exe -i http://localhost:3000/
 curl.exe -i http://localhost:8080/api/v1/health
 ```
 
+### 4. Unified Full-Stack Container (Frontend + Backend + Core Services in One Container)
+
+For single-container deployments (such as Google Cloud Run, Azure Container Apps, lightweight VM deployments, or demo environments), `infra/Dockerfile.unified` packages the **Spring Boot backend (Java 21)** and **React 19 / Deno 2 SSR frontend** into one Alpine Linux container supervised by `infra/entrypoint-unified.sh`.
+
+```mermaid
+flowchart TD
+    subgraph UnifiedContainer["Unified Docker Container (portfolio-unified:latest)"]
+        direction TB
+        SUPERVISOR["Core Initialization Supervisor (/entrypoint.sh)\n- Traps SIGINT/SIGTERM for graceful shutdown\n- Checks PostgreSQL connectivity\n- Coordinates process lifecycle"]
+
+        subgraph BackendProcess["Spring Boot Backend Service"]
+            BE_INIT["Wait for DB readiness"] --> BE_MIGRATE["Flyway DB Migration"]
+            BE_MIGRATE --> BE_RUN["Spring Boot API (port 8080)"]
+            BE_RUN --> BE_PROBE["Wait for /api/v1/health probe"]
+            BE_PROBE --> BE_BOOTSTRAP["Optional: Owner Account Bootstrap"]
+        end
+
+        subgraph FrontendProcess["React 19 / Deno 2 SSR Service"]
+            FE_START["deno task start (port 3000)"]
+            FE_SSR["Server-Side Rendering"]
+        end
+
+        SUPERVISOR --> BackendProcess
+        BE_PROBE --> FrontendProcess
+        FE_SSR -->|Local loopback API calls http://127.0.0.1:8080| BE_RUN
+    end
+
+    DB[("PostgreSQL 18 DB")] <-->|JDBC Flyway & Data| BackendProcess
+
+    Browser["Visitor / Browser"] -->|Port 3000: Web SSR UI| FrontendProcess
+    Browser -->|Port 8080: REST API & Auth| BE_RUN
+```
+
+#### Run the Unified Container via Docker Compose
+Use the dedicated unified compose configuration:
+```powershell
+# Start PostgreSQL and the Unified App Container:
+docker compose -f infra/compose.unified.yaml up -d --build
+
+# Verify container health:
+docker compose -f infra/compose.unified.yaml ps
+```
+
+#### Build & Run the Unified Container via Docker CLI
+```powershell
+# 1. Build the unified image from project root:
+docker build -f infra/Dockerfile.unified -t portfolio-unified:latest .
+
+# 2. Run the unified container connected to your database:
+docker run -d `
+  --name portfolio-unified `
+  -p 3000:3000 `
+  -p 8080:8080 `
+  -e POSTGRES_HOST=host.docker.internal `
+  -e POSTGRES_PORT=5438 `
+  -e WAIT_FOR_DB=true `
+  -e SPRING_DATASOURCE_URL="jdbc:postgresql://host.docker.internal:5438/portfolio-sandeep" `
+  -e SPRING_DATASOURCE_USERNAME=portfolio_user `
+  -e SPRING_DATASOURCE_PASSWORD="replace_with_secure_password" `
+  portfolio-unified:latest
+
+# 3. View unified startup logs:
+docker logs -f portfolio-unified
+```
+
 ---
 
 ## Method 2: In IntelliJ IDEA (For Code Development & Debugging)

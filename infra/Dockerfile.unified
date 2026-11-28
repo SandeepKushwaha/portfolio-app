@@ -1,0 +1,103 @@
+# syntax=docker/dockerfile:1
+
+# ==============================================================================
+# Unified Application Container (Full-Stack Backend + Frontend + Core Services)
+# Packages Spring Boot 3.4.3 (Java 21) API and React 19 / Deno 2 SSR Frontend
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Stage 1: Build Spring Boot Backend
+# ------------------------------------------------------------------------------
+FROM eclipse-temurin:21-jdk-alpine AS backend-builder
+WORKDIR /workspace
+
+# Copy Maven wrapper and POM first for dependency layer caching
+COPY backend/.mvn/ ./.mvn/
+COPY backend/mvnw backend/pom.xml ./
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw dependency:go-offline -B
+
+# Copy backend source code and build production jar
+COPY backend/src/ ./src/
+RUN ./mvnw clean package -DskipTests -B
+
+# Extract Spring Boot layered jar for efficient layer reuse
+WORKDIR /workspace/target/extracted
+RUN java -Djarmode=layertools -jar /workspace/target/*.jar extract
+
+# ------------------------------------------------------------------------------
+# Stage 2: Build React 19 / Deno 2 Frontend SSR Bundle
+# ------------------------------------------------------------------------------
+FROM denoland/deno:alpine AS frontend-builder
+WORKDIR /app
+
+# Copy dependency manifests first for layer caching
+COPY frontend/deno.json frontend/deno.lock frontend/vite.config.ts frontend/react-router.config.ts ./
+
+# Cache dependencies and pre-cache runtime serve tool
+RUN deno install && deno cache npm:@react-router/serve@^7.2.0
+
+# Copy application source code
+COPY frontend/app/ ./app/
+
+# Build client assets and SSR server bundle
+RUN deno task build
+
+# ------------------------------------------------------------------------------
+# Stage 3: Unified Production Runtime (Backend + Frontend + Core Supervisor)
+# ------------------------------------------------------------------------------
+FROM denoland/deno:alpine AS runner
+WORKDIR /app
+
+# Install utility packages for network checks and process management
+RUN apk add --no-cache netcat-openbsd wget bash ca-certificates
+
+# Import OpenJDK 21 JRE from Temurin
+COPY --from=eclipse-temurin:21-jre-alpine /opt/java/openjdk /opt/java/openjdk
+ENV PATH="/opt/java/openjdk/bin:${PATH}" \
+    JAVA_HOME="/opt/java/openjdk" \
+    SERVER_PORT=8080 \
+    PORT=3000 \
+    FRONTEND_PORT=3000 \
+    SPRING_PROFILES_ACTIVE=prod \
+    NODE_ENV=production \
+    API_BASE_URL=http://127.0.0.1:8080
+
+# Create dedicated non-root application user (UID 10001)
+RUN addgroup -S -g 10001 appgroup && \
+    adduser -S -u 10001 -G appgroup -h /home/appuser -s /bin/sh appuser
+
+# Copy backend layered components to /app/backend
+WORKDIR /app/backend
+COPY --from=backend-builder /workspace/target/extracted/dependencies/ ./
+COPY --from=backend-builder /workspace/target/extracted/spring-boot-loader/ ./
+COPY --from=backend-builder /workspace/target/extracted/snapshot-dependencies/ ./
+COPY --from=backend-builder /workspace/target/extracted/application/ ./
+
+# Copy frontend components and pre-cached Deno modules to /app/frontend
+WORKDIR /app/frontend
+COPY --from=frontend-builder /deno-dir /deno-dir
+COPY --from=frontend-builder /app/build ./build
+COPY --from=frontend-builder /app/node_modules ./node_modules
+COPY --from=frontend-builder /app/deno.json ./deno.json
+COPY --from=frontend-builder /app/deno.lock ./deno.lock
+COPY --from=frontend-builder /app/react-router.config.ts ./react-router.config.ts
+
+# Copy unified supervisor and initialization entrypoint script
+COPY infra/entrypoint-unified.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
+
+# Set ownership to non-root user
+RUN chown -R appuser:appgroup /app /deno-dir /home/appuser
+
+USER appuser:appgroup
+WORKDIR /app
+
+# Expose both Frontend SSR (3000) and Backend API (8080)
+EXPOSE 3000 8080
+
+# Unified Healthcheck testing both Backend readiness and Frontend SSR
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -q -O - http://127.0.0.1:8080/api/v1/health/ready >/dev/null && \
+      wget -q -O - http://127.0.0.1:3000/ >/dev/null || exit 1
+
+ENTRYPOINT ["/entrypoint.sh"]
