@@ -2,6 +2,8 @@
 
 This guide establishes the autonomous protocol for any AI coding agent (Antigravity, OpenAI Codex, Claude Code, Cursor, GSD, Gemini CLI) working in this repository. It provides deterministic prompting instructions and automated state management rules so agents automatically assign, switch, commit, rebase, and merge git branches across project phases without human friction.
 
+**Standing coordination rule:** Every task/chat must follow [`concurrent-agent-coordination.md`](../../.agents/rules/concurrent-agent-coordination.md). The owner authorizes relevant agent-to-agent coordination messages for this repository; when no direct channel is available, use `.planning/STATE.md` and the shared Git history as the handoff.
+
 ---
 
 ## 1. Quick Meta-Prompt for AI Agents
