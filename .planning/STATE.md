@@ -9,30 +9,31 @@ flowchart TD
     P1["Phase 01: Foundation\n[COMPLETE]"]:::done
     P2["Phase 02: Platform & Decisions\n[COMPLETE]"]:::done
     P3["Phase 03: Backend Service\n[COMPLETE]"]:::done
-    P4["Phase 04: Frontend Integration\n[ACTIVE WORKING TASK]"]:::current
-    P5["Phase 05: Portfolio Experience\n[FUTURE PLANNED]"]:::future
+    P4["Phase 04: Frontend Integration\n[COMPLETE]"]:::done
+    P5["Phase 05: Portfolio Experience\n[ACTIVE WORKING TASK]"]:::current
     P6["Phase 06: Quality & Launch\n[FUTURE PLANNED]"]:::future
 
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) complete; Phase 05 (Portfolio Experience & Visual Polish) ready for kickoff.
-- **Current focus:** Phase 04 is fully validated across all 6 plans (PR #12, Issue #11). Phase 5 research and planning has been expanded (PR #14, Issue #13) to incorporate Tailwind CSS, centralized shadcn/ui component primitives (`app/components/ui/`), interactive Three.js 3D ambient canvas, and GSD specialist agent auto-delegation (PR #16, Issue #15). Next step is to open the Phase 04 integration PR to `main` with tag `phase-04-frontend-integration-complete`, then switch to `codex/phase-05-portfolio-experience` and execute Plan 05-01.
+- **Current stage:** Phase 05 (Portfolio Experience & Visual Polish) actively underway on branch `codex/phase-05-portfolio-experience`.
+- **Current focus:** Phase 04 is fully merged into `main` via PR #17 and tagged `phase-04-frontend-integration-complete`. GitHub Milestone 4 is closed. Branch `codex/phase-05-portfolio-experience` is initialized from `main`. Active priority is kicking off Plan `05-01` (`.planning/phases/05-portfolio-experience/05-01-PLAN.md`): Tailwind CSS design tokens, `cn()` utility, centralized shadcn/ui accessible primitives (`app/components/ui/`), interactive Three.js 3D ambient canvas, and Zero-FOUC Dark/Light mode theme switching.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
   - **Phase 02 (`phase-02-backend-platform-complete` / GitHub Milestone 2):** Content model, owner auth, CSRF, PostgreSQL schema design, and local Docker delivery specifications.
-  - **Phase 03 (`phase-03-backend-service-complete` / GitHub Milestone 3):**
-    - Plan 03-01: Spring Boot 3.4.3 + Java 21 foundation, Flyway migrations, health endpoints (`/api/v1/health`, `/api/v1/health/ready`), multi-stage Dockerfile, and Compose.
-    - Plan 03-02: Package hierarchy under `dev.kushwaha.sandeep.portfolio.app`, UUID entity keys in JPA/DB/OpenAPI, Spring Security with BCrypt, session fixation protection, CSRF cookie repository and SPA filter, one-time owner bootstrap, AuthController (`/login`, `/session`, `/logout`, `/csrf`), Redocly OpenAPI validation tooling (`.redocly.yaml`, `validate-openapi.ps1/sh`).
-    - Plan 03-03: Public read endpoints (`/api/v1/public/**`: profile, contact from YAML, journey, projects, articles, pages), admin CMS endpoints (`/api/v1/admin/{contentType}`: draft creation, get, update, publish, unpublish, archive), JSONB payload serialization and DTO projections, centralized `PUBLISHED` filtering, RFC 7807 `ProblemDetail` error responses.
-    - Plan 03-04: Local runtime hardening (multi-stage non-root image with UID 10001, loopback-bound DB port, `.dockerignore`), least-privilege GitHub Actions CI (`.github/workflows/ci.yml`), local recovery procedures with `pg_dump`/`pg_restore`, provider-neutral hosting evaluation criteria, and full acceptance testing.
-  - **Phase 04 In-Progress Foundation (GitHub Milestone 4):**
+  - **Phase 03 (`phase-03-backend-service-complete` / GitHub Milestone 3):** Spring Boot 3.4.3 backend, Flyway migrations, authentication, public/admin API endpoints, least-privilege Docker and CI hardening.
+  - **Phase 04 (`phase-04-frontend-integration-complete` / GitHub Milestone 4):**
     - Plan 04-01: React Router 7 SSR application under Deno 2 with Vite and Web Streams architecture.
     - Plan 04-02: Typed OpenAPI client, RFC 7807 problem details parsing, CSRF cookie-to-header token handling.
-    - Containerization: Multi-stage frontend Dockerfile, unified multi-service fullstack container with supervisor and health probes.
-    - Contract Sync: 100% deterministic Postman sync script (`scripts/sync-postman.ts`), enforced in CI to eliminate contract drift.
-    - GitHub PR & Milestone Governance: Standardized GitHub Milestones 1–6, multi-dimensional labels taxonomy, automated `scripts/gh-helper.ps1` and `scripts/gh-helper.sh`, comprehensive guide `docs/agents/github-pr-mr-guide.md`. Merged via GitHub PR #1.
+    - Plan 04-03: Public read routes (Home/Profile, About/Journey, Projects, Articles, Markdown General Pages).
+    - Plan 04-04: Owner authentication, CSRF cookie handling, session lifecycle, and CMS management dashboard.
+    - Plan 04-05: CMS lifecycle workflows (Drafting, Editing, Publishing, Archiving), split-pane Markdown editor with real-time preview, KaTeX math, Mermaid.js diagrams, and GitHub alert callouts.
+    - Plan 04-06: Containerization, automated SSR smoke testing (`smoke:local`), GitHub Actions CI pipeline, and Nyquist validation artifact. Merged into `main` via PR #17.
+  - **Phase 05 Architecture & Research Foundation (Milestone 5):**
+    - Standing policy for mandatory Specialist GSD Subagent Auto-Delegation codified across `AGENTS.md` and `.agents/rules/`.
+    - Deep research in `05-RESEARCH.md` and detailed execution roadmap in `05-01-PLAN.md` through `05-04-PLAN.md`.
+    - Architecture designed for Tailwind CSS, shadcn/ui component abstraction (`app/components/ui/`), and SSR-safe Three.js 3D ambient canvas.
 - **Working Tasks (Phase 04):**
   - Task 04-01: React 19 + Deno 2 runtime scaffolding and SSR foundation.
   - Task 04-02: OpenAPI 3.1 type generation and type-safe API client against Spring Boot backend.
