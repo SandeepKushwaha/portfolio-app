@@ -17,7 +17,8 @@ export function getApiBaseUrl(): string {
   // Check Deno.env if available in server context
   try {
     if (typeof Deno !== "undefined" && Deno.env) {
-      const envUrl = Deno.env.get("API_BASE_URL") ||
+      const envUrl = Deno.env.get("PORTFOLIO_API_BASE_URL") ||
+        Deno.env.get("API_BASE_URL") ||
         Deno.env.get("VITE_API_BASE_URL");
       if (envUrl) return envUrl.replace(/\/+$/, "");
     }

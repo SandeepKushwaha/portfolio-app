@@ -57,14 +57,55 @@ jobs:
           deno run -A scripts/sync-postman.ts
           git diff --exit-code contracts/postman/
 
-  docker-build:
-    name: Backend Docker Image Build
+  frontend-verify:
+    name: Frontend Test & Verification
     runs-on: ubuntu-latest
-    needs: [backend-verify, openapi-lint]
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Build Docker Image
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check code formatting
+        run: |
+          cd frontend
+          deno task fmt:check
+
+      - name: Lint source files
+        run: |
+          cd frontend
+          deno task lint
+
+      - name: Type check application
+        run: |
+          cd frontend
+          deno task check
+
+      - name: Run unit and component test suite
+        run: |
+          cd frontend
+          deno task test
+
+      - name: Build frontend production bundle
+        run: |
+          cd frontend
+          deno task build
+
+  docker-build:
+    name: Docker Image Build
+    runs-on: ubuntu-latest
+    needs: [backend-verify, frontend-verify, openapi-lint]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Build Backend Docker Image
         run: |
           docker build -t portfolio-backend:ci backend/
+
+      - name: Build Frontend Docker Image
+        run: |
+          docker build -t portfolio-frontend:ci frontend/

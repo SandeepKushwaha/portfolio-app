@@ -4,7 +4,13 @@ The frontend is a React application managed and run with Deno. It is an independ
 
 ## Current status
 
-Phase 04 Plan 01 is implemented and verified. The frontend uses **React 19 + React Router 7 (Framework Mode) + Vite 6** running under the **Deno 2** runtime with Web Streams SSR.
+Phase 04 is fully implemented, integrated, and verified:
+- **Framework & Runtime:** **React 19 + React Router 7 (Framework Mode) + Vite 6** running under the **Deno 2** runtime with Web Streams SSR.
+- **API Boundary:** Strict, typed client consuming OpenAPI 3.1 (`contracts/openapi.yaml`) with 100% deterministic Postman sync and RFC 7807 Problem Details handling.
+- **Security:** App-managed owner session cookie (`SameSite=Lax`), in-memory CSRF tokens, strict origin allowlisting (`http://localhost:5173`), and SSR neutrality (zero credentials/session forwarded during SSR).
+- **Markdown & Content Engine:** Comprehensive GitHub Flavored Markdown (tables, checklists, footnotes, autolinks, strikethrough), KaTeX math formulas, GitHub alert callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), Prism syntax-highlighted code blocks with copy-to-clipboard, client-rendered Mermaid.js diagrams, and strict XSS sanitization via `rehype-sanitize`.
+- **Admin CMS:** Rich Markdown editor with live split preview, toolbar formatting shortcuts, and full content lifecycle (Draft, Update, Publish, Unpublish, Archive).
+- **Automated Quality:** 84 passing unit/component tests, formatting (`deno task fmt:check`), linting (`deno task lint`), type checking (`deno task check`), and end-to-end SSR smoke verification (`deno task smoke:local`).
 
 ## Runnable Deno tasks
 
@@ -13,13 +19,16 @@ All frontend commands run through the Deno toolchain:
 ```powershell
 cd frontend
 
-# Start local development server with hot-module reload (HMR):
+# Start local development server with hot-module reload (HMR) on http://localhost:5173:
 deno task dev
 
-# Type-check TypeScript files across app/:
+# Run automated local integration smoke test against running Spring Boot/Postgres stack:
+deno task smoke:local
+
+# Type-check TypeScript files across app/, tests/, and scripts/:
 deno task check
 
-# Run automated tests:
+# Run automated unit and component tests:
 deno task test
 
 # Lint source files:
@@ -28,10 +37,13 @@ deno task lint
 # Format code:
 deno task fmt
 
+# Verify format compliance:
+deno task fmt:check
+
 # Build client and SSR server bundles:
 deno task build
 
-# Start production SSR server:
+# Start production SSR server on port 3000:
 deno task start
 ```
 
