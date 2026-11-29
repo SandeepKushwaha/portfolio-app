@@ -8,8 +8,9 @@
     "fmt": "deno fmt",
     "fmt:check": "deno fmt --check",
     "lint": "deno lint",
-    "check": "deno check app/**/*.ts app/**/*.tsx tests/**/*.ts",
-    "test": "deno test -A tests/"
+    "check": "deno check app/**/*.ts app/**/*.tsx tests/**/*.ts scripts/**/*.ts",
+    "test": "deno test -A tests/",
+    "smoke:local": "deno run -A scripts/smoke-local.ts"
   },
   "nodeModulesDir": "auto",
   "imports": {
@@ -45,12 +46,13 @@
     "strict": true
   },
   "lint": {
-    "include": ["app/", "tests/"]
+    "include": ["app/", "tests/", "scripts/"]
   },
   "fmt": {
     "include": [
       "app/",
       "tests/",
+      "scripts/",
       "src/",
       "deno.json",
       "vite.config.ts",

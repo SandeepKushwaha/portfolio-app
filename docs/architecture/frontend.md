@@ -1,6 +1,6 @@
 # Frontend architecture and request flows
 
-**Status:** Planning contract for Phase 4/5 implementation. React/Deno versions, SSR framework mode, and exact task names are selected at the Phase 4 package checkpoint and recorded in `frontend/README.md`/`deno.json`.
+**Status:** Phase 4 implementation and local orchestration verified. React 19 + React Router 7 + Vite 6 under Deno 2 with Web Streams SSR, OpenAPI 3.1 client, comprehensive Markdown and Mermaid rendering, owner CMS authentication, and automated GitHub Actions CI integration. Exact runnable commands are documented in `frontend/README.md` and `frontend/deno.json`.
 
 ## Responsibility boundary
 

@@ -16,8 +16,8 @@ flowchart TD
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration). Plans 04-01 through 04-05 completed. Comprehensive Markdown engine and admin editor merged via PR #9. Issue-Driven Development (IDD) workflow established in `codex/docs/issue-driven-workflow` with structured issue templates (`.github/ISSUE_TEMPLATE/bug_report.md`, `feature_request.md`, `config.yml`) and updated governance documentation (`AGENTS.md`, `.agents/rules/git-workflow.md`, `docs/agents/github-pr-mr-guide.md`, `docs/development/git-workflow.md`).
-- **Current focus:** Merge PR for Issue-Driven Development workflow, then proceed to Plan 04-06 (`codex/phase-04/plan-06-acceptance-verification`): Repeatable local orchestration, frontend CI integration, and Phase 4 whole-package acceptance before final merge into `main`.
+- **Current stage:** Phase 04 (Frontend Skeleton & API Integration). All Plans 04-01 through 04-06 completed and verified. Plan 04-06 established repeatable local orchestration with Deno smoke tests (`smoke:local`), integrated frontend CI gates in GitHub Actions (`.github/workflows/ci.yml`), and finalized the Nyquist validation artifact (`04-VALIDATION.md`).
+- **Current focus:** Merge PR for Phase 04 Plan 06 into `codex/phase-04-frontend-integration`. Prepare Phase 04 integration PR to `main` with milestone tag `phase-04-frontend-integration-complete`, then proceed to Phase 05 (`.planning/phases/05-portfolio-experience/`).
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
