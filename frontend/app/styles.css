@@ -877,3 +877,155 @@ body {
   border: 1px dashed var(--color-border);
   border-radius: 8px;
 }
+
+/* =========================================================================
+   Article Detail & Cover Image Styling
+   ========================================================================= */
+
+.article-container {
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.article-header {
+  margin-bottom: 2rem;
+}
+
+.article-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.article-title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--color-text);
+  margin-bottom: 1rem;
+  word-break: break-word;
+}
+
+.article-summary-lead {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.article-dates {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1rem;
+}
+
+.article-cover {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.article-cover .cover-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.article-content-body {
+  width: 100%;
+  max-width: 100%;
+  line-height: 1.8;
+  color: var(--color-text);
+}
+
+.article-content-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* =========================================================================
+   Mermaid Architecture Diagram Components
+   ========================================================================= */
+
+.mermaid-diagram-wrapper {
+  margin: 2rem 0;
+  padding: 1.75rem 1.25rem;
+  background-color: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: auto;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+}
+
+.mermaid-diagram-wrapper svg {
+  max-width: 100%;
+  height: auto;
+  min-width: 280px;
+}
+
+.mermaid-diagram-wrapper.is-loading {
+  min-height: 140px;
+  background-color: #0d1527;
+}
+
+.mermaid-loading-indicator {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.025em;
+  font-style: italic;
+}
+
+.mermaid-diagram-error-card {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  background-color: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+}
+
+.mermaid-error-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ef4444;
+  margin-bottom: 0.75rem;
+}
+
+.mermaid-fallback-code {
+  background-color: #0b1120;
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

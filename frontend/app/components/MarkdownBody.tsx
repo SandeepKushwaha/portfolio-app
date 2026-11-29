@@ -1,4 +1,6 @@
+import React from "react";
 import ReactMarkdown from "react-markdown";
+import { MermaidDiagram } from "./MermaidDiagram.tsx";
 
 export interface MarkdownBodyProps {
   content?: string | null;
@@ -70,6 +72,32 @@ export function MarkdownBody(
               >
                 {children}
               </a>
+            );
+          },
+          pre: ({ node: _node, children, ...props }) => {
+            const firstChild = React.Children.toArray(children)[0];
+            if (
+              React.isValidElement<{ className?: string }>(firstChild) &&
+              typeof firstChild.props.className === "string" &&
+              firstChild.props.className.includes("language-mermaid")
+            ) {
+              return <>{children}</>;
+            }
+            return <pre {...props}>{children}</pre>;
+          },
+          code: ({ node: _node, className, children, ...props }) => {
+            const match = /language-(\w+)/.exec(className || "");
+            const isMermaid = match && match[1] === "mermaid";
+            const codeString = String(children).replace(/\n$/, "");
+
+            if (isMermaid) {
+              return <MermaidDiagram chart={codeString} />;
+            }
+
+            return (
+              <code className={className} {...props}>
+                {children}
+              </code>
             );
           },
         }}
