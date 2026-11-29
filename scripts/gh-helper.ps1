@@ -13,10 +13,13 @@ param(
 )
 
 if (-not $env:GH_TOKEN) {
-  $cred = @'
-protocol=https
-host=github.com
-'@ | git credential fill
+  $cred = $null
+  $bashPath = "C:\Program Files\Git\bin\bash.exe"
+  if (Test-Path $bashPath) {
+    $cred = & $bashPath -c "printf 'protocol=https\nhost=github.com\n\n' | git credential fill 2>/dev/null"
+  } else {
+    $cred = "protocol=https`nhost=github.com`n`n" | git credential fill
+  }
   $token = ($cred | Where-Object { $_ -match '^password=(.+)$' } | ForEach-Object { $Matches[1] })
   if ($token) {
     $env:GH_TOKEN = $token

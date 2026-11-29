@@ -13,6 +13,10 @@ import stylesheet from "./styles.css?url";
 export function links() {
   return [
     { rel: "stylesheet", href: stylesheet },
+    {
+      rel: "stylesheet",
+      href: "https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css",
+    },
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
   ];
 }

@@ -70,13 +70,12 @@ Deno.test("Security: MarkdownBody renders hostile inputs safely without executin
     React.createElement(MarkdownBody, { content: hostileMarkdown }),
   );
 
-  // Proof 1: <script> tag is escaped as plain text and NOT rendered as an active HTML tag
-  assertStringIncludes(html, "&lt;script&gt;");
-  assertEquals(html.includes("<script>alert"), false);
+  // Proof 1: <script> tag is completely stripped by sanitizer and NOT rendered
+  assertEquals(html.includes("<script"), false);
+  assertEquals(html.includes("alert("), false);
 
-  // Proof 2: <img onerror> is escaped
-  assertStringIncludes(html, "&lt;img");
-  assertEquals(html.includes("<img src=x"), false);
+  // Proof 2: <img onerror> attribute is stripped
+  assertEquals(html.includes("onerror"), false);
 
   // Proof 3: javascript: link is neutralized
   assertEquals(html.includes('href="javascript:'), false);
