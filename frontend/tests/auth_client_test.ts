@@ -1,14 +1,10 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import {
-  getCsrfToken,
   clearCsrfToken,
   getCsrfHeader,
+  getCsrfToken,
 } from "../app/auth/csrf.ts";
-import {
-  checkSession,
-  login,
-  logout,
-} from "../app/auth/session.ts";
+import { checkSession, login, logout } from "../app/auth/session.ts";
 
 // In-memory mock server state
 let mockSessionActive = false;
@@ -16,7 +12,7 @@ let csrfFetchCount = 0;
 let loginCallCount = 0;
 let logoutCallCount = 0;
 let lastRequestBody: string | null = null;
-let lastRequestHeaders: Headers | null = null;
+let _lastRequestHeaders: Headers | null = null;
 
 // Install native fetch interceptor
 const originalFetch = globalThis.fetch;
@@ -27,17 +23,27 @@ function setupMockFetch() {
   loginCallCount = 0;
   logoutCallCount = 0;
   lastRequestBody = null;
-  lastRequestHeaders = null;
+  _lastRequestHeaders = null;
   clearCsrfToken();
 
-  globalThis.fetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
-    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+  globalThis.fetch = async (
+    input: string | URL | Request,
+    init?: RequestInit,
+  ): Promise<Response> => {
+    await Promise.resolve();
+    const url = typeof input === "string"
+      ? input
+      : input instanceof URL
+      ? input.toString()
+      : input.url;
     const method = init?.method?.toUpperCase() ?? "GET";
     const headers = new Headers(init?.headers);
-    lastRequestHeaders = headers;
+    _lastRequestHeaders = headers;
 
     if (init?.body) {
-      lastRequestBody = typeof init.body === "string" ? init.body : "non-string-body";
+      lastRequestBody = typeof init.body === "string"
+        ? init.body
+        : "non-string-body";
     }
 
     // GET /api/v1/auth/csrf
@@ -63,7 +69,10 @@ function setupMockFetch() {
     if (url.includes("/api/v1/auth/login") && method === "POST") {
       loginCallCount++;
       assertEquals(init?.credentials, "include");
-      assertEquals(headers.get("Content-Type"), "application/x-www-form-urlencoded");
+      assertEquals(
+        headers.get("Content-Type"),
+        "application/x-www-form-urlencoded",
+      );
       assertEquals(headers.get("Cache-Control"), "no-store");
 
       const csrfHeader = headers.get("X-CSRF-TOKEN");
@@ -75,7 +84,10 @@ function setupMockFetch() {
       const username = params.get("username") || params.get("email");
       const password = params.get("password");
 
-      if (username === "owner@kushwaha.dev" && password === "correct-horse-battery") {
+      if (
+        username === "owner@kushwaha.dev" &&
+        password === "correct-horse-battery"
+      ) {
         mockSessionActive = true;
         return new Response(null, { status: 204 });
       }
@@ -266,10 +278,12 @@ Deno.test("Auth Logout: invalidates server session and clears client CSRF token"
 
 Deno.test("Auth Storage Boundary: tokens and passwords never persist in web storage", () => {
   // Verify that window storage (if present in environment) has no credentials
-  if (typeof window !== "undefined" && window.localStorage) {
-    assertEquals(window.localStorage.getItem("token"), null);
-    assertEquals(window.localStorage.getItem("password"), null);
-    assertEquals(window.localStorage.getItem("csrf"), null);
-    assertEquals(window.localStorage.getItem("session"), null);
+  const storage =
+    (globalThis as unknown as { localStorage?: Storage }).localStorage;
+  if (storage) {
+    assertEquals(storage.getItem("token"), null);
+    assertEquals(storage.getItem("password"), null);
+    assertEquals(storage.getItem("csrf"), null);
+    assertEquals(storage.getItem("session"), null);
   }
 });

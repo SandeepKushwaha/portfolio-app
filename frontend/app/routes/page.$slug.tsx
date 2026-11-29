@@ -1,5 +1,8 @@
-import { useLoaderData, Link } from "react-router";
-import { getPublicPageBySlug, type PageContentResponse } from "../api/public.ts";
+import { Link, useLoaderData } from "react-router";
+import {
+  getPublicPageBySlug,
+  type PageContentResponse,
+} from "../api/public.ts";
 import { MarkdownBody } from "../components/MarkdownBody.tsx";
 
 export async function loader({ params }: { params: { slug?: string } }) {

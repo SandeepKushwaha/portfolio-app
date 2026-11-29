@@ -1,5 +1,5 @@
 import { useLoaderData } from "react-router";
-import { getPublicContact, type ContactResponse } from "../api/public.ts";
+import { type ContactResponse, getPublicContact } from "../api/public.ts";
 
 export async function loader() {
   try {
@@ -10,7 +10,8 @@ export async function loader() {
       contact: {
         email: "contact@example.com",
         location: "Bengaluru, India",
-        availability: "Open to select architectural advisory & consulting opportunities.",
+        availability:
+          "Open to select architectural advisory & consulting opportunities.",
         links: [
           { label: "GitHub", url: "https://github.com/SandeepKushwaha" },
           { label: "LinkedIn", url: "https://linkedin.com/in/sandeepkushwaha" },
@@ -35,13 +36,17 @@ export default function ContactRoute() {
   const { contact } = useLoaderData<typeof loader>();
 
   return (
-    <section className="page-section contact-section" aria-labelledby="contact-heading">
+    <section
+      className="page-section contact-section"
+      aria-labelledby="contact-heading"
+    >
       <header className="page-header">
         <h1 id="contact-heading" className="page-title">
           Get in Touch
         </h1>
         <p className="page-description">
-          Reach out for technical consultations, speaking inquiries, or architecture discussions.
+          Reach out for technical consultations, speaking inquiries, or
+          architecture discussions.
         </p>
       </header>
 
@@ -94,7 +99,10 @@ export default function ContactRoute() {
 
       <div className="contact-note" role="note">
         <p>
-          <em>Note:</em> To prevent unsolicited spam and maintain security, inbound messages are received exclusively through direct email. Contact forms are omitted in Release 1.0.
+          <em>Note:</em>{" "}
+          To prevent unsolicited spam and maintain security, inbound messages
+          are received exclusively through direct email. Contact forms are
+          omitted in Release 1.0.
         </p>
       </div>
     </section>

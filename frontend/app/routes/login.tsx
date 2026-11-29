@@ -6,7 +6,10 @@ import { useSession } from "../auth/session.ts";
 export function meta() {
   return [
     { title: "Owner Sign In | Portfolio Management" },
-    { name: "description", content: "Administrative authentication for portfolio content owner." },
+    {
+      name: "description",
+      content: "Administrative authentication for portfolio content owner.",
+    },
     { name: "robots", content: "noindex, nofollow" },
   ];
 }

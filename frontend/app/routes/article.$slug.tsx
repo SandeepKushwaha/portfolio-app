@@ -1,5 +1,5 @@
-import { useLoaderData, Link } from "react-router";
-import { getPublicArticleBySlug, type ArticleResponse } from "../api/public.ts";
+import { Link, useLoaderData } from "react-router";
+import { type ArticleResponse, getPublicArticleBySlug } from "../api/public.ts";
 import { MarkdownBody } from "../components/MarkdownBody.tsx";
 
 export async function loader({ params }: { params: { slug?: string } }) {
@@ -24,7 +24,10 @@ export function meta({ data }: { data?: { article?: ArticleResponse } }) {
   if (!data?.article) {
     return [
       { title: "Article Not Found | Sandeep Kushwaha" },
-      { name: "description", content: "The requested article could not be found." },
+      {
+        name: "description",
+        content: "The requested article could not be found.",
+      },
     ];
   }
 

@@ -1,8 +1,8 @@
-import { useLoaderData, Link } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import {
+  getPublicArticles,
   getPublicProfile,
   getPublicProjects,
-  getPublicArticles,
   type ProfileResponse,
 } from "../api/public.ts";
 
@@ -77,7 +77,10 @@ export default function Home() {
 
       {/* Featured Projects Highlight */}
       {projects.length > 0 && (
-        <section className="home-section" aria-labelledby="featured-projects-title">
+        <section
+          className="home-section"
+          aria-labelledby="featured-projects-title"
+        >
           <div className="section-header-row">
             <h2 id="featured-projects-title" className="section-title">
               Featured Projects
@@ -110,7 +113,10 @@ export default function Home() {
 
       {/* Latest Articles Highlight */}
       {articles.length > 0 && (
-        <section className="home-section" aria-labelledby="latest-writing-title">
+        <section
+          className="home-section"
+          aria-labelledby="latest-writing-title"
+        >
           <div className="section-header-row">
             <h2 id="latest-writing-title" className="section-title">
               Latest Articles

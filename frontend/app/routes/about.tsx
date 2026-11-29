@@ -1,4 +1,4 @@
-import { useLoaderData, Link } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import { getPublicProfile, type ProfileResponse } from "../api/public.ts";
 import { MarkdownBody } from "../components/MarkdownBody.tsx";
 
@@ -30,7 +30,8 @@ export function meta({ data }: { data?: { profile?: ProfileResponse } }) {
     { title: `About | ${name}` },
     {
       name: "description",
-      content: `${name} — ${headline}. Background, engineering philosophy, and architectural focus.`,
+      content:
+        `${name} — ${headline}. Background, engineering philosophy, and architectural focus.`,
     },
   ];
 }
@@ -39,14 +40,16 @@ export default function AboutPage() {
   const { profile } = useLoaderData<typeof loader>();
 
   return (
-    <article className="page-section about-section" aria-labelledby="about-heading">
+    <article
+      className="page-section about-section"
+      aria-labelledby="about-heading"
+    >
       <header className="page-header">
         <h1 id="about-heading" className="page-title">
           About {profile.displayName}
         </h1>
-        {profile.headline && (
-          <p className="page-subtitle">{profile.headline}</p>
-        )}
+        {profile.headline && <p className="page-subtitle">{profile.headline}
+        </p>}
         {profile.location && (
           <p className="about-location">📍 {profile.location}</p>
         )}
@@ -59,7 +62,10 @@ export default function AboutPage() {
       )}
 
       {profile.socialLinks && profile.socialLinks.length > 0 && (
-        <section className="about-connect-block" aria-label="Professional Links">
+        <section
+          className="about-connect-block"
+          aria-label="Professional Links"
+        >
           <h2>Connect & Follow</h2>
           <div className="link-cluster">
             {profile.socialLinks.map((link) => (

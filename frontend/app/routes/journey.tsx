@@ -1,4 +1,4 @@
-import { useLoaderData, Link } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import { getPublicJourney, type JourneyPageResponse } from "../api/public.ts";
 
 export async function loader({ request }: { request: Request }) {
@@ -46,42 +46,49 @@ export default function JourneyTimeline() {
           Engineering Journey
         </h1>
         <p className="page-description">
-          A chronicle of roles, system challenges tackled, and engineering teams led over the years.
+          A chronicle of roles, system challenges tackled, and engineering teams
+          led over the years.
         </p>
       </header>
 
-      {items.length === 0 ? (
-        <div className="empty-state" role="status">
-          <p className="empty-message">No journey entries published yet.</p>
-          <Link to="/" className="btn btn-outline">
-            Return Home
-          </Link>
-        </div>
-      ) : (
-        <div className="timeline-container" role="feed" aria-label="Career Timeline">
-          {items.map((item) => (
-            <article key={item.slug} className="timeline-item">
-              <div className="timeline-marker" aria-hidden="true" />
-              <div className="timeline-content">
-                <header className="timeline-header">
-                  <h2 className="timeline-role">{item.role || item.title}</h2>
-                  {item.organization && (
-                    <h3 className="timeline-company">{item.organization}</h3>
-                  )}
-                  <div className="timeline-dates">
-                    <time>{item.startDate || "Earlier"}</time> &mdash;{" "}
-                    <time>{item.endDate || "Present"}</time>
-                  </div>
-                </header>
+      {items.length === 0
+        ? (
+          <div className="empty-state" role="status">
+            <p className="empty-message">No journey entries published yet.</p>
+            <Link to="/" className="btn btn-outline">
+              Return Home
+            </Link>
+          </div>
+        )
+        : (
+          <div
+            className="timeline-container"
+            role="feed"
+            aria-label="Career Timeline"
+          >
+            {items.map((item) => (
+              <article key={item.slug} className="timeline-item">
+                <div className="timeline-marker" aria-hidden="true" />
+                <div className="timeline-content">
+                  <header className="timeline-header">
+                    <h2 className="timeline-role">{item.role || item.title}</h2>
+                    {item.organization && (
+                      <h3 className="timeline-company">{item.organization}</h3>
+                    )}
+                    <div className="timeline-dates">
+                      <time>{item.startDate || "Earlier"}</time> &mdash;{" "}
+                      <time>{item.endDate || "Present"}</time>
+                    </div>
+                  </header>
 
-                {item.summary && (
-                  <p className="timeline-summary">{item.summary}</p>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+                  {item.summary && (
+                    <p className="timeline-summary">{item.summary}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
     </section>
   );
 }
