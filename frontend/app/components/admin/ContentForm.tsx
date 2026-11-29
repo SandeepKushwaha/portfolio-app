@@ -4,7 +4,7 @@ import type {
   ContentInput,
   ContentType,
 } from "../../api/owner.ts";
-import { MarkdownBody } from "../MarkdownBody.tsx";
+import { MarkdownEditor } from "./MarkdownEditor.tsx";
 
 export interface ContentFormProps {
   contentType: ContentType;
@@ -53,7 +53,6 @@ export function ContentForm({
   const [bodyMarkdown, setBodyMarkdown] = useState(
     initialData?.bodyMarkdown || "",
   );
-  const [showPreview, setShowPreview] = useState(false);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
 
   // Merge client-side validation errors and API Problem Details field errors
@@ -411,54 +410,25 @@ export function ContentForm({
           </small>
         </div>
 
-        {/* Markdown Body with Preview Toggle */}
+        {/* Comprehensive Markdown Editor with Toolbar, Shortcuts, and Split Live Preview */}
         <div className="form-group">
-          <div className="form-label-with-action">
-            <label htmlFor="content-body" className="form-label">
-              Body Content (Markdown)
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowPreview(!showPreview)}
-              className="btn-toggle-preview"
-            >
-              {showPreview ? "Hide Preview" : "Show Live Preview"}
-            </button>
-          </div>
+          <label htmlFor="content-body" className="form-label">
+            Body Content (Markdown)
+          </label>
 
-          <textarea
+          <MarkdownEditor
             id="content-body"
-            rows={10}
             value={bodyMarkdown}
-            onChange={(e) => setBodyMarkdown(e.target.value)}
+            onChange={(val) => setBodyMarkdown(val)}
             disabled={isSubmitting}
-            className={`form-input form-textarea font-mono ${
-              activeErrors.bodyMarkdown ? "input-error" : ""
-            }`}
-            placeholder="# Write markdown here..."
-            aria-invalid={Boolean(activeErrors.bodyMarkdown)}
-            aria-describedby={activeErrors.bodyMarkdown
-              ? "body-error"
-              : undefined}
+            minRows={12}
+            placeholder="# Write your rich markdown content here..."
           />
+
           {activeErrors.bodyMarkdown && (
             <span id="body-error" className="field-error-text" role="alert">
               {activeErrors.bodyMarkdown}
             </span>
-          )}
-
-          {showPreview && (
-            <div
-              className="markdown-preview-pane"
-              aria-label="Markdown content preview"
-            >
-              <span className="preview-label">Live Preview:</span>
-              <div className="preview-content">
-                <MarkdownBody
-                  content={bodyMarkdown || "*No content to preview*"}
-                />
-              </div>
-            </div>
           )}
         </div>
 
