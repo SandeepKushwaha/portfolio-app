@@ -53,7 +53,7 @@ deno task smoke:local
 
 | Date | Plan | Commit | Scenarios Executed | Result | Gaps / Follow-up |
 |---|---|---|---|---|---|
-| Pending | 05-01 | Pending | Theme system, design tokens, micro-animations | Pending | Awaiting Phase 5 kickoff |
+| Pending | 05-01 | Pending | Theme system, design tokens, shadcn/ui primitives, Three.js 3D canvas, micro-animations | Pending | Awaiting Phase 5 kickoff |
 | Pending | 05-02 | Pending | Hero availability badge, journey timeline, filterable projects, reading time | Pending | Awaiting Phase 5 kickoff |
 | Pending | 05-03 | Pending | Flyway V4, CMS contact settings, OpenAPI sync | Pending | Awaiting Phase 5 kickoff |
 | Pending | 05-04 | Pending | Flyway V5, visitor inquiries, view counters, SEO, sitemap | Pending | Awaiting Phase 5 kickoff |

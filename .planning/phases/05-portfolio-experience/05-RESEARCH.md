@@ -91,6 +91,44 @@ flowchart TD
 - **Iconography (`lucide-react@^0.475.0`):**
   - Crisp, tree-shakeable SVG icons for Dark/Light mode toggle (Sun, Moon), external links (ExternalLink, GitHub, LinkedIn), reading time (Clock), views (Eye), and inquiry categories (Briefcase, Mail, Send).
 
+### 4.1.1 Tailwind CSS & shadcn/ui Component Architecture
+To prevent code duplication, streamline styling customization, and maintain a consistent design language across all public and CMS views, the application adopts a **Tailwind CSS + shadcn/ui component abstraction layer**:
+- **Tailwind Integration with Deno 2 / Vite:**
+  - Tailwind integrates via Vite PostCSS (`@tailwindcss/vite` or `postcss` + `autoprefixer` with `tailwind.config.ts`).
+  - Configures design tokens mapping directly to CSS custom properties (`--background`, `--foreground`, `--card`, `--border`, `--accent-primary`), enabling seamless Dark/Light theme switching without per-component class gymnastics.
+- **Class Composition (`cn` utility):**
+  - Standard `cn(...)` utility in `frontend/app/lib/utils.ts` combining `clsx` and `tailwind-merge`:
+    ```typescript
+    import { clsx, type ClassValue } from "npm:clsx@^2.1.1";
+    import { twMerge } from "npm:tailwind-merge@^3.0.2";
+
+    export function cn(...inputs: ClassValue[]): string {
+      return twMerge(clsx(inputs));
+    }
+    ```
+- **Centralized shadcn/ui Primitives (`frontend/app/components/ui/`):**
+  - Standard accessible primitives with flexible variants:
+    - `button.tsx`: Variants (`default`, `secondary`, `outline`, `ghost`, `link`), sizes (`sm`, `md`, `lg`, `icon`).
+    - `card.tsx`: Subcomponents (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`) with subtle borders and glassmorphism.
+    - `badge.tsx`: Variants (`default`, `secondary`, `outline`, `accent`, `success`).
+    - `input.tsx` and `textarea.tsx`: Form inputs with focus rings, dark/light contrast, and accessible error states.
+    - `dialog.tsx`: Accessible modal dialogs for mobile navigation, contact inquiry previews, and image enlargement.
+  - **Zero Duplication Rule:** Components across all routes (`/`, `/about`, `/journey`, `/projects`, `/articles`, `/admin/**`) consume these shared primitives rather than declaring raw custom button or card markup.
+
+### 4.1.2 Three.js Interactive 3D Ambient Background
+For an elite, cutting-edge visual presentation, the portfolio integrates an interactive Three.js 3D canvas:
+- **Visual Design:** A subtle, dark-space geometric particle field or interactive wireframe mesh wave in the background that reacts gently to mouse movement/cursor position without distracting from content readability.
+- **Technical Implementation (`<ThreeBackground />`):**
+  - Uses `npm:three@^0.174.0` with `@types/three`.
+  - **SSR Safety Boundary:** Three.js directly accesses WebGL and `window`. The component uses a client-side execution boundary (mounted strictly within `useEffect` after client hydration or wrapped in a `<ClientOnly>` boundary), rendering an inert gradient placeholder during server-side rendering.
+  - **Resource Lifecycle & Memory Safety:**
+    - Explicit disposal of `geometry.dispose()`, `material.dispose()`, and `renderer.dispose()` on unmount.
+    - Canvas listeners detached on cleanup to prevent memory leaks.
+  - **Performance, Battery & Accessibility Safeguards:**
+    - Animation loop throttled using `requestAnimationFrame`.
+    - Automatically pauses when the browser tab is inactive (`document.hidden` listener).
+    - Checks `window.matchMedia('(prefers-reduced-motion: reduce)')`: if user prefers reduced motion, the WebGL render loop is completely halted, falling back to a static ambient gradient.
+
 ### 4.2 Theme Architecture (Dark Mode & Light Mode)
 - **Zero-FOUC Strategy:**
   - CSS custom properties define the semantic palette:

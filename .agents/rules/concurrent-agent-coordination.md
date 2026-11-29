@@ -16,6 +16,24 @@ These rules apply to every prompt/chat that reads or changes this repository, wh
 - Never reset, discard, or silently overwrite another agent's edits. Stage and commit only work you own or changes the collaborators have coordinated.
 - At meaningful milestones, share the changed files, commit (if any), verification result, and next action with affected agents. Avoid repetitive progress pings without new information.
 
+## Specialist GSD Subagent Auto-Delegation
+
+All AI coding agents working in this repository must automatically delegate auxiliary and verification responsibilities to specialized GSD subagents:
+
+1. **Planner & Researcher (`gsd-planner`, `gsd-ui-researcher`, `gsd-phase-researcher`):**
+   - Pre-execution phase planning, dependency mapping, and UI design contract authoring (`UI-SPEC.md`).
+   - Research on external UI libraries (Tailwind, shadcn/ui primitives, Three.js 3D canvas) and backend API contracts.
+2. **Worker & Execution (`gsd-executor`):**
+   - Wave parallelization and atomic plan task execution with automated commit checkpoints and rollback resilience.
+3. **Tester & Verifier (`gsd-verifier`, `gsd-dom-verifier`, `gsd-add-tests`):**
+   - Goal-backward verification of delivered features against `.planning/REQUIREMENTS.md`.
+   - Browser DOM inspection and accessibility (WCAG AA) verification.
+4. **Auditor & Reviewer (`gsd-code-reviewer`, `gsd-ui-checker`, `gsd-ui-auditor`):**
+   - Automated code review on changed source files before PR submission.
+   - 6-pillar UI visual audit (hierarchy, typography, responsiveness, dark mode, motion, states).
+5. **Debugger (`gsd-debugger`, `gsd-debug-session-manager`):**
+   - Scientific hypothesis-driven debugging for runtime exceptions and validation failures.
+
 ## Shared handoff
 
 - Keep `.planning/STATE.md` current when the active plan, next action, or blocker changes. Put plan-specific detail in the corresponding GSD summary.
