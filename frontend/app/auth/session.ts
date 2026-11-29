@@ -91,7 +91,9 @@ export async function logout(signal?: AbortSignal): Promise<void> {
 export function useSession(): {
   session: SessionState;
   refreshSession: () => Promise<void>;
-  login: (credentials: { email: string; password: string }) => Promise<SessionUser>;
+  login: (
+    credentials: { email: string; password: string },
+  ) => Promise<SessionUser>;
   logout: () => Promise<void>;
 } {
   const [session, setSession] = useState<SessionState>({
@@ -109,7 +111,9 @@ export function useSession(): {
         setSession({ status: "unauthenticated", user: null, error: null });
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to verify session";
+      const message = err instanceof Error
+        ? err.message
+        : "Failed to verify session";
       setSession({ status: "unauthenticated", user: null, error: message });
     }
   };
@@ -121,14 +125,18 @@ export function useSession(): {
     }
   }, []);
 
-  const handleLogin = async (credentials: { email: string; password: string }) => {
+  const handleLogin = async (
+    credentials: { email: string; password: string },
+  ) => {
     setSession((prev) => ({ ...prev, status: "loading", error: null }));
     try {
       const user = await login(credentials);
       setSession({ status: "authenticated", user, error: null });
       return user;
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Authentication failed";
+      const message = err instanceof Error
+        ? err.message
+        : "Authentication failed";
       setSession({ status: "unauthenticated", user: null, error: message });
       throw err;
     }

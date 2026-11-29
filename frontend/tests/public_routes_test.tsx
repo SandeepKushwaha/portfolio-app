@@ -1,9 +1,18 @@
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToString } from "react-dom/server";
 import React from "react";
-import { MarkdownBody, defaultUrlTransform } from "../src/components/MarkdownBody.tsx";
-import { meta as articleMeta, loader as articleLoader } from "../app/routes/article.$slug.tsx";
-import { meta as pageMeta, loader as pageLoader } from "../app/routes/page.$slug.tsx";
+import {
+  defaultUrlTransform,
+  MarkdownBody,
+} from "../src/components/MarkdownBody.tsx";
+import {
+  loader as articleLoader,
+  meta as articleMeta,
+} from "../app/routes/article.$slug.tsx";
+import {
+  loader as pageLoader,
+  meta as pageMeta,
+} from "../app/routes/page.$slug.tsx";
 import { meta as articlesMeta } from "../app/routes/articles.tsx";
 import { meta as projectsMeta } from "../app/routes/projects.tsx";
 import { meta as journeyMeta } from "../app/routes/journey.tsx";
@@ -15,17 +24,32 @@ Deno.test("Security: defaultUrlTransform blocks malicious URL schemes", () => {
   // Disallowed / dangerous protocols
   assertEquals(defaultUrlTransform("javascript:alert(1)"), "");
   assertEquals(defaultUrlTransform("JAVASCRIPT:alert(document.cookie)"), "");
-  assertEquals(defaultUrlTransform("data:text/html,<script>alert(1)</script>"), "");
+  assertEquals(
+    defaultUrlTransform("data:text/html,<script>alert(1)</script>"),
+    "",
+  );
   assertEquals(defaultUrlTransform("vbscript:msgbox(1)"), "");
 
   // Allowed safe protocols
-  assertEquals(defaultUrlTransform("https://example.com/test"), "https://example.com/test");
-  assertEquals(defaultUrlTransform("http://localhost:8080/api"), "http://localhost:8080/api");
-  assertEquals(defaultUrlTransform("mailto:sandeep@example.com"), "mailto:sandeep@example.com");
+  assertEquals(
+    defaultUrlTransform("https://example.com/test"),
+    "https://example.com/test",
+  );
+  assertEquals(
+    defaultUrlTransform("http://localhost:8080/api"),
+    "http://localhost:8080/api",
+  );
+  assertEquals(
+    defaultUrlTransform("mailto:sandeep@example.com"),
+    "mailto:sandeep@example.com",
+  );
   assertEquals(defaultUrlTransform("tel:+1234567890"), "tel:+1234567890");
 
   // Relative and fragment links
-  assertEquals(defaultUrlTransform("/projects/my-project"), "/projects/my-project");
+  assertEquals(
+    defaultUrlTransform("/projects/my-project"),
+    "/projects/my-project",
+  );
   assertEquals(defaultUrlTransform("#section-2"), "#section-2");
 });
 
@@ -42,7 +66,9 @@ Deno.test("Security: MarkdownBody renders hostile inputs safely without executin
 [Safe Link](https://example.com)
   `;
 
-  const html = renderToString(React.createElement(MarkdownBody, { content: hostileMarkdown }));
+  const html = renderToString(
+    React.createElement(MarkdownBody, { content: hostileMarkdown }),
+  );
 
   // Proof 1: <script> tag is escaped as plain text and NOT rendered as an active HTML tag
   assertStringIncludes(html, "&lt;script&gt;");
@@ -73,8 +99,14 @@ Deno.test("Routes: Article meta and loader error contracts", async () => {
   };
 
   const metaTags = articleMeta({ data: { article: sampleArticle } });
-  assertEquals(metaTags[0].title, "Clean Architecture in Practice | Sandeep Kushwaha");
-  assertEquals(metaTags[1].content, "Architecting scalable systems with clean layer boundaries.");
+  assertEquals(
+    metaTags[0].title,
+    "Clean Architecture in Practice | Sandeep Kushwaha",
+  );
+  assertEquals(
+    metaTags[1].content,
+    "Architecting scalable systems with clean layer boundaries.",
+  );
 
   // Test missing article meta
   const missingMeta = articleMeta({ data: undefined });

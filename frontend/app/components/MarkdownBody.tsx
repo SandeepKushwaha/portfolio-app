@@ -1,4 +1,3 @@
-import React from "react";
 import ReactMarkdown from "react-markdown";
 
 export interface MarkdownBodyProps {
@@ -17,7 +16,10 @@ export function defaultUrlTransform(url: string): string {
   const trimmed = url.trim();
 
   // Allow relative paths and anchor hashes
-  if (trimmed.startsWith("/") || trimmed.startsWith("#") || trimmed.startsWith("./") || trimmed.startsWith("../")) {
+  if (
+    trimmed.startsWith("/") || trimmed.startsWith("#") ||
+    trimmed.startsWith("./") || trimmed.startsWith("../")
+  ) {
     return trimmed;
   }
 
@@ -44,7 +46,9 @@ export function defaultUrlTransform(url: string): string {
  * - URLs are strictly sanitized.
  * - External links automatically get rel="noopener noreferrer".
  */
-export function MarkdownBody({ content, className = "prose" }: MarkdownBodyProps) {
+export function MarkdownBody(
+  { content, className = "prose" }: MarkdownBodyProps,
+) {
   if (!content) {
     return null;
   }
@@ -55,7 +59,8 @@ export function MarkdownBody({ content, className = "prose" }: MarkdownBodyProps
         urlTransform={defaultUrlTransform}
         components={{
           a: ({ node: _node, href, children, ...props }) => {
-            const isExternal = href?.startsWith("http://") || href?.startsWith("https://");
+            const isExternal = href?.startsWith("http://") ||
+              href?.startsWith("https://");
             return (
               <a
                 href={href || "#"}

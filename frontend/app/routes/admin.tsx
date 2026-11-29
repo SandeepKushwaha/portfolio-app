@@ -1,28 +1,40 @@
-import { useEffect, useState, useCallback } from "react";
-import { useNavigate, Link } from "react-router";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { useSession } from "../auth/session.ts";
 import {
+  type AdminContentResponse,
+  archiveAdminContent,
+  type ContentInput,
+  type ContentType,
+  createAdminDraft,
   getAdminContentList,
   publishAdminContent,
   unpublishAdminContent,
-  archiveAdminContent,
-  type ContentType,
-  type AdminContentResponse,
+  updateAdminContent,
 } from "../api/owner.ts";
+import { ContentForm } from "../components/admin/ContentForm.tsx";
+import { ContentStatusActions } from "../components/admin/ContentStatusActions.tsx";
 
 export function meta() {
   return [
     { title: "CMS Dashboard | Admin Console" },
-    { name: "description", content: "Portfolio administrative management and content publishing." },
+    {
+      name: "description",
+      content: "Portfolio administrative management and content publishing.",
+    },
     { name: "robots", content: "noindex, nofollow" },
   ];
 }
 
-const CONTENT_SECTIONS: { type: ContentType; label: string }[] = [
-  { type: "articles", label: "Articles" },
-  { type: "projects", label: "Projects" },
-  { type: "experience", label: "Journey / Experience" },
-  { type: "pages", label: "General Pages" },
+const CONTENT_SECTIONS: {
+  type: ContentType;
+  label: string;
+  singular: string;
+}[] = [
+  { type: "articles", label: "Articles", singular: "Article" },
+  { type: "projects", label: "Projects", singular: "Project" },
+  { type: "experience", label: "Journey / Experience", singular: "Experience" },
+  { type: "pages", label: "General Pages", singular: "Page" },
 ];
 
 export default function AdminPage() {
@@ -35,6 +47,14 @@ export default function AdminPage() {
   const [isLoadingContent, setIsLoadingContent] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Editor modal/view state
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<AdminContentResponse | null>(
+    null,
+  );
+  const [isSubmittingForm, setIsSubmittingForm] = useState(false);
+  const [formServerError, setFormServerError] = useState<string | null>(null);
 
   // Client-side guard check: redirect to /login when unauthenticated
   useEffect(() => {
@@ -54,7 +74,7 @@ export default function AdminPage() {
       const response = await getAdminContentList(activeType, {
         status: statusParam,
         page: 0,
-        size: 20,
+        size: 50,
       });
       setContentList(response.items || []);
     } catch (err: unknown) {
@@ -69,14 +89,58 @@ export default function AdminPage() {
     loadContent();
   }, [loadContent]);
 
+  const handleOpenCreate = () => {
+    setEditingItem(null);
+    setFormServerError(null);
+    setIsEditorOpen(true);
+  };
+
+  const handleOpenEdit = (item: AdminContentResponse) => {
+    setEditingItem(item);
+    setFormServerError(null);
+    setIsEditorOpen(true);
+  };
+
+  const handleCloseEditor = () => {
+    setIsEditorOpen(false);
+    setEditingItem(null);
+    setFormServerError(null);
+  };
+
+  const handleFormSubmit = async (payload: ContentInput) => {
+    setIsSubmittingForm(true);
+    setFormServerError(null);
+    try {
+      if (editingItem?.id) {
+        await updateAdminContent(activeType, editingItem.id, payload);
+        setStatusMessage(`Successfully updated "${payload.title}".`);
+      } else {
+        await createAdminDraft(activeType, payload);
+        setStatusMessage(`Successfully created draft "${payload.title}".`);
+      }
+      setIsEditorOpen(false);
+      setEditingItem(null);
+      await loadContent();
+    } catch (err: unknown) {
+      const msg = err instanceof Error
+        ? err.message
+        : "Failed to save content entry.";
+      setFormServerError(msg);
+    } finally {
+      setIsSubmittingForm(false);
+    }
+  };
+
   const handlePublish = async (id: string) => {
     try {
       setStatusMessage("Publishing item...");
       await publishAdminContent(activeType, id);
-      setStatusMessage("Item published successfully.");
-      loadContent();
+      setStatusMessage("Item published successfully to public site.");
+      await loadContent();
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : "Publish action failed");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Publish action failed.",
+      );
     }
   };
 
@@ -84,22 +148,27 @@ export default function AdminPage() {
     try {
       setStatusMessage("Unpublishing item...");
       await unpublishAdminContent(activeType, id);
-      setStatusMessage("Item reverted to draft.");
-      loadContent();
+      setStatusMessage("Item reverted to draft status.");
+      await loadContent();
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : "Unpublish action failed");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Unpublish action failed.",
+      );
     }
   };
 
   const handleArchive = async (id: string) => {
-    if (!window.confirm("Are you sure you want to archive this item?")) return;
     try {
       setStatusMessage("Archiving item...");
       await archiveAdminContent(activeType, id);
-      setStatusMessage("Item archived successfully.");
-      loadContent();
+      setStatusMessage(
+        "Item soft-archived successfully (removed from active lists).",
+      );
+      await loadContent();
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : "Archive action failed");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Archive action failed.",
+      );
     }
   };
 
@@ -130,6 +199,9 @@ export default function AdminPage() {
     );
   }
 
+  const activeSectionInfo =
+    CONTENT_SECTIONS.find((s) => s.type === activeType) || CONTENT_SECTIONS[0];
+
   return (
     <div className="admin-dashboard-container">
       {/* Admin Top Navigation Bar */}
@@ -141,7 +213,11 @@ export default function AdminPage() {
         <div className="admin-header-actions">
           <span className="admin-user-email">{session.user?.email}</span>
           <Link to="/" className="btn-secondary btn-sm">View Public Site</Link>
-          <button onClick={handleLogout} className="btn-danger btn-sm">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="btn-danger btn-sm"
+          >
             Sign Out
           </button>
         </div>
@@ -154,13 +230,18 @@ export default function AdminPage() {
           <nav className="admin-nav-list">
             {CONTENT_SECTIONS.map((sec) => (
               <button
+                type="button"
                 key={sec.type}
                 onClick={() => {
                   setActiveType(sec.type);
+                  setIsEditorOpen(false);
+                  setEditingItem(null);
                   setStatusMessage(null);
                   setErrorMessage(null);
                 }}
-                className={`admin-nav-item ${activeType === sec.type ? "active" : ""}`}
+                className={`admin-nav-item ${
+                  activeType === sec.type ? "active" : ""
+                }`}
               >
                 {sec.label}
               </button>
@@ -170,107 +251,170 @@ export default function AdminPage() {
 
         {/* Content Management Workspace */}
         <main className="admin-workspace">
-          <div className="admin-workspace-header">
-            <h2>
-              Manage {CONTENT_SECTIONS.find((s) => s.type === activeType)?.label}
-            </h2>
-            <div className="admin-filter-bar">
-              <label htmlFor="status-filter" className="sr-only">Filter by Status</label>
-              <select
-                id="status-filter"
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="admin-select"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="DRAFT">Drafts</option>
-                <option value="PUBLISHED">Published</option>
-                <option value="ARCHIVED">Archived</option>
-              </select>
-            </div>
-          </div>
-
+          {/* Notification Messages */}
           {statusMessage && (
-            <div className="admin-status-alert" role="status">
+            <div
+              className="admin-status-alert"
+              role="status"
+              aria-live="polite"
+            >
               <span>{statusMessage}</span>
+              <button
+                type="button"
+                onClick={() => setStatusMessage(null)}
+                className="btn-dismiss"
+                aria-label="Dismiss notification"
+              >
+                ×
+              </button>
             </div>
           )}
 
           {errorMessage && (
-            <div className="admin-error-alert" role="alert">
+            <div
+              className="admin-error-alert"
+              role="alert"
+              aria-live="assertive"
+            >
               <span>{errorMessage}</span>
+              <button
+                type="button"
+                onClick={() => setErrorMessage(null)}
+                className="btn-dismiss"
+                aria-label="Dismiss error"
+              >
+                ×
+              </button>
             </div>
           )}
 
-          {isLoadingContent ? (
-            <div className="admin-content-loading" role="status">
-              <p>Loading {activeType}...</p>
-            </div>
-          ) : contentList.length === 0 ? (
-            <div className="admin-empty-state">
-              <p>No {activeType} entries found for the selected filter.</p>
-            </div>
-          ) : (
-            <div className="admin-table-container">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Title / Slug</th>
-                    <th>Status</th>
-                    <th>Last Modified</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {contentList.map((item) => (
-                    <tr key={item.id}>
-                      <td className="admin-table-title-cell">
-                        <strong>{item.title}</strong>
-                        <span className="admin-table-slug">{item.slug}</span>
-                      </td>
-                      <td>
-                        <span className={`status-pill status-${item.status.toLowerCase()}`}>
-                          {item.status}
-                        </span>
-                      </td>
-                      <td className="admin-table-date">
-                        {item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : "—"}
-                      </td>
-                      <td className="admin-table-actions">
-                        {item.status === "DRAFT" && (
-                          <button
-                            onClick={() => handlePublish(item.id)}
-                            className="btn-action btn-publish"
-                            title="Publish item to public site"
-                          >
-                            Publish
-                          </button>
-                        )}
-                        {item.status === "PUBLISHED" && (
-                          <button
-                            onClick={() => handleUnpublish(item.id)}
-                            className="btn-action btn-unpublish"
-                            title="Revert to draft"
-                          >
-                            Unpublish
-                          </button>
-                        )}
-                        {item.status !== "ARCHIVED" && (
-                          <button
-                            onClick={() => handleArchive(item.id)}
-                            className="btn-action btn-archive"
-                            title="Archive item"
-                          >
-                            Archive
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {/* Conditional Editor View or List View */}
+          {isEditorOpen
+            ? (
+              <ContentForm
+                contentType={activeType}
+                initialData={editingItem}
+                onSubmit={handleFormSubmit}
+                onCancel={handleCloseEditor}
+                isSubmitting={isSubmittingForm}
+                serverError={formServerError}
+              />
+            )
+            : (
+              <>
+                <div className="admin-workspace-header">
+                  <div>
+                    <h2>Manage {activeSectionInfo.label}</h2>
+                    <p className="admin-section-subtitle">
+                      Create, edit, publish, or soft-archive{" "}
+                      {activeSectionInfo.label.toLowerCase()} entries.
+                    </p>
+                  </div>
+
+                  <div className="admin-workspace-actions">
+                    <button
+                      type="button"
+                      onClick={handleOpenCreate}
+                      className="btn-primary"
+                    >
+                      + New {activeSectionInfo.singular}
+                    </button>
+
+                    <div className="admin-filter-bar">
+                      <label htmlFor="status-filter" className="sr-only">
+                        Filter by Status
+                      </label>
+                      <select
+                        id="status-filter"
+                        value={filterStatus}
+                        onChange={(e) => setFilterStatus(e.target.value)}
+                        className="admin-select"
+                      >
+                        <option value="ALL">All Statuses</option>
+                        <option value="DRAFT">Drafts</option>
+                        <option value="PUBLISHED">Published</option>
+                        <option value="ARCHIVED">Archived</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {isLoadingContent
+                  ? (
+                    <div className="admin-content-loading" role="status">
+                      <p>Loading {activeType}...</p>
+                    </div>
+                  )
+                  : contentList.length === 0
+                  ? (
+                    <div className="admin-empty-state">
+                      <p>
+                        No {activeType} entries found for the selected filter.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleOpenCreate}
+                        className="btn-secondary btn-sm"
+                      >
+                        Create the first{" "}
+                        {activeSectionInfo.singular.toLowerCase()}
+                      </button>
+                    </div>
+                  )
+                  : (
+                    <div className="admin-table-container">
+                      <table className="admin-table">
+                        <thead>
+                          <tr>
+                            <th>Title / Slug</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Last Modified</th>
+                            <th className="text-right">Lifecycle Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {contentList.map((item) => (
+                            <tr key={item.id}>
+                              <td className="admin-table-title-cell">
+                                <strong>{item.title}</strong>
+                                <span className="admin-table-slug">
+                                  {item.slug}
+                                </span>
+                              </td>
+                              <td className="admin-table-category">
+                                {item.category || "—"}
+                              </td>
+                              <td>
+                                <span
+                                  className={`status-pill status-${item.status.toLowerCase()}`}
+                                >
+                                  {item.status}
+                                </span>
+                              </td>
+                              <td className="admin-table-date">
+                                {item.updatedAt
+                                  ? new Date(item.updatedAt)
+                                    .toLocaleDateString()
+                                  : "—"}
+                              </td>
+                              <td className="admin-table-actions text-right">
+                                <ContentStatusActions
+                                  status={item.status}
+                                  onEdit={() => handleOpenEdit(item)}
+                                  onPublish={() => handlePublish(item.id)}
+                                  onUnpublish={() => handleUnpublish(item.id)}
+                                  onArchive={() => handleArchive(item.id)}
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+              </>
+            )}
         </main>
       </div>
     </div>
