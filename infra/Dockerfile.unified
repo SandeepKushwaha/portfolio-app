@@ -37,6 +37,7 @@ COPY frontend/deno.json frontend/deno.lock frontend/vite.config.ts frontend/reac
 RUN deno install && deno cache npm:@react-router/serve@^7.2.0
 
 # Copy application source code
+COPY frontend/src/ ./src/
 COPY frontend/app/ ./app/
 
 # Build client assets and SSR server bundle

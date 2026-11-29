@@ -227,6 +227,47 @@ curl -s -b cookies.txt -c cookies.txt -X POST http://localhost:8080/api/v1/auth/
 
 ---
 
+## 8b. Frontend Owner Authentication & CORS Security (Plan 04-04)
+
+The application enforces strict origin and credential boundaries between the React/Deno frontend (`http://localhost:5173`) and Spring Boot API (`http://localhost:8080`):
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Browser as Owner Browser (http://localhost:5173)
+    participant Spring as Spring Security (http://localhost:8080)
+    participant DB as PostgreSQL 18
+
+    Browser->>Spring: GET /api/v1/auth/csrf (credentials: include)
+    Spring-->>Browser: 200 OK { headerName: "X-CSRF-TOKEN", token: "uuid" } + CSRF Cookie
+    Browser->>Spring: POST /api/v1/auth/login (application/x-www-form-urlencoded + X-CSRF-TOKEN)
+    Spring->>DB: Query owner by email & verify BCrypt hash
+    Spring-->>Browser: 204 No Content (Set-Cookie: SESSION=...; HttpOnly; SameSite=Lax)
+    Browser->>Spring: GET /api/v1/auth/session (credentials: include)
+    Spring-->>Browser: 200 OK { authenticated: true, email: "...", roles: ["OWNER"] }
+    Browser->>Spring: POST /api/v1/admin/articles (X-CSRF-TOKEN + SESSION cookie)
+    Spring-->>Browser: 201 Created { id: "...", status: "DRAFT" }
+```
+
+### Security & CORS Boundaries:
+1. **Exact Local Origin:** Spring Security CORS policy allows only the exact frontend origin `http://localhost:5173` with credentials (`allowCredentials: true`). Wildcards (`*`) are prohibited.
+2. **Session Persistence:** Credentials and tokens are **never stored** in `localStorage`, `sessionStorage`, or client-writable cookies. Sessions rely exclusively on Spring's server-managed `HttpOnly` cookie.
+3. **CSRF Enforcement:** All mutating HTTP operations (`POST`, `PUT`, `DELETE`, `PATCH`) require the matching CSRF token obtained via `GET /api/v1/auth/csrf`.
+4. **SSR Neutrality:** SSR renders a neutral shell for admin routes and never forwards browser session cookies or fetches owner data server-side.
+
+### Browser Verification Sequence:
+1. Start the stack: `docker compose -f infra/compose.yaml up -d`
+2. Start the frontend: `cd frontend && deno task dev`
+3. Visit `http://localhost:5173/login` in your browser.
+4. Open DevTools Network tab and verify:
+   - `GET /api/v1/auth/csrf` returns 200 with `X-CSRF-TOKEN`.
+   - `POST /api/v1/auth/login` sends `application/x-www-form-urlencoded` credentials and includes the CSRF header.
+   - Successful login returns 204 and sets the `SESSION` cookie.
+   - Refreshing `http://localhost:5173/admin` revalidates `/api/v1/auth/session` without prompting for credentials again.
+   - Clicking **Sign Out** calls `POST /api/v1/auth/logout` with the CSRF header and redirects to `/login`.
+
+---
+
 ## 9. Local Backup and Recovery (`pg_dump` and `pg_restore`)
 
 For local disaster recovery and database snapshot verification:

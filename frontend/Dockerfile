@@ -11,6 +11,7 @@ COPY deno.json deno.lock vite.config.ts react-router.config.ts ./
 RUN deno install && deno cache npm:@react-router/serve@^7.2.0
 
 # Copy application source code
+COPY src/ src/
 COPY app/ app/
 
 # Build client assets and SSR bundle

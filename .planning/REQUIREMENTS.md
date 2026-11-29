@@ -22,7 +22,12 @@ Status: v1 scope baseline; unresolved owner content and launch decisions are tra
 - **CMS-02** An authenticated owner can create, edit, publish/unpublish, and remove blogs, projects/work, experience/journey entries, and general pages.
 - **CMS-03** CMS content is persisted in PostgreSQL with documented migration and backup expectations.
 - **CMS-04** Public API responses expose published content only; draft and unpublished content remain private.
-- **CMS-05** Public contact details/content are maintained using Markdown/YAML and displayed read-only. V1 has no contact submission endpoint, form, or visitor-data storage.
+- **CMS-05** Public contact details/content ("Get in Touch", email, location, availability status, social links) are directly editable by the owner via the CMS web application and served through the public API.
+- **CMS-06** Visitors can submit inquiries / "Work with Me" proposals through a validated, rate-limited form with anti-bot protection; the owner can review and triage inquiries inside the CMS.
+- **CMS-07** Articles and projects track privacy-preserving view counts without logging visitor PII or IP addresses.
+- **PORT-10** The application supports Dark and Light themes with customizable design tokens, seamless header toggle, persistent user choice, and zero Flash of Unstyled Content (FOUC) during SSR.
+- **PORT-11** Interactive visual polish and modern micro-animations (smooth card lifts, interactive engineering journey timeline, glowing availability indicators, animated navbar blur) with strict reduced-motion accessibility support.
+- **PORT-12** Comprehensive SEO and social sharing: dynamic OpenGraph tags, Twitter Cards, Schema.org JSON-LD structured data (`Person`, `TechArticle`, `WebSite`), automated `sitemap.xml`, and `robots.txt`.
 
 ## Quality goals
 

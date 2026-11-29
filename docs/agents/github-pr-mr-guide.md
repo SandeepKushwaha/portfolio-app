@@ -18,14 +18,21 @@ This guide defines the mandatory GitHub Pull Request / Merge Request protocol fo
 
 ```mermaid
 flowchart TD
+    subgraph Issue["0. Issue Creation & Scoping (Issue-Driven Development)"]
+        UserBug["Bug / Defect / Feature Identified"] --> OpenIssue["Open GitHub Issue via CLI / UI<br/>(gh issue create with .github/ISSUE_TEMPLATE)"]
+        OpenIssue --> LabelIssue["Attach Labels & Milestone<br/>(type:bug, type:feature, scope:*)"]
+        LabelIssue --> CreateBranch["git switch -c codex/issue-<num>-<scope><br/>or codex/fix/issue-<num>-<scope>"]
+    end
+
     subgraph Local["1. Local Work & Preparation"]
-        Start["Task / Fix Execution"] --> Commit["Atomic Commits<br/>(feat, fix, chore, docs)"]
+        CreateBranch --> Start["Task / Fix Implementation"]
+        Start --> Commit["Atomic Commits referencing Issue<br/>(e.g., fix(scope): fix bug - fixes #num)"]
         Commit --> Rebase["git fetch origin<br/>git rebase origin/<target>"]
     end
 
     subgraph GitHubPR["2. GitHub Remote & PR Creation"]
         Rebase --> Push["git push -u origin <branch>"]
-        Push --> OpenPR["gh pr create<br/>(scripts/gh-helper.ps1)"]
+        Push --> OpenPR["gh pr create (scripts/gh-helper.ps1)<br/>Includes 'Fixes #num' or 'Closes #num'"]
         OpenPR --> Metadata["Attach Labels & Milestone<br/>(phase, scope, type, status)"]
     end
 
@@ -38,11 +45,12 @@ flowchart TD
         DockerBuild --> CIPass
     end
 
-    subgraph Merge["4. GitHub Merge & Local Sync"]
+    subgraph Merge["4. GitHub Merge, Auto-Close & Local Sync"]
         CIPass -->|No| Fix["Push Fix Commit<br/>to Branch"]
         Fix --> CI
         CIPass -->|Yes| GHMerge["gh pr merge --merge<br/>(Merged via GitHub API)"]
-        GHMerge --> SyncLocal["git switch <target><br/>git pull --ff-only"]
+        GHMerge --> AutoClose["GitHub Automatically Closes<br/>Linked Issue (#num)"]
+        AutoClose --> SyncLocal["git switch <target><br/>git pull --ff-only"]
         SyncLocal --> UpdateState["Update .planning/STATE.md<br/>& Complete Handoff"]
     end
 ```
@@ -116,12 +124,16 @@ Follow Conventional Commits:
 - `docs(workflow): mandate GitHub PR merges and add gh-helper scripts`
 
 ### 5.2 Description Template
-Every PR must include this structured Markdown description containing a visual Mermaid diagram:
+Every PR must include this structured Markdown description containing a visual Mermaid diagram and issue linkage:
 
 ```markdown
 ## Summary of Changes
 - Bullet point summary of what was implemented or fixed.
 - Reference to plan task (e.g., Phase 04 Plan 02, Task 1).
+
+## Related Issue
+- Fixes #<issue-number> (for bugs / defects)
+- Closes #<issue-number> (for features / enhancements)
 
 ## Visual Architecture / Workflow Diagram
 ```mermaid
@@ -145,6 +157,7 @@ flowchart LR
 ## Checklist
 - [x] Branch rebased onto target upstream (`origin/<target>`).
 - [x] Zero merge conflicts.
+- [x] Linked GitHub Issue referenced (`Fixes #...` or `Closes #...`).
 - [x] Appropriate labels attached (`phase:*`, `scope:*`, `type:*`).
 - [x] Milestone assigned.
 - [x] Visual Mermaid diagram included in PR body.
@@ -158,6 +171,18 @@ flowchart LR
 > **DIAGRAM INCLUSION & DOCUMENTATION SYNC REQUIREMENT**
 > 1. **Visual Diagram in Every PR:** Every PR body must embed at least one Mermaid diagram (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, or `classDiagram`) illustrating the architecture, interaction lifecycle, or component structure introduced by the changes. Quotes must surround special characters in node labels (e.g., `id["Label (Extra Info)"]`).
 > 2. **Continuous Documentation Sync:** When PRs alter system boundaries, routing patterns, API endpoints, container topology, or security lifecycles, agents must simultaneously update the authoritative documentation in `docs/` with corresponding diagrams. Architecture documentation must never drift from implemented code.
+
+### 5.4 Issue-Driven Development (IDD) & Auto-Closing Protocol
+
+> [!TIP]
+> **THE ISSUE-FIRST PRINCIPLE**
+> In this repository, work never starts in isolation on an ad-hoc branch. Always open a GitHub Issue first:
+> 1. **Issue Creation:** Use `.github/ISSUE_TEMPLATE/bug_report.md` or `feature_request.md` via `gh issue create`.
+> 2. **Branch Naming:** Branch off the integration branch using `codex/issue-<number>-<slug>` or `codex/fix/issue-<number>-<slug>`.
+> 3. **Linking Keywords:** In the PR description, use GitHub's closing keywords:
+>    - `Fixes #<issue-number>` or `Resolves #<issue-number>` (for bugs)
+>    - `Closes #<issue-number>` (for features)
+> 4. **Automated Close:** When the PR is merged via GitHub (`gh pr merge --merge`), GitHub automatically closes the issue and establishes a permanent, bidirectional audit trail.
 
 ---
 

@@ -4,21 +4,24 @@ This repository uses protected main with short-lived phase, task, fix, and hotfi
 
 ```mermaid
 flowchart TD
+    ISSUE["GitHub Issue (#num)\n(Bug / Defect / Feature Scope)"]
     MAIN["Protected 'main' Branch"]
     PHASE["Phase Integration Branch\n(e.g., codex/phase-04-frontend-integration)"]
-    TASK["Short-Lived Task Branch\n(e.g., codex/phase-04/plan-01-scaffold)"]
+    TASK["Short-Lived Task / Issue Branch\n(e.g., codex/issue-10-cms-category-limit)"]
     CI["GitHub Actions CI (.github/workflows/ci.yml)\n- Maven Verify\n- OpenAPI Lint\n- Docker Build"]
-    PR["GitHub Pull Request / Merge Request (MR)\n(Code Review + Green CI Checks)"]
+    PR["GitHub Pull Request / Merge Request (MR)\n(Fixes #num / Closes #num + Mermaid Diagram)"]
     TAG["Immutable Milestone Tag\n(e.g., phase-04-frontend-integration-complete)"]
 
+    ISSUE -->|Scope & Acceptance Criteria| TASK
     MAIN -->|git switch -c codex/phase-nn-...| PHASE
-    PHASE -->|git switch -c codex/phase-nn/plan-...| TASK
+    PHASE -->|git switch -c codex/issue-nn-...| TASK
     TASK -->|Implement atomic commits| TASK
     TASK -->|git fetch && git rebase origin/phase| TASK
     TASK -->|git push -u origin task-branch| PR
     PR --> CI
     CI -->|Pass| PR
     PR -->|Squash / Rebase & Merge via GitHub MR/PR| PHASE
+    PHASE -->|Auto-closes linked issue| ISSUE
     PHASE -->|Phase Complete: Open PR to main| PR
     PR -->|git merge --no-ff via GitHub PR/MR| MAIN
     MAIN -->|git tag -a phase-nn-complete| TAG
@@ -52,13 +55,23 @@ Within an active phase, use one integration branch for sequential GSD plans. Cre
 
 ## Branch names
 
-- Feature or planned work: codex/feat/<phase>/<short-scope> or codex/phase-<nn>/<plan-nn>-<scope>.
-- Bug fix: codex/fix/<area>-<issue-or-short-scope>.
-- Urgent production fix: codex/hotfix/<release>-<short-scope>.
-- Documentation-only change: codex/docs/<short-scope>.
-- Optional release stabilization: codex/release/v<major>.<minor>.<patch>; use only when a release needs a freeze window. Do not keep it as a permanent branch.
+- Issue-driven task or bug fix: `codex/issue-<number>-<short-scope>` or `codex/fix/issue-<number>-<short-scope>`.
+- Feature or planned work: `codex/feat/<phase>/<short-scope>` or `codex/phase-<nn>/<plan-nn>-<scope>`.
+- Bug fix: `codex/fix/<area>-<issue-or-short-scope>`.
+- Urgent production fix: `codex/hotfix/<release>-<short-scope>`.
+- Documentation-only change: `codex/docs/<short-scope>`.
+- Optional release stabilization: `codex/release/v<major>.<minor>.<patch>`; use only when a release needs a freeze window. Do not keep it as a permanent branch.
 
 Use lowercase kebab-case, identify the phase or issue, and keep the name short. Never put a person's private data, credentials, or customer content in a branch name.
+
+## Issue-Driven Development (IDD) Lifecycle
+
+All coding agents and human developers must adhere to the issue-first model:
+1. **Create Issue First:** Before coding a bug fix or feature, open an issue (`gh issue create` or `.\scripts\gh-helper.ps1 issue create`) using `.github/ISSUE_TEMPLATE/`.
+2. **Branch from Upstream:** Branch off the active phase integration branch (e.g., `git switch -c codex/issue-10-cms-category-limit`).
+3. **Commit with Issue Reference:** Make atomic commits referencing the issue (`fix(cms): increase category length constraint (fixes #10)`).
+4. **Open PR with Closing Keyword:** Link the issue in the PR description (`Fixes #10` or `Closes #10`) and embed a visual Mermaid diagram.
+5. **Merge via GitHub:** Once CI checks pass, merge the PR via GitHub CLI. GitHub automatically closes the issue and records the full audit trail.
 
 ## Start a phase or task
 

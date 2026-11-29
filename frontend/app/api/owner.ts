@@ -116,6 +116,7 @@ export async function ownerLogin(
 
   const formBody = new URLSearchParams();
   formBody.set("username", credentials.email);
+  formBody.set("email", credentials.email);
   formBody.set("password", credentials.password);
 
   const headers = new Headers({
@@ -185,6 +186,9 @@ export async function getAdminContentList(
     },
   );
 }
+
+/** Alias for getAdminContentList */
+export const listAdminContent = getAdminContentList;
 
 /**
  * Get a specific content entry by id.

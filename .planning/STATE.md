@@ -16,8 +16,8 @@ flowchart TD
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) foundation merged into `main` via GitHub PR #1 (commit `8bba5e8`). Plans 04-01 and 04-02 are completed, verified, containerized, and synchronized with OpenAPI and Postman collections.
-- **Current focus:** Branch off `main` for Plan 04-03 (`codex/phase-04/plan-03-public-routes`) to implement public read routes (Home/Profile, About/Journey, Projects, Articles, YAML Contact) using the typed OpenAPI client.
+- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) complete; Phase 05 (Portfolio Experience & Visual Polish) ready for kickoff.
+- **Current focus:** Phase 04 is fully validated across all 6 plans (PR #12, Issue #11). Phase 5 research and planning has been expanded (PR #14, Issue #13) to incorporate Tailwind CSS, centralized shadcn/ui component primitives (`app/components/ui/`), interactive Three.js 3D ambient canvas, and GSD specialist agent auto-delegation (PR #16, Issue #15). Next step is to open the Phase 04 integration PR to `main` with tag `phase-04-frontend-integration-complete`, then switch to `codex/phase-05-portfolio-experience` and execute Plan 05-01.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
@@ -44,6 +44,7 @@ flowchart TD
   - Phase 05: Responsive Figma variants, rich interactive animations, typography refinements, and owner-approved portfolio assets.
   - Phase 06: Whole-application quality checks, disaster recovery drills, hosting provider evaluation & selection, staging deployment, and production launch.
 - **Git & Coordination Protocol:**
+  - Issue-Driven Development: Always open a GitHub Issue first before branch creation; reference `Fixes #<num>` or `Closes #<num>` in PR body.
   - Branching: Always `git switch` and `git switch -c`.
   - Rebase before review: Task branches must be rebased on `origin/<target>` before PR/MR creation.
   - PR/MR with CI: All merges into integration branches and `main` must proceed via GitHub Pull Requests / Merge Requests with green GitHub Actions CI checks (`.github/workflows/ci.yml`).
