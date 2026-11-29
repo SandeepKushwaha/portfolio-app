@@ -87,6 +87,25 @@ Deno.test("Security: MarkdownBody renders hostile inputs safely without executin
   assertStringIncludes(html, 'rel="noopener noreferrer"');
 });
 
+Deno.test("Security & Rendering: MarkdownBody handles mermaid blocks safely with SSR fallback", () => {
+  const mermaidMarkdown = `
+# Architecture Overview
+
+\`\`\`mermaid
+flowchart TD
+    A["Client"] --> B["API Gateway"]
+\`\`\`
+  `;
+
+  const html = renderToString(
+    React.createElement(MarkdownBody, { content: mermaidMarkdown }),
+  );
+
+  // Verifies the mermaid wrapper and fallback code are safely rendered in SSR stream
+  assertStringIncludes(html, "mermaid-diagram-wrapper");
+  assertStringIncludes(html, "flowchart TD");
+});
+
 Deno.test("Routes: Article meta and loader error contracts", async () => {
   const sampleArticle: ArticleResponse = {
     slug: "clean-architecture-in-go",
