@@ -24,6 +24,7 @@ For every prompt/chat, use the standing coordination protocol in [concurrent-age
 
 ## 2. Deep Research & GSD Multi-Agent Interoperability
 - **Autonomous Prompting Protocol:** Agents should follow [docs/agents/git-phase-prompting-guide.md](../../docs/agents/git-phase-prompting-guide.md) for meta-prompts and automated branch discovery.
+- **Mandatory GSD Specialist Auto-Delegation:** AI agents must automatically invoke GSD specialized subagents (`gsd-planner`, `gsd-ui-researcher`, `gsd-executor`, `gsd-verifier`, `gsd-dom-verifier`, `gsd-code-reviewer`) for side tasks across planning, execution, verification, and auditing without awaiting manual prompts.
 - **Branch naming convention:**
   - Issue-driven task branches: `codex/issue-<number>-<scope>` (e.g., `codex/issue-10-cms-category-limit`).
   - Feature / phase integration branches: `codex/phase-<nn>-<scope>` (e.g., `codex/phase-03-backend-service`, `codex/phase-04-frontend-integration`, `codex/phase-05-portfolio-experience`).
