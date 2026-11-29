@@ -16,8 +16,8 @@ flowchart TD
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration). All Plans 04-01 through 04-06 completed and verified. Plan 04-06 established repeatable local orchestration with Deno smoke tests (`smoke:local`), integrated frontend CI gates in GitHub Actions (`.github/workflows/ci.yml`), and finalized the Nyquist validation artifact (`04-VALIDATION.md`).
-- **Current focus:** Merge PR for Phase 04 Plan 06 into `codex/phase-04-frontend-integration`. Prepare Phase 04 integration PR to `main` with milestone tag `phase-04-frontend-integration-complete`, then proceed to Phase 05 (`.planning/phases/05-portfolio-experience/`).
+- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) complete; Phase 05 (Portfolio Experience & Visual Polish) ready for kickoff.
+- **Current focus:** Phase 04 is fully validated across all 6 plans (PR #12, Issue #11). Phase 5 research and planning has been expanded (PR #14, Issue #13) to incorporate Tailwind CSS, centralized shadcn/ui component primitives (`app/components/ui/`), interactive Three.js 3D ambient canvas, and GSD specialist agent auto-delegation (PR #16, Issue #15). Next step is to open the Phase 04 integration PR to `main` with tag `phase-04-frontend-integration-complete`, then switch to `codex/phase-05-portfolio-experience` and execute Plan 05-01.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
