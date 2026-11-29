@@ -46,11 +46,25 @@ public class GlobalExceptionHandler {
         List<Map<String, String>> fieldErrors = new ArrayList<>();
         for (FieldError fe : ex.getBindingResult().getFieldErrors()) {
             Map<String, String> err = new LinkedHashMap<>();
-            err.put("field", fe.getField());
+            String field = fe.getField();
+            if ("coverImageUrlSafe".equals(field)) {
+                field = "coverImageUrl";
+            }
+            err.put("field", field);
             err.put("message", fe.getDefaultMessage());
             fieldErrors.add(err);
         }
+        log.warn("Validation failed for request [{}]: {}", request != null ? request.getRequestURI() : "unknown", fieldErrors);
         problem.setProperty("errors", fieldErrors);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
+    }
+
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> handleMessageNotReadable(
+            org.springframework.http.converter.HttpMessageNotReadableException ex, HttpServletRequest request) {
+        log.warn("Malformed JSON request [{}]: {}", request != null ? request.getRequestURI() : "unknown", ex.getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Malformed JSON request or invalid field format");
+        enrichProblem(problem, "MALFORMED_REQUEST", "Bad Request", request);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
     }
 

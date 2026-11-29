@@ -139,6 +139,28 @@ function setupMockFetch() {
       assertEquals(headers.get("Content-Type"), "application/json");
 
       const parsedBody = JSON.parse(lastRequestBody ?? "{}");
+      if (parsedBody.title === "VALIDATION_ERROR") {
+        return new Response(
+          JSON.stringify({
+            type: "https://api.portfolio.dev/errors/validation-failed",
+            title: "Bad Request",
+            status: 400,
+            detail: "Validation failed for one or more fields",
+            code: "VALIDATION_FAILED",
+            errors: [
+              {
+                field: "coverImageUrl",
+                message:
+                  "coverImageUrl must be an absolute HTTP or HTTPS URL or root-relative path starting with '/'",
+              },
+            ],
+          }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/problem+json" },
+          },
+        );
+      }
       if (!parsedBody.title || !parsedBody.slug) {
         return new Response(
           JSON.stringify({
@@ -341,6 +363,36 @@ Deno.test({
       assertEquals(
         err.message,
         "Bad Request: Title and slug are required fields.",
+      );
+    } finally {
+      restoreFetch();
+    }
+  },
+});
+
+Deno.test({
+  name:
+    "CMS Content: createAdminDraft handles granular validation field errors from Problem Details",
+  fn: async () => {
+    setupMockFetch();
+    try {
+      const invalidPayload: ContentInput = {
+        title: "VALIDATION_ERROR",
+        slug: "valid-slug",
+        summary: "Valid summary",
+        coverImageUrl: "invalid-url",
+      };
+
+      const err = await assertRejects(
+        () => createAdminDraft("projects", invalidPayload),
+        ApiError,
+      );
+      assertEquals(err.status, 400);
+      assertEquals(err.errors?.length, 1);
+      assertEquals(err.errors?.[0].field, "coverImageUrl");
+      assertEquals(
+        err.message,
+        "Bad Request: Validation failed for one or more fields (coverImageUrl: coverImageUrl must be an absolute HTTP or HTTPS URL or root-relative path starting with '/')",
       );
     } finally {
       restoreFetch();

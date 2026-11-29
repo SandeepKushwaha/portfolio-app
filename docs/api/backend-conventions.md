@@ -40,7 +40,8 @@ flowchart TD
     EXC["Application Exception Raised"] --> HANDLER["GlobalExceptionHandler\n(@RestControllerAdvice)"]
 
     HANDLER --> DTO{"Exception Classification"}
-    DTO -->|MethodArgumentNotValid| E400["400 Bad Request\nRFC 7807 ProblemDetail\ncode: 'VALIDATION_ERROR'\nerrors: [{field, message}]"]
+    DTO -->|MethodArgumentNotValid| E400["400 Bad Request\nRFC 7807 ProblemDetail\ncode: 'VALIDATION_FAILED'\nerrors: [{field, message}]"]
+    DTO -->|HttpMessageNotReadable| E400M["400 Bad Request\nRFC 7807 ProblemDetail\ncode: 'MALFORMED_REQUEST'\ndetail: 'Malformed JSON or invalid field'"]
     DTO -->|BadCredentialsException| E401["401 Unauthorized\nRFC 7807 ProblemDetail\ncode: 'UNAUTHORIZED'\ndetail: 'Invalid credentials'"]
     DTO -->|AccessDeniedException| E403["403 Forbidden\nRFC 7807 ProblemDetail\ncode: 'FORBIDDEN'\ndetail: 'Access denied'"]
     DTO -->|ResourceNotFoundException| E404["404 Not Found\nRFC 7807 ProblemDetail\ncode: 'NOT_FOUND'\ndetail: 'Resource not found'"]
