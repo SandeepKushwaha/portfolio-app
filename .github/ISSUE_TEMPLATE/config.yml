@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Architecture Documentation
+    url: https://github.com/SandeepKushwaha/portfolio-app/tree/main/docs/architecture
+    about: Read our backend and frontend architectural documentation before reporting.
+  - name: Agent Coordination & Git Rules
+    url: https://github.com/SandeepKushwaha/portfolio-app/blob/main/.agents/rules/git-workflow.md
+    about: Review our strict branch, PR, and agent coordination protocols.
