@@ -16,8 +16,8 @@ flowchart TD
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration). Plans 04-01 through 04-05 completed. Task branch `codex/phase-04/markdown-engine-and-editor` implements comprehensive Markdown support across public views and admin CMS: GitHub Flavored Markdown (tables, checklists, strikethrough, autolinks, footnotes), KaTeX math ($...$ and $$...$$), GitHub alert callouts ([!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]), Prism code blocks with line numbers and copy-to-clipboard, Mermaid diagrams, safe HTML sanitization via rehype-sanitize, heading anchor links, and rich Admin MarkdownEditor with toolbar, shortcuts, and live split preview.
-- **Current focus:** Merge PR for comprehensive Markdown engine and editor, then proceed to Plan 04-06 (`codex/phase-04/plan-06-acceptance-verification`): Repeatable local orchestration, frontend CI integration, and Phase 4 whole-package acceptance before final merge into `main`.
+- **Current stage:** Phase 04 (Frontend Skeleton & API Integration). Plans 04-01 through 04-05 completed. Comprehensive Markdown engine and admin editor merged via PR #9. Issue-Driven Development (IDD) workflow established in `codex/docs/issue-driven-workflow` with structured issue templates (`.github/ISSUE_TEMPLATE/bug_report.md`, `feature_request.md`, `config.yml`) and updated governance documentation (`AGENTS.md`, `.agents/rules/git-workflow.md`, `docs/agents/github-pr-mr-guide.md`, `docs/development/git-workflow.md`).
+- **Current focus:** Merge PR for Issue-Driven Development workflow, then proceed to Plan 04-06 (`codex/phase-04/plan-06-acceptance-verification`): Repeatable local orchestration, frontend CI integration, and Phase 4 whole-package acceptance before final merge into `main`.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
@@ -44,6 +44,7 @@ flowchart TD
   - Phase 05: Responsive Figma variants, rich interactive animations, typography refinements, and owner-approved portfolio assets.
   - Phase 06: Whole-application quality checks, disaster recovery drills, hosting provider evaluation & selection, staging deployment, and production launch.
 - **Git & Coordination Protocol:**
+  - Issue-Driven Development: Always open a GitHub Issue first before branch creation; reference `Fixes #<num>` or `Closes #<num>` in PR body.
   - Branching: Always `git switch` and `git switch -c`.
   - Rebase before review: Task branches must be rebased on `origin/<target>` before PR/MR creation.
   - PR/MR with CI: All merges into integration branches and `main` must proceed via GitHub Pull Requests / Merge Requests with green GitHub Actions CI checks (`.github/workflows/ci.yml`).
