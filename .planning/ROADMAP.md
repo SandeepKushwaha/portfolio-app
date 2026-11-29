@@ -59,13 +59,15 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 ## Phase 5 — Portfolio experience
 
 - **Status:** PLANNED
-- Implement responsive navigation, home, about/journey, work, experience, writing index/article, and contact path.
-- Add metadata, accessibility, and error/empty states.
-- Populate with owner-approved content and imagery.
-- **Done when:** visitors can complete the core discovery and contact journeys.
-- **Requirements:** PORT-01, PORT-02, PORT-03, PORT-04, PORT-05, PORT-06, PORT-07, PORT-08, CMS-04, CMS-05
+- Implement modern visual design system with Dark/Light theme customization and micro-animations.
+- Deliver interactive visitor experience: landing hero with availability badge, interactive journey timeline, filterable projects showcase, and articles with reading time and view counts.
+- Enable direct web CMS contact and "Get in Touch" management for owner simplicity.
+- Add visitor inquiry ("Work with Me") submission with anti-bot protection and CMS inbox triage.
+- Deliver advanced SEO: OpenGraph, Twitter Cards, JSON-LD Schema.org, dynamic sitemap.xml, and robots.txt.
+- **Done when:** visitors can explore interactive showcases, submit project inquiries, toggle themes, and the owner can manage contact details and view inquiries via the CMS.
+- **Requirements:** PORT-01, PORT-02, PORT-03, PORT-04, PORT-05, PORT-06, PORT-07, PORT-08, PORT-10, PORT-11, PORT-12, CMS-04, CMS-05, CMS-06, CMS-07
 - **Research:** `phases/05-portfolio-experience/05-RESEARCH.md`
-- **Plans:** `phases/05-portfolio-experience/05-01-PLAN.md` → `05-02-PLAN.md` → `05-03-PLAN.md`
+- **Plans:** `phases/05-portfolio-experience/05-01-PLAN.md` → `05-02-PLAN.md` → `05-03-PLAN.md` → `05-04-PLAN.md`
 - **Validation:** `phases/05-portfolio-experience/05-VALIDATION.md`
 - **Review:** `phases/05-portfolio-experience/PLAN-REVIEW.md`
 
