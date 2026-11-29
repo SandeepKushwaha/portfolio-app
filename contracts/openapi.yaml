@@ -476,7 +476,7 @@ components:
         slug: {type: string}
         title: {type: string}
         summary: {type: string}
-        coverImageUrl: {type: string, format: uri}
+        coverImageUrl: {type: string, format: uri-reference}
         publishedAt: {type: string, format: date-time}
     ContentInput:
       type: object
@@ -488,7 +488,7 @@ components:
         bodyMarkdown: {type: string, maxLength: 100000}
         category: {type: string, maxLength: 100}
         tags: {type: array, maxItems: 20, items: {type: string, maxLength: 50}}
-        coverImageUrl: {type: string, format: uri}
+        coverImageUrl: {type: string, format: uri-reference}
         sortOrder: {type: integer}
         metadata: {type: object, additionalProperties: true}
     AdminContent:

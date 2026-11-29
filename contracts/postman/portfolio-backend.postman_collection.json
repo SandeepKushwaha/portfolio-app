@@ -529,7 +529,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri>\",\n      \"publishedAt\": \"<dateTime>\",\n      \"organization\": \"<string>\",\n      \"role\": \"<string>\",\n      \"startDate\": \"<date>\",\n      \"endDate\": \"<date>\"\n    },\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri>\",\n      \"publishedAt\": \"<dateTime>\",\n      \"organization\": \"<string>\",\n      \"role\": \"<string>\",\n      \"startDate\": \"<date>\",\n      \"endDate\": \"<date>\"\n    }\n  ],\n  \"page\": {\n    \"page\": \"<integer>\",\n    \"size\": \"<integer>\",\n    \"totalElements\": \"<long>\",\n    \"totalPages\": \"<integer>\"\n  }\n}",
+              "body": "{\n  \"items\": [\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri-reference>\",\n      \"publishedAt\": \"<dateTime>\",\n      \"organization\": \"<string>\",\n      \"role\": \"<string>\",\n      \"startDate\": \"<date>\",\n      \"endDate\": \"<date>\"\n    },\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri-reference>\",\n      \"publishedAt\": \"<dateTime>\",\n      \"organization\": \"<string>\",\n      \"role\": \"<string>\",\n      \"startDate\": \"<date>\",\n      \"endDate\": \"<date>\"\n    }\n  ],\n  \"page\": {\n    \"page\": \"<integer>\",\n    \"size\": \"<integer>\",\n    \"totalElements\": \"<long>\",\n    \"totalPages\": \"<integer>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -698,7 +698,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri>\",\n      \"publishedAt\": \"<dateTime>\",\n      \"technologies\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"links\": [\n        {\n          \"label\": \"<string>\",\n          \"url\": \"<uri>\"\n        },\n        {\n          \"label\": \"<string>\",\n          \"url\": \"<uri>\"\n        }\n      ]\n    },\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri>\",\n      \"publishedAt\": \"<dateTime>\",\n      \"technologies\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"links\": [\n        {\n          \"label\": \"<string>\",\n          \"url\": \"<uri>\"\n        },\n        {\n          \"label\": \"<string>\",\n          \"url\": \"<uri>\"\n        }\n      ]\n    }\n  ],\n  \"page\": {\n    \"page\": \"<integer>\",\n    \"size\": \"<integer>\",\n    \"totalElements\": \"<long>\",\n    \"totalPages\": \"<integer>\"\n  }\n}",
+              "body": "{\n  \"items\": [\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri-reference>\",\n      \"publishedAt\": \"<dateTime>\",\n      \"technologies\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"links\": [\n        {\n          \"label\": \"<string>\",\n          \"url\": \"<uri>\"\n        },\n        {\n          \"label\": \"<string>\",\n          \"url\": \"<uri>\"\n        }\n      ]\n    },\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri-reference>\",\n      \"publishedAt\": \"<dateTime>\",\n      \"technologies\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"links\": [\n        {\n          \"label\": \"<string>\",\n          \"url\": \"<uri>\"\n        },\n        {\n          \"label\": \"<string>\",\n          \"url\": \"<uri>\"\n        }\n      ]\n    }\n  ],\n  \"page\": {\n    \"page\": \"<integer>\",\n    \"size\": \"<integer>\",\n    \"totalElements\": \"<long>\",\n    \"totalPages\": \"<integer>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -885,7 +885,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri>\",\n      \"publishedAt\": \"<dateTime>\"\n    },\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri>\",\n      \"publishedAt\": \"<dateTime>\"\n    }\n  ],\n  \"page\": {\n    \"page\": \"<integer>\",\n    \"size\": \"<integer>\",\n    \"totalElements\": \"<long>\",\n    \"totalPages\": \"<integer>\"\n  }\n}",
+              "body": "{\n  \"items\": [\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri-reference>\",\n      \"publishedAt\": \"<dateTime>\"\n    },\n    {\n      \"slug\": \"<slug>\",\n      \"title\": \"<string>\",\n      \"summary\": \"<string>\",\n      \"coverImageUrl\": \"<uri-reference>\",\n      \"publishedAt\": \"<dateTime>\"\n    }\n  ],\n  \"page\": {\n    \"page\": \"<integer>\",\n    \"size\": \"<integer>\",\n    \"totalElements\": \"<long>\",\n    \"totalPages\": \"<integer>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -1038,7 +1038,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"bodyMarkdown\": \"<string>\",\n  \"publishedAt\": \"<dateTime>\",\n  \"slug\": \"<slug>\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"coverImageUrl\": \"<uri>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ]\n}",
+              "body": "{\n  \"bodyMarkdown\": \"<string>\",\n  \"publishedAt\": \"<dateTime>\",\n  \"slug\": \"<slug>\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -1191,7 +1191,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"bodyMarkdown\": \"<string>\",\n  \"publishedAt\": \"<dateTime>\",\n  \"slug\": \"<slug>\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"coverImageUrl\": \"<uri>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ]\n}",
+              "body": "{\n  \"bodyMarkdown\": \"<string>\",\n  \"publishedAt\": \"<dateTime>\",\n  \"slug\": \"<slug>\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -2278,7 +2278,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"createdAt\": \"<dateTime>\",\n      \"id\": \"<uuid>\",\n      \"slug\": \"<slug>\",\n      \"status\": \"DRAFT\",\n      \"summary\": \"<string>\",\n      \"title\": \"<string>\",\n      \"updatedAt\": \"<dateTime>\",\n      \"bodyMarkdown\": \"<string>\",\n      \"category\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"coverImageUrl\": \"<uri>\",\n      \"sortOrder\": \"<integer>\",\n      \"metadata\": {},\n      \"publishedAt\": \"<dateTime>\"\n    },\n    {\n      \"createdAt\": \"<dateTime>\",\n      \"id\": \"<uuid>\",\n      \"slug\": \"<slug>\",\n      \"status\": \"DRAFT\",\n      \"summary\": \"<string>\",\n      \"title\": \"<string>\",\n      \"updatedAt\": \"<dateTime>\",\n      \"bodyMarkdown\": \"<string>\",\n      \"category\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"coverImageUrl\": \"<uri>\",\n      \"sortOrder\": \"<integer>\",\n      \"metadata\": {},\n      \"publishedAt\": \"<dateTime>\"\n    }\n  ],\n  \"page\": {\n    \"page\": \"<integer>\",\n    \"size\": \"<integer>\",\n    \"totalElements\": \"<long>\",\n    \"totalPages\": \"<integer>\"\n  }\n}",
+              "body": "{\n  \"items\": [\n    {\n      \"createdAt\": \"<dateTime>\",\n      \"id\": \"<uuid>\",\n      \"slug\": \"<slug>\",\n      \"status\": \"DRAFT\",\n      \"summary\": \"<string>\",\n      \"title\": \"<string>\",\n      \"updatedAt\": \"<dateTime>\",\n      \"bodyMarkdown\": \"<string>\",\n      \"category\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"coverImageUrl\": \"<uri-reference>\",\n      \"sortOrder\": \"<integer>\",\n      \"metadata\": {},\n      \"publishedAt\": \"<dateTime>\"\n    },\n    {\n      \"createdAt\": \"<dateTime>\",\n      \"id\": \"<uuid>\",\n      \"slug\": \"<slug>\",\n      \"status\": \"DRAFT\",\n      \"summary\": \"<string>\",\n      \"title\": \"<string>\",\n      \"updatedAt\": \"<dateTime>\",\n      \"bodyMarkdown\": \"<string>\",\n      \"category\": \"<string>\",\n      \"tags\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"coverImageUrl\": \"<uri-reference>\",\n      \"sortOrder\": \"<integer>\",\n      \"metadata\": {},\n      \"publishedAt\": \"<dateTime>\"\n    }\n  ],\n  \"page\": {\n    \"page\": \"<integer>\",\n    \"size\": \"<integer>\",\n    \"totalElements\": \"<long>\",\n    \"totalPages\": \"<integer>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -2548,7 +2548,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+              "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -2613,7 +2613,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2639,7 +2639,7 @@
                   "value": "<uri-reference>"
                 }
               ],
-              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
+              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -2681,7 +2681,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2736,7 +2736,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2785,7 +2785,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2838,7 +2838,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2976,7 +2976,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
+              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -3176,7 +3176,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+              "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -3242,7 +3242,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3259,7 +3259,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
+              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -3302,7 +3302,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3358,7 +3358,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3408,7 +3408,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3458,7 +3458,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3512,7 +3512,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
+                  "raw": "{\n  \"slug\": \"<slug>\",\n  \"title\": \"<string>\",\n  \"summary\": \"<string>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {}\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3941,7 +3941,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
+              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -4279,7 +4279,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
+              "body": "{\n  \"createdAt\": \"<dateTime>\",\n  \"id\": \"<uuid>\",\n  \"slug\": \"<slug>\",\n  \"status\": \"DRAFT\",\n  \"summary\": \"<string>\",\n  \"title\": \"<string>\",\n  \"updatedAt\": \"<dateTime>\",\n  \"bodyMarkdown\": \"<string>\",\n  \"category\": \"<string>\",\n  \"tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"coverImageUrl\": \"<uri-reference>\",\n  \"sortOrder\": \"<integer>\",\n  \"metadata\": {},\n  \"publishedAt\": \"<dateTime>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },

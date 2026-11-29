@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+  "/api/v1/health": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Liveness probe
+     * @description Verifies that the HTTP service is running independently of external dependencies.
+     */
+    get: operations["getHealthLiveness"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/health/ready": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Readiness probe
+     * @description Verifies database connectivity and Flyway schema migration health.
+     */
+    get: operations["getHealthReadiness"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/public/profile": {
     parameters: {
       query?: never;
@@ -331,7 +371,7 @@ export interface components {
       slug: string;
       title: string;
       summary: string;
-      /** Format: uri */
+      /** Format: uri-reference */
       coverImageUrl?: string;
       /** Format: date-time */
       publishedAt?: string;
@@ -343,7 +383,7 @@ export interface components {
       bodyMarkdown?: string;
       category?: string;
       tags?: string[];
-      /** Format: uri */
+      /** Format: uri-reference */
       coverImageUrl?: string;
       sortOrder?: number;
       metadata?: {
@@ -417,6 +457,70 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getHealthLiveness: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Service is running */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example UP */
+            status: string;
+            /** @example portfolio-backend */
+            service: string;
+          };
+        };
+      };
+    };
+  };
+  getHealthReadiness: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Service and database are ready */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example UP */
+            status: string;
+            /** @example UP */
+            database: string;
+          };
+        };
+      };
+      /** @description Database unreachable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example DOWN */
+            status: string;
+            /** @example DOWN */
+            database: string;
+          };
+        };
+      };
+    };
+  };
   getPublicProfile: {
     parameters: {
       query?: never;

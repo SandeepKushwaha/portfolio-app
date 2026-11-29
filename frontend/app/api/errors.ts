@@ -8,6 +8,11 @@ export interface InvalidParam {
   reason: string;
 }
 
+export interface FieldError {
+  field: string;
+  message: string;
+}
+
 export interface ProblemDetail {
   type?: string;
   title?: string;
@@ -17,6 +22,7 @@ export interface ProblemDetail {
   code?: string;
   requestId?: string;
   timestamp?: string;
+  errors?: FieldError[];
   invalidParams?: InvalidParam[];
   [key: string]: unknown;
 }
@@ -28,6 +34,7 @@ export class ApiError extends Error {
   public readonly code?: string;
   public readonly requestId?: string;
   public readonly timestamp?: string;
+  public readonly errors?: FieldError[];
   public readonly invalidParams?: InvalidParam[];
   public readonly problemDetail?: ProblemDetail;
 
@@ -40,6 +47,7 @@ export class ApiError extends Error {
     this.code = problemDetail?.code;
     this.requestId = problemDetail?.requestId;
     this.timestamp = problemDetail?.timestamp;
+    this.errors = problemDetail?.errors;
     this.invalidParams = problemDetail?.invalidParams;
     this.problemDetail = problemDetail;
 
@@ -98,7 +106,22 @@ export async function toSafeApiError(response: Response): Promise<ApiError> {
 
   // Derive a safe user-facing message without internal stack traces
   const safeTitle = problem?.title || defaultTitleForStatus(status);
-  const safeDetail = sanitizeDetail(problem?.detail);
+  let safeDetail = sanitizeDetail(problem?.detail);
+
+  if (
+    problem?.errors && Array.isArray(problem.errors) &&
+    problem.errors.length > 0
+  ) {
+    const errorSummaries = problem.errors
+      .filter((e) => e && e.field && e.message)
+      .map((e) => `${e.field}: ${e.message}`)
+      .join(", ");
+    if (errorSummaries) {
+      safeDetail = safeDetail
+        ? `${safeDetail} (${errorSummaries})`
+        : errorSummaries;
+    }
+  }
 
   const safeMessage = safeDetail ? `${safeTitle}: ${safeDetail}` : safeTitle;
 

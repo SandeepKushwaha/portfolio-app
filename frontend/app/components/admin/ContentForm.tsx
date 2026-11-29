@@ -13,6 +13,7 @@ export interface ContentFormProps {
   onCancel: () => void;
   isSubmitting?: boolean;
   serverError?: string | null;
+  fieldErrors?: Record<string, string> | null;
 }
 
 function slugify(text: string): string {
@@ -31,6 +32,7 @@ export function ContentForm({
   onCancel,
   isSubmitting = false,
   serverError = null,
+  fieldErrors = null,
 }: ContentFormProps) {
   const isEditMode = Boolean(initialData?.id);
 
@@ -54,6 +56,9 @@ export function ContentForm({
   const [showPreview, setShowPreview] = useState(false);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
 
+  // Merge client-side validation errors and API Problem Details field errors
+  const activeErrors = { ...clientErrors, ...(fieldErrors || {}) };
+
   useEffect(() => {
     if (!isSlugManual && !isEditMode) {
       setSlug(slugify(title));
@@ -63,8 +68,11 @@ export function ContentForm({
   const validate = (): boolean => {
     const errors: Record<string, string> = {};
 
-    if (!title.trim()) {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
       errors.title = "Title is required.";
+    } else if (cleanTitle.length > 180) {
+      errors.title = "Title must not exceed 180 characters.";
     }
 
     const cleanSlug = slug.trim();
@@ -73,10 +81,69 @@ export function ContentForm({
     } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) {
       errors.slug =
         "Slug must contain only lowercase alphanumeric characters and hyphens (e.g. 'my-first-article').";
+    } else if (cleanSlug.length > 255) {
+      errors.slug = "Slug must not exceed 255 characters.";
     }
 
-    if (!summary.trim()) {
+    const cleanSummary = summary.trim();
+    if (!cleanSummary) {
       errors.summary = "Summary is required.";
+    } else if (cleanSummary.length > 1000) {
+      errors.summary = "Summary must not exceed 1000 characters.";
+    }
+
+    const cleanCategory = category.trim();
+    if (cleanCategory.length > 100) {
+      errors.category = "Category must not exceed 100 characters.";
+    }
+
+    const cleanCoverUrl = coverImageUrl.trim();
+    if (cleanCoverUrl) {
+      const isRootRelative = cleanCoverUrl.startsWith("/") &&
+        !cleanCoverUrl.startsWith("//") &&
+        !cleanCoverUrl.includes("\\");
+      let isValidAbsolute = false;
+      try {
+        const u = new URL(cleanCoverUrl);
+        isValidAbsolute = (u.protocol === "http:" || u.protocol === "https:") &&
+          Boolean(u.hostname);
+      } catch {
+        // Not a parseable absolute URL
+      }
+
+      if (!isRootRelative && !isValidAbsolute) {
+        errors.coverImageUrl =
+          "Cover image URL must be an absolute HTTP/HTTPS URL or root-relative path starting with '/' (e.g. /images/cover.jpg).";
+      }
+    }
+
+    if (tagsInput.trim()) {
+      const parsed = tagsInput
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0);
+      if (parsed.length > 20) {
+        errors.tags = "Cannot exceed 20 tags.";
+      } else {
+        const tooLong = parsed.find((t) => t.length > 50);
+        if (tooLong) {
+          errors.tags = `Tag "${
+            tooLong.slice(0, 15)
+          }..." exceeds maximum length of 50 characters.`;
+        }
+      }
+    }
+
+    if (sortOrder !== undefined && !Number.isNaN(sortOrder)) {
+      if (sortOrder < -1000000 || sortOrder > 1000000) {
+        errors.sortOrder =
+          "Sort order must be between -1,000,000 and 1,000,000.";
+      }
+    }
+
+    if (bodyMarkdown && bodyMarkdown.length > 100000) {
+      errors.bodyMarkdown =
+        "Body markdown content must not exceed 100,000 characters.";
     }
 
     setClientErrors(errors);
@@ -154,14 +221,14 @@ export function ContentForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             disabled={isSubmitting}
-            className={`form-input ${clientErrors.title ? "input-error" : ""}`}
+            className={`form-input ${activeErrors.title ? "input-error" : ""}`}
             placeholder="e.g. Distributed Consensus in Modern Microservices"
-            aria-invalid={Boolean(clientErrors.title)}
-            aria-describedby={clientErrors.title ? "title-error" : undefined}
+            aria-invalid={Boolean(activeErrors.title)}
+            aria-describedby={activeErrors.title ? "title-error" : undefined}
           />
-          {clientErrors.title && (
+          {activeErrors.title && (
             <span id="title-error" className="field-error-text" role="alert">
-              {clientErrors.title}
+              {activeErrors.title}
             </span>
           )}
         </div>
@@ -181,14 +248,14 @@ export function ContentForm({
               setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"));
             }}
             disabled={isSubmitting || isEditMode}
-            className={`form-input ${clientErrors.slug ? "input-error" : ""}`}
+            className={`form-input ${activeErrors.slug ? "input-error" : ""}`}
             placeholder="e.g. distributed-consensus-microservices"
-            aria-invalid={Boolean(clientErrors.slug)}
-            aria-describedby={clientErrors.slug ? "slug-error" : undefined}
+            aria-invalid={Boolean(activeErrors.slug)}
+            aria-describedby={activeErrors.slug ? "slug-error" : undefined}
           />
-          {clientErrors.slug && (
+          {activeErrors.slug && (
             <span id="slug-error" className="field-error-text" role="alert">
-              {clientErrors.slug}
+              {activeErrors.slug}
             </span>
           )}
           <small className="field-hint">
@@ -211,17 +278,17 @@ export function ContentForm({
             onChange={(e) => setSummary(e.target.value)}
             disabled={isSubmitting}
             className={`form-input form-textarea ${
-              clientErrors.summary ? "input-error" : ""
+              activeErrors.summary ? "input-error" : ""
             }`}
             placeholder="Brief overview summarizing the core focus of this piece..."
-            aria-invalid={Boolean(clientErrors.summary)}
-            aria-describedby={clientErrors.summary
+            aria-invalid={Boolean(activeErrors.summary)}
+            aria-describedby={activeErrors.summary
               ? "summary-error"
               : undefined}
           />
-          {clientErrors.summary && (
+          {activeErrors.summary && (
             <span id="summary-error" className="field-error-text" role="alert">
-              {clientErrors.summary}
+              {activeErrors.summary}
             </span>
           )}
         </div>
@@ -238,9 +305,24 @@ export function ContentForm({
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               disabled={isSubmitting}
-              className="form-input"
+              className={`form-input ${
+                activeErrors.category ? "input-error" : ""
+              }`}
               placeholder="e.g. Architecture, Backend, AI"
+              aria-invalid={Boolean(activeErrors.category)}
+              aria-describedby={activeErrors.category
+                ? "category-error"
+                : undefined}
             />
+            {activeErrors.category && (
+              <span
+                id="category-error"
+                className="field-error-text"
+                role="alert"
+              >
+                {activeErrors.category}
+              </span>
+            )}
           </div>
 
           <div className="form-group">
@@ -253,9 +335,16 @@ export function ContentForm({
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
               disabled={isSubmitting}
-              className="form-input"
+              className={`form-input ${activeErrors.tags ? "input-error" : ""}`}
               placeholder="e.g. java, spring, distributed-systems"
+              aria-invalid={Boolean(activeErrors.tags)}
+              aria-describedby={activeErrors.tags ? "tags-error" : undefined}
             />
+            {activeErrors.tags && (
+              <span id="tags-error" className="field-error-text" role="alert">
+                {activeErrors.tags}
+              </span>
+            )}
           </div>
 
           <div className="form-group">
@@ -270,9 +359,20 @@ export function ContentForm({
                 e.target.value ? Number(e.target.value) : undefined,
               )}
               disabled={isSubmitting}
-              className="form-input"
+              className={`form-input ${
+                activeErrors.sortOrder ? "input-error" : ""
+              }`}
               placeholder="0"
+              aria-invalid={Boolean(activeErrors.sortOrder)}
+              aria-describedby={activeErrors.sortOrder
+                ? "sort-error"
+                : undefined}
             />
+            {activeErrors.sortOrder && (
+              <span id="sort-error" className="field-error-text" role="alert">
+                {activeErrors.sortOrder}
+              </span>
+            )}
           </div>
         </div>
 
@@ -283,13 +383,32 @@ export function ContentForm({
           </label>
           <input
             id="content-cover-url"
-            type="url"
+            type="text"
             value={coverImageUrl}
             onChange={(e) => setCoverImageUrl(e.target.value)}
             disabled={isSubmitting}
-            className="form-input"
-            placeholder="https://example.com/images/cover.jpg"
+            className={`form-input ${
+              activeErrors.coverImageUrl ? "input-error" : ""
+            }`}
+            placeholder="https://example.com/cover.jpg or /images/cover.jpg"
+            aria-invalid={Boolean(activeErrors.coverImageUrl)}
+            aria-describedby={activeErrors.coverImageUrl
+              ? "cover-url-error"
+              : undefined}
           />
+          {activeErrors.coverImageUrl && (
+            <span
+              id="cover-url-error"
+              className="field-error-text"
+              role="alert"
+            >
+              {activeErrors.coverImageUrl}
+            </span>
+          )}
+          <small className="field-hint">
+            Absolute HTTP/HTTPS URL or root-relative path (e.g.
+            /images/cover.jpg)
+          </small>
         </div>
 
         {/* Markdown Body with Preview Toggle */}
@@ -313,9 +432,20 @@ export function ContentForm({
             value={bodyMarkdown}
             onChange={(e) => setBodyMarkdown(e.target.value)}
             disabled={isSubmitting}
-            className="form-input form-textarea font-mono"
+            className={`form-input form-textarea font-mono ${
+              activeErrors.bodyMarkdown ? "input-error" : ""
+            }`}
             placeholder="# Write markdown here..."
+            aria-invalid={Boolean(activeErrors.bodyMarkdown)}
+            aria-describedby={activeErrors.bodyMarkdown
+              ? "body-error"
+              : undefined}
           />
+          {activeErrors.bodyMarkdown && (
+            <span id="body-error" className="field-error-text" role="alert">
+              {activeErrors.bodyMarkdown}
+            </span>
+          )}
 
           {showPreview && (
             <div

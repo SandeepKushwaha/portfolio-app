@@ -23,10 +23,13 @@ public record ContentInput(
         @Min(-1000000) @Max(1000000) Integer sortOrder,
         Map<String, Object> metadata) {
 
-    @AssertTrue(message = "coverImageUrl must be an absolute HTTP or HTTPS URL")
+    @AssertTrue(message = "coverImageUrl must be an absolute HTTP or HTTPS URL or root-relative path starting with '/'")
     public boolean isCoverImageUrlSafe() {
         if (coverImageUrl == null || coverImageUrl.isBlank()) return true;
         try {
+            if (coverImageUrl.startsWith("/") && !coverImageUrl.startsWith("//") && !coverImageUrl.contains("\\")) {
+                return true;
+            }
             URI uri = URI.create(coverImageUrl);
             return uri.isAbsolute() && ("https".equalsIgnoreCase(uri.getScheme())
                     || "http".equalsIgnoreCase(uri.getScheme())) && uri.getHost() != null;

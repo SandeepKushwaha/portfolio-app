@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useSession } from "../auth/session.ts";
+import { ApiError } from "../api/errors.ts";
 import {
   type AdminContentResponse,
   archiveAdminContent,
@@ -55,6 +56,9 @@ export default function AdminPage() {
   );
   const [isSubmittingForm, setIsSubmittingForm] = useState(false);
   const [formServerError, setFormServerError] = useState<string | null>(null);
+  const [formFieldErrors, setFormFieldErrors] = useState<
+    Record<string, string> | null
+  >(null);
 
   // Client-side guard check: redirect to /login when unauthenticated
   useEffect(() => {
@@ -92,12 +96,14 @@ export default function AdminPage() {
   const handleOpenCreate = () => {
     setEditingItem(null);
     setFormServerError(null);
+    setFormFieldErrors(null);
     setIsEditorOpen(true);
   };
 
   const handleOpenEdit = (item: AdminContentResponse) => {
     setEditingItem(item);
     setFormServerError(null);
+    setFormFieldErrors(null);
     setIsEditorOpen(true);
   };
 
@@ -105,11 +111,13 @@ export default function AdminPage() {
     setIsEditorOpen(false);
     setEditingItem(null);
     setFormServerError(null);
+    setFormFieldErrors(null);
   };
 
   const handleFormSubmit = async (payload: ContentInput) => {
     setIsSubmittingForm(true);
     setFormServerError(null);
+    setFormFieldErrors(null);
     try {
       if (editingItem?.id) {
         await updateAdminContent(activeType, editingItem.id, payload);
@@ -122,6 +130,16 @@ export default function AdminPage() {
       setEditingItem(null);
       await loadContent();
     } catch (err: unknown) {
+      if (err instanceof ApiError && err.errors && err.errors.length > 0) {
+        const fieldErrors: Record<string, string> = {};
+        for (const fe of err.errors) {
+          const fieldKey = fe.field === "coverImageUrlSafe"
+            ? "coverImageUrl"
+            : fe.field;
+          fieldErrors[fieldKey] = fe.message;
+        }
+        setFormFieldErrors(fieldErrors);
+      }
       const msg = err instanceof Error
         ? err.message
         : "Failed to save content entry.";
@@ -298,6 +316,7 @@ export default function AdminPage() {
                 onCancel={handleCloseEditor}
                 isSubmitting={isSubmittingForm}
                 serverError={formServerError}
+                fieldErrors={formFieldErrors}
               />
             )
             : (
