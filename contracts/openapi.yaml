@@ -486,7 +486,7 @@ components:
         title: {type: string, minLength: 1, maxLength: 180}
         summary: {type: string, minLength: 1, maxLength: 1000}
         bodyMarkdown: {type: string, maxLength: 100000}
-        category: {type: string, maxLength: 100}
+        category: {type: string, maxLength: 255}
         tags: {type: array, maxItems: 20, items: {type: string, maxLength: 50}}
         coverImageUrl: {type: string, format: uri-reference}
         sortOrder: {type: integer}

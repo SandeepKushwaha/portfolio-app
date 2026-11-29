@@ -17,7 +17,7 @@ public record ContentInput(
         @NotBlank @Size(max = 180) String title,
         @NotBlank @Size(max = 1000) String summary,
         @Size(max = 100000) String bodyMarkdown,
-        @Size(max = 100) String category,
+        @Size(max = 255) String category,
         @Size(max = 20) List<@Size(max = 50) String> tags,
         String coverImageUrl,
         @Min(-1000000) @Max(1000000) Integer sortOrder,

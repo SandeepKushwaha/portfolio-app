@@ -93,8 +93,8 @@ export function ContentForm({
     }
 
     const cleanCategory = category.trim();
-    if (cleanCategory.length > 100) {
-      errors.category = "Category must not exceed 100 characters.";
+    if (cleanCategory.length > 255) {
+      errors.category = "Category must not exceed 255 characters.";
     }
 
     const cleanCoverUrl = coverImageUrl.trim();
