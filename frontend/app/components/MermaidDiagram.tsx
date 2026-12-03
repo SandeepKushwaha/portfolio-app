@@ -5,16 +5,43 @@ export interface MermaidDiagramProps {
   className?: string;
 }
 
+function getActiveMermaidTheme(): "dark" | "default" {
+  if (typeof document === "undefined") return "dark";
+  return document.documentElement.getAttribute("data-theme") === "light"
+    ? "default"
+    : "dark";
+}
+
 export function MermaidDiagram({ chart, className = "" }: MermaidDiagramProps) {
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [mermaidTheme, setMermaidTheme] = useState<"dark" | "default">(() =>
+    getActiveMermaidTheme()
+  );
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    setMermaidTheme(getActiveMermaidTheme());
+
+    const observer = new MutationObserver(() => {
+      const next = getActiveMermaidTheme();
+      setMermaidTheme((prev) => (prev !== next ? next : prev));
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
 
     async function renderChart() {
-      if (typeof window === "undefined" || !chart.trim()) {
+      if (typeof globalThis.window === "undefined" || !chart.trim()) {
         return;
       }
 
@@ -27,10 +54,10 @@ export function MermaidDiagram({ chart, className = "" }: MermaidDiagramProps) {
 
         mermaid.initialize({
           startOnLoad: false,
-          theme: "dark",
+          theme: mermaidTheme,
           securityLevel: "strict",
           fontFamily:
-            "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            "var(--font-display, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif)",
           flowchart: {
             htmlLabels: true,
             curve: "basis",
@@ -59,11 +86,11 @@ export function MermaidDiagram({ chart, className = "" }: MermaidDiagramProps) {
     return () => {
       isMounted = false;
     };
-  }, [chart]);
+  }, [chart, mermaidTheme]);
 
   if (error) {
     return (
-      <div className={`mermaid-diagram-error-card ${className}`}>
+      <div className={`mermaid-diagram-error-card not-prose ${className}`}>
         <div className="mermaid-error-label" role="alert">
           Unable to render visual diagram
         </div>
@@ -77,7 +104,7 @@ export function MermaidDiagram({ chart, className = "" }: MermaidDiagramProps) {
   if (isLoading || !svg) {
     return (
       <div
-        className={`mermaid-diagram-wrapper is-loading ${className}`}
+        className={`mermaid-diagram-wrapper not-prose is-loading ${className}`}
         aria-busy="true"
         aria-label="Loading diagram..."
       >
@@ -91,7 +118,7 @@ export function MermaidDiagram({ chart, className = "" }: MermaidDiagramProps) {
 
   return (
     <div
-      className={`mermaid-diagram-wrapper ${className}`}
+      className={`mermaid-diagram-wrapper not-prose ${className}`}
       role="figure"
       aria-label="Mermaid architecture diagram"
       dangerouslySetInnerHTML={{ __html: svg }}

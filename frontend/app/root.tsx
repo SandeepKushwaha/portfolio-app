@@ -5,12 +5,20 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
   useRouteError,
 } from "react-router";
 import type { ReactNode } from "react";
 import { THEME_INIT_SCRIPT } from "./lib/theme.ts";
-import { ThemeToggle } from "./components/ThemeToggle.tsx";
-import { ThemeCustomizer } from "./components/ThemeCustomizer.tsx";
+import {
+  AppMotionProvider,
+  PageTransition,
+} from "./components/motion/MotionPrimitives.tsx";
+import { ThreeBackground } from "./components/ThreeBackground.tsx";
+import { SiteHeader } from "./components/SiteHeader.tsx";
+import { SiteFooter } from "./components/SiteFooter.tsx";
+import { ErrorBanner } from "./components/ErrorBanner.tsx";
+import { buttonVariants } from "./components/ui/button.tsx";
 import stylesheet from "./styles.css?url";
 
 export function links() {
@@ -35,6 +43,8 @@ export function links() {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+
   return (
     <html
       lang="en"
@@ -50,71 +60,23 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
-        <div className="app-container">
-          <header className="site-header" role="banner">
-            <div className="header-inner">
-              <a
-                href="/"
-                className="brand-logo"
-                aria-label="Sandeep Kushwaha Portfolio Home"
-              >
-                <span className="logo-text">SK</span>
-              </a>
-              <nav aria-label="Primary Navigation" className="main-nav">
-                <ul className="nav-list">
-                  <li>
-                    <a href="/" className="nav-link">Home</a>
-                  </li>
-                  <li>
-                    <a href="/about" className="nav-link">About</a>
-                  </li>
-                  <li>
-                    <a href="/journey" className="nav-link">Journey</a>
-                  </li>
-                  <li>
-                    <a href="/projects" className="nav-link">Projects</a>
-                  </li>
-                  <li>
-                    <a href="/articles" className="nav-link">Articles</a>
-                  </li>
-                  <li>
-                    <a href="/contact" className="nav-link">Contact</a>
-                  </li>
-                </ul>
-              </nav>
-              <div className="header-actions flex items-center gap-1.5">
-                <ThemeToggle />
-                <ThemeCustomizer />
-                <a
-                  href="/admin"
-                  className="admin-link"
-                  aria-label="Owner CMS Login"
-                >
-                  Admin CMS
-                </a>
-              </div>
-            </div>
-          </header>
+        <AppMotionProvider>
+          <ThreeBackground />
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
+          <div className="app-container relative z-0 flex min-h-screen flex-col">
+            <SiteHeader currentPath={pathname} />
 
-          <main id="main-content" tabIndex={-1} className="site-main">
-            {children}
-          </main>
+            <main id="main-content" tabIndex={-1} className="site-main flex-1">
+              <PageTransition routeKey={pathname}>
+                {children}
+              </PageTransition>
+            </main>
 
-          <footer className="site-footer" role="contentinfo">
-            <div className="footer-inner">
-              <p>
-                &copy; {new Date().getFullYear()}{" "}
-                Sandeep Kushwaha. All rights reserved.
-              </p>
-              <p className="footer-note">
-                Built with React 19, Deno 2, and Spring Boot.
-              </p>
-            </div>
-          </footer>
-        </div>
+            <SiteFooter />
+          </div>
+        </AppMotionProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -140,10 +102,13 @@ export function ErrorBoundary() {
   }
 
   return (
-    <div className="error-container" role="alert">
-      <h1>{title}</h1>
-      <p>{message}</p>
-      <a href="/" className="btn-return">Return to Home</a>
+    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-16">
+      <ErrorBanner title={title} message={message} />
+      <div>
+        <a href="/" className={buttonVariants({ variant: "outline" })}>
+          Return to Home
+        </a>
+      </div>
     </div>
   );
 }

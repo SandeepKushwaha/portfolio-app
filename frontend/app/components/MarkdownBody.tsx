@@ -24,9 +24,10 @@ export function defaultUrlTransform(url: string): string {
   }
   const trimmed = url.trim();
 
-  // Allow relative paths and anchor hashes
+  // Allow safe relative paths and anchor hashes (block protocol-relative //)
   if (
-    trimmed.startsWith("/") ||
+    (trimmed.startsWith("/") && !trimmed.startsWith("//") &&
+      !trimmed.includes("\\")) ||
     trimmed.startsWith("#") ||
     trimmed.startsWith("./") ||
     trimmed.startsWith("../")
@@ -342,7 +343,7 @@ export function MarkdownBody(
           // Tables: wrap in responsive horizontal scroll wrapper
           table: ({ node: _node, children, ...props }) => (
             <div
-              className="markdown-table-wrapper"
+              className="markdown-table-wrapper not-prose"
               tabIndex={0}
               role="region"
               aria-label="Data table"

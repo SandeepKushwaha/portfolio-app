@@ -68,7 +68,7 @@ Deno.test("Markdown: GFM Tables render inside responsive wrapper with alignments
 `;
   const html = renderToString(React.createElement(MarkdownBody, { content }));
 
-  assertStringIncludes(html, '<div class="markdown-table-wrapper"');
+  assertStringIncludes(html, '<div class="markdown-table-wrapper');
   assertStringIncludes(html, '<table class="markdown-table"');
   assertStringIncludes(html, "Endpoint</th>");
   assertStringIncludes(html, "Method</th>");
@@ -83,7 +83,7 @@ Deno.test("Markdown: Code blocks support syntax highlighting, line numbers, and 
     "```typescript:src/app.ts\nconst greeting: string = 'Hello World';\nconsole.log(greeting);\n```";
   const html = renderToString(React.createElement(MarkdownBody, { content }));
 
-  assertStringIncludes(html, '<div class="code-block-wrapper"');
+  assertStringIncludes(html, '<div class="code-block-wrapper');
   assertStringIncludes(html, '<span class="code-block-lang">TypeScript</span>');
   assertStringIncludes(
     html,

@@ -4,7 +4,7 @@ import React from "react";
 import {
   defaultUrlTransform,
   MarkdownBody,
-} from "../src/components/MarkdownBody.tsx";
+} from "../app/components/MarkdownBody.tsx";
 import {
   loader as articleLoader,
   meta as articleMeta,
