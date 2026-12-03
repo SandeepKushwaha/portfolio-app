@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
 import Prism from "prismjs";
 import { MermaidDiagram } from "./MermaidDiagram.tsx";
 
@@ -126,20 +127,17 @@ export function CodeBlock({ className, children, ...props }: CodeBlockProps) {
   }
 
   const normalizedLang = LANGUAGE_ALIASES[rawLang] || rawLang;
-
-  // Delegate Mermaid diagrams directly to MermaidDiagram component
-  if (normalizedLang === "mermaid") {
-    return <MermaidDiagram chart={codeString} />;
-  }
+  const isMermaid = normalizedLang === "mermaid";
 
   // Load language grammar dynamically on client if not already loaded
   useEffect(() => {
+    if (isMermaid) return;
     let isMounted = true;
     async function loadGrammar() {
       if (
         !normalizedLang ||
         loadedLanguages.has(normalizedLang) ||
-        typeof window === "undefined"
+        typeof globalThis.window === "undefined"
       ) {
         return;
       }
@@ -162,7 +160,12 @@ export function CodeBlock({ className, children, ...props }: CodeBlockProps) {
     return () => {
       isMounted = false;
     };
-  }, [normalizedLang]);
+  }, [normalizedLang, isMermaid]);
+
+  // Delegate Mermaid diagrams directly to MermaidDiagram component
+  if (isMermaid) {
+    return <MermaidDiagram chart={codeString} />;
+  }
 
   const handleCopy = async () => {
     try {
@@ -197,7 +200,7 @@ export function CodeBlock({ className, children, ...props }: CodeBlockProps) {
 
   return (
     <div
-      className="code-block-wrapper"
+      className="code-block-wrapper not-prose"
       role="region"
       aria-label={`${displayLang} code snippet`}
     >
@@ -218,40 +221,13 @@ export function CodeBlock({ className, children, ...props }: CodeBlockProps) {
           {copied
             ? (
               <>
-                <svg
-                  className="copy-icon"
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+                <Check className="copy-icon size-3.5" aria-hidden="true" />
                 <span>Copied!</span>
               </>
             )
             : (
               <>
-                <svg
-                  className="copy-icon"
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
+                <Copy className="copy-icon size-3.5" aria-hidden="true" />
                 <span>Copy</span>
               </>
             )}
