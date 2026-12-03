@@ -34,6 +34,11 @@ All AI coding agents working in this repository must automatically delegate auxi
 5. **Debugger (`gsd-debugger`, `gsd-debug-session-manager`):**
    - Scientific hypothesis-driven debugging for runtime exceptions and validation failures.
 
+### Asynchronous Subagent Execution Rules
+- **Reactive Wakeup (No Polling):** After invoking subagents or background commands, do not poll in tight loops; continue non-overlapping work or end the turn to wait for completion notifications.
+- **Disjoint Ownership:** Concurrent subagents must own non-overlapping files; sequence shared files (`root.tsx`, `styles.css`, `admin.tsx`, `contracts/openapi.yaml`) across waves.
+- **Runtime Fallback:** If a global GSD agent definition fails due to host tool-registry differences, immediately define an equivalent specialist via `define_subagent` with matching role and verified host tools.
+
 ## Shared handoff
 
 - Keep `.planning/STATE.md` current when the active plan, next action, or blocker changes. Put plan-specific detail in the corresponding GSD summary.

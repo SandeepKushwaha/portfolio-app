@@ -59,7 +59,7 @@ deno task smoke:local
 
 | Date | Plan | Commit | Scenarios Executed | Result | Gaps / Follow-up |
 |---|---|---|---|---|---|
-| Pending | 05-01 | Pending | Tailwind v4 `@layer base`, Zero-FOUC 4-accent theme engine, 12 shadcn/ui primitives | Pending | Wave 1 — Ready for kickoff |
+| 2026-12-03 | 05-01 | Issue #20 | Tailwind v4 `@layer base`, Zero-FOUC 4-accent theme engine, 12 shadcn/ui primitives, async agent docs | PASS (`deno task fmt:check`, `lint`, `check`, 93/93 `test`, `build`) | Wave 1 complete; proceed to `05-02` |
 | Pending | 05-02 | Pending | `MotionPrimitives`, SSR-safe Three.js `ThreeBackground`, 10 composites, Dual-theme Markdown/Mermaid, `src/` removal | Pending | Wave 2 — Depends on `05-01` |
 | Pending | 05-03 | Pending | Public showcases (`/`, `/about`, `/journey`, `/projects`, `/articles`, `/articles/:slug`), TOC, reading time | Pending | Wave 3 — Depends on `05-02` |
 | Pending | 05-04 | Pending | Flyway `V3` `site_settings`, DTO extensions, JSONB pagination fix, `window.__ENV__`, CMS `ContactSettingsForm` | Pending | Wave 4 — Depends on `05-03` |
