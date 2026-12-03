@@ -1,0 +1,175 @@
+import { Palette, Sparkles, Volume2, VolumeX } from "lucide-react";
+import {
+  ACCENT_PRESETS,
+  type AccentPreset,
+  type ThemeMode,
+  useThemePreferences,
+} from "../lib/theme.ts";
+import { cn } from "../lib/utils.ts";
+import { Button } from "./ui/button.tsx";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover.tsx";
+
+export interface ThemeCustomizerProps {
+  defaultTheme?: ThemeMode;
+  defaultAccent?: AccentPreset;
+  className?: string;
+}
+
+export function ThemeCustomizer({
+  defaultTheme,
+  defaultAccent,
+  className,
+}: ThemeCustomizerProps) {
+  const {
+    theme,
+    accent,
+    motion,
+    ambient,
+    setTheme,
+    setAccent,
+    setMotion,
+    setAmbient,
+  } = useThemePreferences({
+    theme: defaultTheme,
+    accent: defaultAccent,
+  });
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={className}
+          aria-label="Customize appearance and accessibility preferences"
+          title="Customize theme & appearance"
+        >
+          <Palette className="size-4" aria-hidden="true" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="space-y-4">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-foreground">
+            Appearance &amp; Motion
+          </p>
+          <p className="text-xs text-foreground-secondary">
+            Saved locally to your browser.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            Color Mode
+          </span>
+          <div
+            className="grid grid-cols-2 gap-2"
+            role="group"
+            aria-label="Color mode"
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant={theme === "dark" ? "default" : "outline"}
+              onClick={() => setTheme("dark")}
+              aria-pressed={theme === "dark"}
+            >
+              Dark
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={theme === "light" ? "default" : "outline"}
+              onClick={() => setTheme("light")}
+              aria-pressed={theme === "light"}
+            >
+              Light
+            </Button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            Accent Palette
+          </span>
+          <div
+            className="grid grid-cols-4 gap-2"
+            role="group"
+            aria-label="Accent color preset"
+          >
+            {ACCENT_PRESETS.map((preset) => {
+              const selected = accent === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setAccent(preset.id)}
+                  aria-label={`Select ${preset.label} accent`}
+                  aria-pressed={selected}
+                  title={preset.label}
+                  className={cn(
+                    "flex flex-col items-center gap-1 rounded-[var(--radius-md)] border p-2 text-[11px] font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                    selected
+                      ? "border-primary bg-[var(--accent-soft)] text-foreground"
+                      : "border-border bg-transparent text-foreground-secondary hover:bg-surface-hover",
+                  )}
+                >
+                  <span
+                    className="size-4 rounded-full border border-white/20"
+                    style={{ backgroundColor: preset.swatch }}
+                    aria-hidden="true"
+                  />
+                  <span>{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-2 border-t border-border pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+              {motion === "reduced"
+                ? <VolumeX className="size-3.5" aria-hidden="true" />
+                : <Volume2 className="size-3.5" aria-hidden="true" />}
+              Animations
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant={motion === "reduced" ? "outline" : "secondary"}
+              onClick={() =>
+                setMotion(motion === "reduced" ? "auto" : "reduced")}
+              aria-pressed={motion === "reduced"}
+            >
+              {motion === "reduced" ? "Reduced" : "Full"}
+            </Button>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              3D Background
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant={ambient === "on" && motion !== "reduced"
+                ? "secondary"
+                : "outline"}
+              disabled={motion === "reduced"}
+              onClick={() => setAmbient(ambient === "on" ? "off" : "on")}
+              aria-pressed={ambient === "on"}
+            >
+              {motion === "reduced"
+                ? "Off (Reduced)"
+                : ambient === "on"
+                ? "On"
+                : "Off"}
+            </Button>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}

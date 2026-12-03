@@ -8,6 +8,9 @@ import {
   useRouteError,
 } from "react-router";
 import type { ReactNode } from "react";
+import { THEME_INIT_SCRIPT } from "./lib/theme.ts";
+import { ThemeToggle } from "./components/ThemeToggle.tsx";
+import { ThemeCustomizer } from "./components/ThemeCustomizer.tsx";
 import stylesheet from "./styles.css?url";
 
 export function links() {
@@ -18,15 +21,31 @@ export function links() {
       href: "https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css",
     },
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
+    {
+      rel: "preconnect",
+      href: "https://fonts.gstatic.com",
+      crossOrigin: "anonymous",
+    },
+    {
+      rel: "stylesheet",
+      href:
+        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap",
+    },
   ];
 }
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      data-default-theme="dark"
+      data-default-accent="indigo"
+      suppressHydrationWarning
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <Meta />
         <Links />
       </head>
@@ -66,7 +85,9 @@ export function Layout({ children }: { children: ReactNode }) {
                   </li>
                 </ul>
               </nav>
-              <div className="header-actions">
+              <div className="header-actions flex items-center gap-1.5">
+                <ThemeToggle />
+                <ThemeCustomizer />
                 <a
                   href="/admin"
                   className="admin-link"
