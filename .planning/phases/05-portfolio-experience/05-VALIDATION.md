@@ -1,49 +1,55 @@
 # Phase 5 Validation — Portfolio Experience & Polish
 
-**Status:** Planned; updated with expanded visual polish, theme system, CMS contact management, visitor inquiries, view counters, and enterprise SEO.  
-**Scope:** PORT-01 through PORT-08, PORT-10, PORT-11, PORT-12, CMS-04, CMS-05, CMS-06, CMS-07.  
-**Execution Plans:** `05-01` through `05-04`.
+**Status:** Execution-Ready (Refined post-Phase 4 integration; verified against live codebase & Figma design `ntZ4eDilmqaodeS6ZOaMHE`)  
+**Scope:** PORT-01 through PORT-08, PORT-10, PORT-11, PORT-12, CMS-04, CMS-05, CMS-06, CMS-07 (15 Requirements, zero orphans)  
+**Design Contract:** `.planning/phases/05-portfolio-experience/05-UI-SPEC.md`  
+**Execution Plans:** `05-01` through `05-06` (Waves 1–6)
 
 ---
 
 ## 1. Requirement Coverage Matrix
 
-| Requirement | Acceptance Evidence | Verification Method | Plan |
+| Requirement | Acceptance Evidence | Verification Method | Plan(s) |
 |---|---|---|---|
-| **PORT-01** | Landing page hero features owner focus, headline, live availability status badge, and published highlights. | Route tests (`public_routes_test.tsx`), raw SSR inspection. | 05-01, 05-02 |
-| **PORT-02** | Interactive chronological engineering journey timeline with vertical connectors, milestone badges, and company context. | Route tests; responsive layout review on mobile (375px) and desktop (1440px). | 05-02 |
-| **PORT-03** | Work/projects showcase with category/technology filter pills, view count badges, and verified external links. | Route tests; filter interaction verification. | 05-02 |
-| **PORT-04** | Writing index with reading time estimations, category tags, view count badges, and stable article slugs. | Unit tests for reading time; raw SSR inspection for direct slug loads. | 05-02 |
-| **PORT-05** | Public contact page displays real-time contact details, availability status badge, and social buttons. | Public contact route tests; verification of database-backed settings. | 05-03, 05-04 |
-| **PORT-06** | Semantic HTML5 landmarks, skip links, keyboard navigation focus, and mobile/desktop reflow (WCAG 2.2 AA). | Keyboard tab navigation; automated a11y tests. | 05-01, 05-02 |
-| **PORT-07** | Direct URLs emit route-specific title, description, and share metadata in initial server-rendered HTML. | `scripts/smoke-local.ts` assertions; curl inspection of raw SSR chunks. | 05-02, 05-04 |
-| **PORT-08** | Complete API contract adherence (`contracts/openapi.yaml`) with 100% deterministic Postman sync. | `deno task postman:sync` and Redocly OpenAPI lint check in CI. | 05-03, 05-04 |
-| **PORT-10** | Theme System: Dark and Light modes with semantic design tokens, header toggle, and zero FOUC on SSR. | `tests/theme_test.tsx`, manual inspection across theme switches. | 05-01 |
-| **PORT-11** | Modern micro-animations: card hover lifts, availability pulse, smooth transitions, honoring `prefers-reduced-motion`. | Visual inspection and reduced motion media query test. | 05-01, 05-02 |
-| **PORT-12** | Enterprise SEO: OpenGraph, Twitter Cards, Schema.org JSON-LD (`Person`, `TechArticle`), sitemap.xml, robots.txt. | Google Rich Results testing tool format; sitemap and robots.txt route assertions. | 05-04 |
-| **CMS-04** | Draft and archived content remain invisible to public visitors; direct slug requests return 404. | Regression tests with draft/archived fixtures. | 05-02 |
-| **CMS-05** | Owner can view and edit contact details, availability status, and social links in real-time via the CMS. | Flyway V4 migration; Spring Security test; CMS form test. | 05-03 |
-| **CMS-06** | Visitors can submit project inquiries ("Work with Me") with honeypot anti-spam; owner triages inquiries in CMS. | Flyway V5 migration; rate limiting and honeypot tests; CMS inbox test. | 05-04 |
-| **CMS-07** | Privacy-preserving article and project view counts increment atomically without tracking visitor PII. | Deduplication test with `sessionStorage`; atomic SQL update test. | 05-04 |
+| **PORT-01** | Landing hero features CMS-driven owner identity, live availability `<StatusBeacon />`, and published highlights via `<ContentCard />`. | `public_routes_test.tsx`, raw SSR inspection, CMS update check. | 05-03, 05-04 |
+| **PORT-02** | Interactive vertical engineering timeline on `/journey` with `<ScrollProgressLine />`, badges, and mobile reflow; `/about` split layout. | Route tests (`public_routes_test.tsx`), 375px & 1440px visual check. | 05-03 |
+| **PORT-03** | `/projects` showcase with technology/category `<FilterPills />`, search, constrained cover images, `viewCount` badges, and safe external links. | `public_routes_test.tsx`, filter & click-beacon verification. | 05-03, 05-04, 05-05 |
+| **PORT-04** | `/articles` index with server JSONB category filtering, `readingTimeMinutes`, `viewCount`; `/articles/:slug` sticky TOC, `<ShareButtons />`, dual-theme Markdown. | `reading_time_test.ts`, `motion_and_markdown_test.tsx`, `public_routes_test.tsx`. | 05-02, 05-03, 05-04, 05-05 |
+| **PORT-05** | `/contact` displays live PostgreSQL contact details, availability, social links, copy email, and "Work with Me" inquiry form. | `public_routes_test.tsx`, DB-backed settings & inquiry integration test. | 05-04, 05-05 |
+| **PORT-06** | Semantic HTML5 landmarks, skip link, visible focus rings, mobile `<Dialog>` drawer, >=44px targets, 8 theme pairs >=4.5:1 AA contrast. | Keyboard Tab/Escape checks, `ui_primitives_test.tsx`, contrast audit. | 05-01, 05-02, 05-03, 05-06 |
+| **PORT-07** | Direct URLs emit route-specific title, description, canonical URL, and full HTML before client hydration. | `scripts/smoke-local.ts` assertions, curl SSR checks. | 05-03, 05-06 |
+| **PORT-08** | Complete OpenAPI 3.1 contract adherence (`contracts/openapi.yaml`), generated `openapi.d.ts`, and 100% deterministic Postman sync. | `deno task openapi:generate`, `deno task postman:sync`, Redocly lint. | 05-04, 05-05, 05-06 |
+| **PORT-10** | Multi-Theme & Accent engine: Dark (`#08090C`), Light (`#F8FAFC`), 4 accents (`indigo`/`emerald`/`amber`/`violet`), Zero-FOUC `<head>` script, Dual-Theme Markdown/Mermaid. | `tests/theme_test.tsx`, `motion_and_markdown_test.tsx`, browser refresh check. | 05-01, 05-02, 05-04 |
+| **PORT-11** | `motion/react` wrappers (`MotionConfig reducedMotion="user"`), SSR-safe dynamic Three.js `<ThreeBackground />` canvas with WebGL disposal, `[data-motion="reduced"]` & `data-ambient="off"` switches. | `motion_and_markdown_test.tsx`, SSR build, WebGL pause & reduced-motion browser test. | 05-02, 05-03 |
+| **PORT-12** | Enterprise SEO: dynamic OpenGraph, Twitter Cards, XSS-safe JSON-LD (`Person`, `WebSite`, `TechArticle`, `CreativeWork`), dynamic `/sitemap.xml` & `/robots.txt`. | `tests/seo_test.ts`, `smoke-local.ts`, schema markup inspection. | 05-06 |
+| **CMS-04** | Draft/archived slugs return 404 publicly; PostgreSQL JSONB category filtering computes exact `totalElements` & `totalPages`. | `SiteSettingsAndPaginationIntegrationTest.java`, `public_routes_test.tsx`. | 05-03, 05-04 |
+| **CMS-05** | Flyway `V3` `site_settings` + owner-only `GET/PUT /api/v1/admin/settings` (`/admin/contact` alias) + CMS `ContactSettingsForm`. | `SiteSettingsAndPaginationIntegrationTest.java`, `admin_content_test.tsx`. | 05-04 |
+| **CMS-06** | Flyway `V4` `visitor_inquiry` + honeypot silent-drop + salted SHA-256 IP rate limiter (3/10 min -> 429) + CMS `InquiryInbox` (`NEW`/`READ`/`REPLIED`/`ARCHIVED`). | `InquiryAndViewCounterIntegrationTest.java`, `public_routes_test.tsx`, `admin_content_test.tsx`. | 05-05 |
+| **CMS-07** | Flyway `V4` `content_entry.view_count` atomic increments (`articles` & `projects`), `sessionStorage` dedup, zero PII/cookies, CMS `AnalyticsOverview` KPIs. | `InquiryAndViewCounterIntegrationTest.java`, `viewBeacon` tests, `admin_content_test.tsx`. | 05-04, 05-05 |
 
 ---
 
 ## 2. Command Gates
 
-All commands run through the checked-in Deno and Maven toolchains:
+All commands run through the checked-in Deno and Maven toolchains (`check` updated in Plan `05-01` to include `tests/**/*.tsx`):
 
 ```powershell
-# Backend Test & Verification
+# Backend Test & Integration Verification
 cd backend
-./mvnw clean verify
+./mvnw -B verify
 
-# Frontend Verification & Build
+# Frontend Formatting, Linting, Type-Check, Unit Tests & Production SSR Build
 cd frontend
 deno task fmt:check
 deno task lint
 deno task check
 deno task test
 deno task build
+
+# Contract & Live Smoke Verification
+cd frontend
+deno task postman:sync
+git diff --exit-code ../contracts/postman/
 deno task smoke:local
 ```
 
@@ -53,7 +59,9 @@ deno task smoke:local
 
 | Date | Plan | Commit | Scenarios Executed | Result | Gaps / Follow-up |
 |---|---|---|---|---|---|
-| Pending | 05-01 | Pending | Theme system, design tokens, shadcn/ui primitives, Three.js 3D canvas, micro-animations | Pending | Awaiting Phase 5 kickoff |
-| Pending | 05-02 | Pending | Hero availability badge, journey timeline, filterable projects, reading time | Pending | Awaiting Phase 5 kickoff |
-| Pending | 05-03 | Pending | Flyway V4, CMS contact settings, OpenAPI sync | Pending | Awaiting Phase 5 kickoff |
-| Pending | 05-04 | Pending | Flyway V5, visitor inquiries, view counters, SEO, sitemap | Pending | Awaiting Phase 5 kickoff |
+| Pending | 05-01 | Pending | Tailwind v4 `@layer base`, Zero-FOUC 4-accent theme engine, 12 shadcn/ui primitives | Pending | Wave 1 — Ready for kickoff |
+| Pending | 05-02 | Pending | `MotionPrimitives`, SSR-safe Three.js `ThreeBackground`, 10 composites, Dual-theme Markdown/Mermaid, `src/` removal | Pending | Wave 2 — Depends on `05-01` |
+| Pending | 05-03 | Pending | Public showcases (`/`, `/about`, `/journey`, `/projects`, `/articles`, `/articles/:slug`), TOC, reading time | Pending | Wave 3 — Depends on `05-02` |
+| Pending | 05-04 | Pending | Flyway `V3` `site_settings`, DTO extensions, JSONB pagination fix, `window.__ENV__`, CMS `ContactSettingsForm` | Pending | Wave 4 — Depends on `05-03` |
+| Pending | 05-05 | Pending | Flyway `V4` inquiries/views, `SecurityConfig` stateless POSTs, `/contact` form, `InquiryInbox`, `AnalyticsOverview` | Pending | Wave 5 — Depends on `05-04` |
+| Pending | 05-06 | Pending | Enterprise SEO (`seo.ts`, `sitemap.xml`, `robots.txt`), `Dockerfile` `public/`, docs sync, whole-phase acceptance | Pending | Wave 6 — Depends on `05-05` |
