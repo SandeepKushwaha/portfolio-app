@@ -1,308 +1,196 @@
-# Phase 5: Portfolio Experience & Visual Polish — Comprehensive Research
+# Phase 5: Portfolio Experience & Visual Polish — Deep Research & Technical Audit
 
-**Researched:** 2026-11-29  
-**Domain:** Modern interactive portfolio, design token architecture, theme system (Dark/Light), micro-animations, owner CMS simplicity, visitor inquiries ("Work with Me"), privacy-preserving view analytics, and enterprise SEO  
-**Confidence:** HIGH  
+**Researched & Audited:** 2026-12-03  
+**Domain:** Tailwind CSS v4, shadcn/ui primitives (`radix-ui` + `cva` + `cn`), `motion/react`, Three.js 3D WebGL backdrop, Multi-Theme/Accent customization, Dual-Theme Markdown, Spring Boot `site_settings` (`V3`), Visitor Inquiries & View Counters (`V4`), Admin Analytics KPIs, and Enterprise SEO  
+**Confidence:** HIGH (Verified directly against live codebase files on `codex/phase-05-portfolio-experience`, live Figma MCP inspection of `ntZ4eDilmqaodeS6ZOaMHE`, and Deno 2 / Vite 6 / React 19 compatibility)
 
 ---
 
-## 1. Executive Summary & Scope
+## 1. Executive Summary & Audit Findings
 
-Phase 5 elevates the functional, crawlable React 19 + Spring Boot 3.4 baseline established in Phase 4 into an elite, polished engineering portfolio. In response to owner priorities, Phase 5 expands beyond passive content display to incorporate:
-1. **Modern Visual Polish & Customization:** A semantic design token architecture supporting customizable Dark and Light modes, glassmorphism, responsive elevation, and fluid micro-interactions using Deno-compatible animation primitives with strict reduced-motion accessibility.
-2. **Owner Simplicity & Real-Time CMS Management:** Moving public contact, location, social links, and "Get in Touch" copy out of static YAML files into the PostgreSQL database, providing a dedicated CMS interface (`GET/PUT /api/v1/admin/contact`) for live updates without redeploying code.
-3. **Visitor Inquiries ("Work with Me"):** A secure, rate-limited public contact submission workflow with anti-bot honeypot protection, paired with an Admin CMS inquiry triage inbox.
-4. **Privacy-Preserving View Analytics:** Lightweight, non-intrusive article and project view counters with session deduplication, atomic database increments, and zero visitor PII or IP logging.
-5. **Advanced SEO & Social Sharing:** Rich OpenGraph cards, Twitter Card previews, Schema.org JSON-LD structured data (`Person`, `TechArticle`, `WebSite`), and server-generated `sitemap.xml` and `robots.txt`.
+Phase 5 elevates the functional Phase 4 React 19 + Spring Boot 3.4 baseline into a flagship engineering portfolio and owner-friendly CMS. A full audit against the live repository surfaced several critical mismatches in the earlier 4-plan draft that this research resolves before execution begins:
+
+1. **Flyway Migration Versioning Fixed (`V3` & `V4`, not `V4`/`V5`):** `backend/src/main/resources/db/migration/` currently contains only `V1__create_content_schema.sql` and `V2__convert_entity_ids_to_uuid.sql`, while `application.yml` enforces `validate-on-migrate: true` and `ddl-auto: validate`. New migrations MUST be `V3__site_settings_and_contact.sql` and `V4__visitor_inquiries_and_views.sql`.
+2. **UI Design Contract Established (`05-UI-SPEC.md`):** Figma file `ntZ4eDilmqaodeS6ZOaMHE` (`09_TRENDY_DARK_LANDING` node `10:2`) was reconciled with full Light mode parity (`#F8FAFC`), 4 WCAG AA accent presets (`indigo`, `emerald`, `amber`, `violet`), user motion/3D controls, mobile drawer navigation, and removal of all illustrative fake telemetry numbers.
+3. **Tailwind v4 Cascade & `deno check` Blind Spots:** `frontend/app/styles.css` currently defines unlayered `*, *::before, *::after` resets (lines 14–20) which would override Tailwind v4 `@layer utilities`, and hardcodes dark-only hexes in `.markdown-body`, `.code-block-*`, `.mermaid-diagram-wrapper`, tables, and `MarkdownEditor` (plus `MermaidDiagram.tsx` hardcoding `theme: "dark"`). Furthermore, `frontend/deno.json` `check` omits `tests/**/*.tsx`. All are scheduled cleanly in Plans `05-01` and `05-02`.
+4. **DTO, Security & Container Integration Traps:**
+   - `PublicContentController.java` (not `PublicController`) & `ContentService.java` currently lack `viewCount`, `category`, `tags`, and `readingTimeMinutes` on summary/detail DTOs, and `listPublicArticles` filters `category` in Java memory after DB pagination (corrupting `totalElements`/`totalPages`).
+   - `SecurityConfig.java` enables global CSRF and permits only `GET /api/v1/public/**`, so new public `POST` endpoints (`/api/v1/public/inquiries`, `/api/v1/public/articles/{slug}/view`, `/api/v1/public/projects/{slug}/view`) MUST be explicitly added to BOTH `.permitAll()` and `.csrf().ignoringRequestMatchers(...)`.
+   - `frontend/app/api/client.ts` reads `window.__ENV__?.API_BASE_URL`, which `root.tsx` does not inject yet—`root.tsx` loader must inject sanitized `PUBLIC_API_BASE_URL || VITE_API_BASE_URL` (never container-internal `http://backend:8080`).
+5. **6-Plan Modular Execution Split:** Splitting the phase into 6 wave-ordered plans (`05-01` through `05-06`, 3 atomic tasks per plan) prevents bloated plans, eliminates code duplication via centralized primitives, and achieves full coverage of all 15 Phase 5 requirements (`PORT-01..08`, `PORT-10..12`, `CMS-04..07`).
 
 ---
 
 ## 2. Requirements Matrix
 
-| ID | Description | Architectural Implementation |
-|---|---|---|
-| **PORT-01** | Landing page focus & identity | Hero section with live availability indicator badge, concise headline, featured highlights, and quick contact action. |
-| **PORT-02** | About narrative & journey | Interactive engineering timeline with animated milestone connectors, company badges, and chronological filter. |
-| **PORT-03** | Selected projects showcase | Card grid with category/tech filter pills, project view counts, GitHub/live links, and cover image constraints. |
-| **PORT-04** | Published writing & articles | Paginated writing index, reading time estimations, category tags, view count badges, and stable canonical slugs. |
-| **PORT-05** | Contact & "Get in Touch" | Public contact page featuring owner contact details, availability status badge, and social link buttons. |
-| **PORT-06** | Responsive & keyboard accessibility | Semantic HTML5 landmarks, skip links, visible keyboard focus indicators, responsive reflow (320px–4K), and WCAG 2.2 AA compliance. |
-| **PORT-07** | Crawlable URLs & direct SSR metadata | Route loaders emit route-specific page title, description, and share cards in the initial HTML stream before hydration. |
-| **PORT-08** | Explicit OpenAPI contract separation | All newly added endpoints (contact settings, inquiries, views) reflected in `contracts/openapi.yaml` with automated Postman sync. |
-| **PORT-10** | Theme System (Dark / Light mode) | Semantic CSS custom properties, header theme toggle, persistent `localStorage` preference, and zero-FOUC `<head>` initialization script. |
-| **PORT-11** | Modern animations & visual polish | Smooth card lift transitions, timeline reveal staggers, glowing status pulse, and `@media (prefers-reduced-motion)` fallback. |
-| **PORT-12** | Enterprise SEO & Structured Data | Dynamic OpenGraph, Twitter Cards, Schema.org JSON-LD (`Person`, `TechArticle`), dynamic `sitemap.xml`, and `robots.txt`. |
-| **CMS-04** | Centralized publication filtering | Public routes only display `PUBLISHED` entries; drafts and archives remain invisible to anonymous visitors. |
-| **CMS-05** | Live Contact Management | Owner can edit contact details, availability status, and social links directly via the CMS web application. |
-| **CMS-06** | Visitor Inquiries & Admin Inbox | Visitors can submit project inquiries via `/contact`; the owner can review and triage inquiries inside the CMS. |
-| **CMS-07** | Privacy-Preserving View Counters | Articles and projects track view counts atomically in PostgreSQL without logging visitor IP addresses or setting tracking cookies. |
+| ID | Description | Architectural Implementation | Target Plan(s) |
+|---|---|---|---|
+| **PORT-01** | Landing page focus & identity | Hero driven by `SiteSettings`, live pulsing `<StatusBeacon />`, highlights via `<ContentCard />`, CTA cluster. | `05-03`, `05-04` |
+| **PORT-02** | About narrative & journey | About split layout + interactive vertical timeline tree with `<ScrollProgressLine />` and mobile reflow. | `05-03` |
+| **PORT-03** | Selected projects showcase | Interactive technology/category `<FilterPills />`, search, constrained cover imagery, `viewCount` badge, verified external links. | `05-03`, `05-04`, `05-05` |
+| **PORT-04** | Published writing & articles | Search + category filter (`?category=`) backed by PostgreSQL JSONB query, `readingTimeMinutes`, `viewCount`, sticky TOC, `<ShareButtons />`. | `05-03`, `05-04`, `05-05` |
+| **PORT-05** | Contact & "Get in Touch" | Live PostgreSQL-backed contact details, social links, copy email, and "Work with Me" inquiry form. | `05-04`, `05-05` |
+| **PORT-06** | Responsive & keyboard a11y | Semantic HTML5 landmarks, skip link, `:focus-visible`, focus-trapped `<Dialog>` drawer, 320px–4K reflow, WCAG 2.2 AA contrast across 8 theme pairs. | `05-01`, `05-02`, `05-03`, `05-06` |
+| **PORT-07** | Crawlable URLs & direct SSR | Direct-load HTML with title, description, canonical URL, and SSR content before hydration. | `05-03`, `05-06` |
+| **PORT-08** | Explicit OpenAPI contract | Updated `contracts/openapi.yaml`, deterministic Postman collection (`deno task postman:sync`), generated `openapi.d.ts`. | `05-04`, `05-05`, `05-06` |
+| **PORT-10** | Multi-Theme & Customization | Dark (`#08090C`), Light (`#F8FAFC`), 4 accent presets (`indigo`, `emerald`, `amber`, `violet`), motion & ambient 3D toggles, Zero-FOUC `<head>` script. | `05-01`, `05-02`, `05-04` |
+| **PORT-11** | Modern animations & 3D | `motion/react` wrappers (`MotionConfig reducedMotion="user"`), spotlight hover, `<ThreeBackground />` WebGL canvas, CSS kill switches. | `05-02`, `05-03` |
+| **PORT-12** | Enterprise SEO & JSON-LD | `seo.ts` (OG, Twitter Cards, XSS-safe Schema.org `Person`, `WebSite`, `TechArticle`, `CreativeWork`), `/sitemap.xml`, `/robots.txt`. | `05-06` |
+| **CMS-04** | Published-only public reads | Draft/archived slugs return 404 publicly; PostgreSQL JSONB category pagination fix with exact counts. | `05-03`, `05-04` |
+| **CMS-05** | Live Site Settings & Contact | `site_settings` (`V3`), `GET /api/v1/public/settings` + `/contact`, `GET/PUT /api/v1/admin/settings` + CMS editor (`ContactSettingsForm`). | `05-04` |
+| **CMS-06** | Visitor Inquiries & Inbox | `visitor_inquiry` (`V4`), honeypot + daily salted SHA-256 IP rate limiter (3/10 min), CMS `InquiryInbox` (`NEW`/`READ`/`REPLIED`/`ARCHIVED`). | `05-05` |
+| **CMS-07** | Privacy-safe Analytics | Atomic `view_count` increments on articles & projects, `sessionStorage` dedup, zero PII/cookies, Admin KPI dashboard (`AnalyticsOverview`). | `05-04`, `05-05` |
 
 ---
 
-## 3. Architectural Responsibility Map
+## 3. Architectural Responsibility & Wave Map
 
 ```mermaid
 flowchart TD
-    subgraph Client["Browser / Visitor UI"]
-        Theme["Theme Manager (Dark/Light)<br/>CSS Design Tokens"]
-        Animation["Micro-Animations & Motion<br/>Hover Lifts, Timeline Stagger"]
-        Views["Debounced View Beacon<br/>sessionStorage Deduplication"]
-        Form["Inquiry Form ('Work with Me')<br/>Honeypot + Client Validation"]
+    subgraph Client["Browser / Visitor UI (React 19)"]
+        Theme["Zero-FOUC Theme & 4 Accents<br/>(data-theme, data-accent, data-motion, data-ambient)"]
+        ThreeJS["ThreeBackground (Client-only Dynamic Import)<br/>Constellation + Wireframe Grid"]
+        MotionUI["MotionPrimitives + 12 shadcn/ui Primitives<br/>Zero Markup Duplication"]
+        Beacons["View Beacon (sessionStorage dedup)<br/>+ Work-with-Me Inquiry Form"]
     end
 
-    subgraph SSR["Frontend Server (React 19 / Deno 2)"]
-        HeadScript["Zero-FOUC Theme Script in root.tsx"]
-        SEO["SEO Meta & JSON-LD Injection"]
-        Sitemap["/sitemap.xml & /robots.txt Routes"]
+    subgraph SSR["Frontend SSR Server (Deno 2 + Vite 6 + RR7)"]
+        EnvInit["Sanitized window.__ENV__ + SSR Defaults"]
+        SEO["seo.ts (OG, Twitter, Schema.org JSON-LD)"]
+        CrawlRoutes["/sitemap.xml & /robots.txt"]
     end
 
-    subgraph Backend["Spring Boot Backend API (Port 8080)"]
-        PublicAPI["Public Endpoints (/api/v1/public/**)<br/>- /profile, /journey, /projects, /articles<br/>- /contact (Database-backed)<br/>- POST /inquiries (Rate-limited)<br/>- POST /articles/{slug}/view"]
-        AdminAPI["Admin CMS Endpoints (/api/v1/admin/**)<br/>- GET/PUT /contact<br/>- GET/PUT /inquiries (Inbox Triage)<br/>- Content CRUD & Publishing"]
-        Security["Spring Security: CSRF & Session Protection"]
+    subgraph Backend["Spring Boot 3.4.3 API (Port 8080)"]
+        PublicAPI["Public API (/api/v1/public/**)<br/>- GET /settings, /contact, /profile, /journey, /projects, /articles<br/>- POST /inquiries (Honeypot + IP-Hash Rate Limit)<br/>- POST /articles/{slug}/view & /projects/{slug}/view"]
+        AdminAPI["Admin API (/api/v1/admin/**)<br/>- GET/PUT /settings (/contact alias)<br/>- GET/PUT/DELETE /inquiries<br/>- GET /analytics/summary & Content CRUD"]
+        Sec["SecurityConfig: OWNER + CSRF on /admin/**<br/>Stateless POST Ignore on Public Inquiries & Views"]
     end
 
-    subgraph DB["PostgreSQL 18 Database"]
-        ContentTable["content_entry<br/>(payload JSONB, view_count BIGINT)"]
-        SettingsTable["site_settings / contact_settings<br/>(email, location, availability, links JSONB)"]
-        InquiryTable["visitor_inquiry<br/>(name, email, message, budget, status)"]
+    subgraph DB["PostgreSQL 18"]
+        ContentEntry["content_entry (+ view_count, JSONB category index)"]
+        SiteSettings["site_settings (V3: branding, meta, contact, theme defaults)"]
+        VisitorInquiry["visitor_inquiry (V4: NEW/READ/REPLIED/ARCHIVED)"]
     end
 
     Client --> SSR
     SSR --> PublicAPI
-    Client -->|Direct Hydrated Calls| PublicAPI
-    Client -->|Owner Credentialed & CSRF| AdminAPI
-    PublicAPI --> DB
-    AdminAPI --> DB
-    AdminAPI --> Security
+    Client -->|credentials: omit| PublicAPI
+    Client -->|OWNER cookie + X-CSRF-TOKEN| AdminAPI
+    PublicAPI --> Sec --> DB
+    AdminAPI --> Sec --> DB
 ```
 
 ---
 
-## 4. Technology & Library Evaluation
+## 4. Technical Stack & Zero-Duplication Architecture
 
-### 4.1 Animation & Iconography Toolchain
-- **Evaluation of Animation Libraries:**
-  - `motion` (by Framer, formerly `framer-motion`): Modern, lightweight animation library supporting React 19. Provides declarative layout animations, smooth scroll triggers, and enter/exit transitions.
-  - *Recommendation:* Utilize a hybrid strategy:
-    1. **CSS Custom Properties & Keyframes for ambient effects:** Zero runtime overhead for pulsing availability indicators, gradient border sweeps, glassmorphic blur filters, and card hover translations (`transform: translateY(-4px)`).
-    2. **Framer Motion (`motion`):** Applied to complex UI orchestrations such as interactive journey timeline node reveals, modal dialogs, and smooth route transitions.
-    3. **Reduced Motion:** Every animation is wrapped or overridden with `@media (prefers-reduced-motion: reduce)` to ensure immediate rendering without discomfort for users with vestibular sensitivities.
-- **Iconography (`lucide-react@^0.475.0`):**
-  - Crisp, tree-shakeable SVG icons for Dark/Light mode toggle (Sun, Moon), external links (ExternalLink, GitHub, LinkedIn), reading time (Clock), views (Eye), and inquiry categories (Briefcase, Mail, Send).
+### 4.1 Verified Deno 2 + Vite 6 Imports (`frontend/deno.json`)
+- `"tailwindcss": "npm:tailwindcss@^4.3.5"` & `"@tailwindcss/vite": "npm:@tailwindcss/vite@^4.3.5"` — registered in `vite.config.ts` (`plugins: [tailwindcss(), reactRouter()]`).
+- `"@tailwindcss/typography": "npm:@tailwindcss/typography@^0.5.20"` — enabled via `@plugin "@tailwindcss/typography";`, isolated from `<CodeBlock>`, `<Callout>`, `<MermaidDiagram>`, and `.markdown-table-wrapper` using `not-prose`.
+- `"clsx": "npm:clsx@^2.1.1"`, `"tailwind-merge": "npm:tailwind-merge@^3.7.3"`, `"class-variance-authority": "npm:class-variance-authority@^0.7.1"`.
+- `"radix-ui": "npm:radix-ui@^1.8.1"` — unified React 19 compatible primitives (`Slot.Root`, `Dialog`, `Tabs`, `Popover`).
+- `"lucide-react": "npm:lucide-react@^1.86.0"`, `"motion": "npm:motion@^14.14.0"` (`motion/react`), `"three": "npm:three@^0.187.0"`, `"@types/three": "npm:@types/three@^0.187.0"`.
+- Update `deno.json` `check` task to include `tests/**/*.tsx` so TSX component & route tests are always type-checked in CI.
 
-### 4.1.1 Tailwind CSS & shadcn/ui Component Architecture
-To prevent code duplication, streamline styling customization, and maintain a consistent design language across all public and CMS views, the application adopts a **Tailwind CSS + shadcn/ui component abstraction layer**:
-- **Tailwind Integration with Deno 2 / Vite:**
-  - Tailwind integrates via Vite PostCSS (`@tailwindcss/vite` or `postcss` + `autoprefixer` with `tailwind.config.ts`).
-  - Configures design tokens mapping directly to CSS custom properties (`--background`, `--foreground`, `--card`, `--border`, `--accent-primary`), enabling seamless Dark/Light theme switching without per-component class gymnastics.
-- **Class Composition (`cn` utility):**
-  - Standard `cn(...)` utility in `frontend/app/lib/utils.ts` combining `clsx` and `tailwind-merge`:
-    ```typescript
-    import { clsx, type ClassValue } from "npm:clsx@^2.1.1";
-    import { twMerge } from "npm:tailwind-merge@^3.0.2";
+### 4.2 Eliminating Code Duplication
+1. **Unified UI Primitives (`frontend/app/components/ui/`):** 12 centralized primitives (`button`, `card`, `badge`, `input`, `textarea`, `select`, `label`, `dialog`, `tabs`, `alert`, `skeleton`, `popover`) styled strictly through semantic CSS variables mapped via Tailwind `@theme inline`.
+2. **Motion & 3D Abstraction (`MotionPrimitives.tsx` & `ThreeBackground.tsx`):** Single shared motion layer (`AnimatedSection`, `StaggerGrid`, `SpotlightCard`, `ScrollProgressLine`, `PageTransition`) respecting `<MotionConfig reducedMotion="user">`, plus dynamically imported `ThreeBackground` (`await import("three")` inside `useEffect` with `isDisposed` unmount guard, `visibilitychange` pause, `webglcontextlost` recovery, `prefers-reduced-motion`/`data-ambient="off"` kill switch, and full WebGL resource disposal).
+3. **Shared Composites (`app/components/`):** `SiteHeader`, `SiteFooter`, `PageHeader`, `StatusBeacon`, `ContentCard`, `FilterPills`, `ShareButtons`, `PaginationBar`, `EmptyState`, `ErrorBanner`.
+4. **Cleanup of Legacy Duplication:** Remove the stale re-export barrel files under `frontend/src/`, point `tests/public_routes_test.tsx` to `../app/...`, update `deno.json` `fmt.include`, and remove `COPY src/ src/` from `frontend/Dockerfile`. Replace inline SVGs in `CodeBlock.tsx` / `Callout.tsx` and Unicode icons in `MarkdownEditor.tsx` with `lucide-react`.
 
-    export function cn(...inputs: ClassValue[]): string {
-      return twMerge(clsx(inputs));
-    }
-    ```
-- **Centralized shadcn/ui Primitives (`frontend/app/components/ui/`):**
-  - Standard accessible primitives with flexible variants:
-    - `button.tsx`: Variants (`default`, `secondary`, `outline`, `ghost`, `link`), sizes (`sm`, `md`, `lg`, `icon`).
-    - `card.tsx`: Subcomponents (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`) with subtle borders and glassmorphism.
-    - `badge.tsx`: Variants (`default`, `secondary`, `outline`, `accent`, `success`).
-    - `input.tsx` and `textarea.tsx`: Form inputs with focus rings, dark/light contrast, and accessible error states.
-    - `dialog.tsx`: Accessible modal dialogs for mobile navigation, contact inquiry previews, and image enlargement.
-  - **Zero Duplication Rule:** Components across all routes (`/`, `/about`, `/journey`, `/projects`, `/articles`, `/admin/**`) consume these shared primitives rather than declaring raw custom button or card markup.
-
-### 4.1.2 Three.js Interactive 3D Ambient Background
-For an elite, cutting-edge visual presentation, the portfolio integrates an interactive Three.js 3D canvas:
-- **Visual Design:** A subtle, dark-space geometric particle field or interactive wireframe mesh wave in the background that reacts gently to mouse movement/cursor position without distracting from content readability.
-- **Technical Implementation (`<ThreeBackground />`):**
-  - Uses `npm:three@^0.174.0` with `@types/three`.
-  - **SSR Safety Boundary:** Three.js directly accesses WebGL and `window`. The component uses a client-side execution boundary (mounted strictly within `useEffect` after client hydration or wrapped in a `<ClientOnly>` boundary), rendering an inert gradient placeholder during server-side rendering.
-  - **Resource Lifecycle & Memory Safety:**
-    - Explicit disposal of `geometry.dispose()`, `material.dispose()`, and `renderer.dispose()` on unmount.
-    - Canvas listeners detached on cleanup to prevent memory leaks.
-  - **Performance, Battery & Accessibility Safeguards:**
-    - Animation loop throttled using `requestAnimationFrame`.
-    - Automatically pauses when the browser tab is inactive (`document.hidden` listener).
-    - Checks `window.matchMedia('(prefers-reduced-motion: reduce)')`: if user prefers reduced motion, the WebGL render loop is completely halted, falling back to a static ambient gradient.
-
-### 4.2 Theme Architecture (Dark Mode & Light Mode)
-- **Zero-FOUC Strategy:**
-  - CSS custom properties define the semantic palette:
-    ```css
-    :root, [data-theme="dark"] {
-      --bg-primary: #0a0e17;
-      --bg-secondary: #111827;
-      --bg-surface: #1f293d;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --border-subtle: #334155;
-      --accent-primary: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
-    }
-    [data-theme="light"] {
-      --bg-primary: #f8fafc;
-      --bg-secondary: #ffffff;
-      --bg-surface: #f1f5f9;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --border-subtle: #e2e8f0;
-      --accent-primary: #0284c7;
-      --accent-glow: rgba(2, 132, 199, 0.15);
-    }
-    ```
-  - In `frontend/app/root.tsx`, an inline synchronous script executes in `<head>` before the DOM renders:
-    ```javascript
-    (function() {
-      var saved = localStorage.getItem('theme');
-      var pref = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', saved || pref);
-    })();
-    ```
-  - Eliminates visual white/dark flashes during SSR page transitions.
-
-### 4.3 Database Schema & Owner CMS Simplicity
-- **Flyway Migration `V4__site_settings_and_contact.sql`:**
-  ```sql
-  CREATE TABLE site_settings (
-      id VARCHAR(64) PRIMARY KEY,
-      email VARCHAR(255) NOT NULL,
-      location VARCHAR(255),
-      availability_status VARCHAR(128) NOT NULL DEFAULT 'Available for select engineering opportunities',
-      headline VARCHAR(255),
-      get_in_touch_copy TEXT,
-      social_links JSONB NOT NULL DEFAULT '[]'::jsonb,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
-  ```
-  - Seeds default owner record (`id = 'contact'`) based on current YAML values so existing public reads continue without interruption.
-  - Endpoints:
-    - Public: `GET /api/v1/public/contact` queries `site_settings` where `id = 'contact'`.
-    - Admin CMS: `GET /api/v1/admin/contact` and `PUT /api/v1/admin/contact` (CSRF-protected).
-  - CMS UI: A clean "Contact & Presence Settings" form with real-time preview, social link manager, and availability toggle.
-
-### 4.4 Visitor Inquiries & Anti-Spam Architecture
-- **Flyway Migration `V5__visitor_inquiries_and_views.sql`:**
-  ```sql
-  -- Visitor Inquiries Table
-  CREATE TABLE visitor_inquiry (
-      id UUID PRIMARY KEY,
-      name VARCHAR(100) NOT NULL,
-      email VARCHAR(255) NOT NULL,
-      subject VARCHAR(200),
-      message TEXT NOT NULL,
-      project_budget VARCHAR(50),
-      status VARCHAR(32) NOT NULL DEFAULT 'NEW',
-      ip_hash VARCHAR(64),
-      created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT chk_inquiry_status CHECK (status IN ('NEW', 'READ', 'ARCHIVED'))
-  );
-  CREATE INDEX idx_visitor_inquiry_status_created ON visitor_inquiry (status, created_at DESC);
-
-  -- Add View Count to Content Entry
-  ALTER TABLE content_entry ADD COLUMN view_count BIGINT NOT NULL DEFAULT 0;
-  CREATE INDEX idx_content_entry_view_count ON content_entry (view_count DESC);
-  ```
-- **Public Inquiry Endpoint (`POST /api/v1/public/inquiries`):**
-  - **Honeypot Protection:** Includes a hidden `website_url` input field with `tabIndex={-1}` and `aria-hidden="true"`. If automated web crawlers/bots populate this field, the server silently returns HTTP 200 without saving to the database.
-  - **Rate Limiting:** IP addresses are hashed using SHA-256 with a daily rotating salt. An in-memory rate limiter restricts submissions to 3 per 10 minutes per hash to prevent denial-of-service or email inbox flooding.
-  - **Validation:** String length checks, email regex compliance, HTML sanitization.
-- **Admin CMS Inquiry Inbox:**
-  - `GET /api/v1/admin/inquiries?page=0&size=10&status=NEW`
-  - `PUT /api/v1/admin/inquiries/{id}/status` (`NEW` ➔ `READ` ➔ `ARCHIVED`)
-  - A clean CMS triage dashboard showing sender name, email, budget, timestamp, message body, and one-click "Mailto" reply action.
-
-### 4.5 Privacy-Preserving View Counters
-- **Endpoint:** `POST /api/v1/public/articles/{slug}/view` and `POST /api/v1/public/projects/{slug}/view`.
-- **Deduplication:** When a visitor loads a page, the client checks `sessionStorage.getItem('viewed_' + slug)`. If not present, it calls the view endpoint and sets the session flag. Refreshing or navigating back does not artificially inflate counts.
-- **Database Increment:** Spring executes an atomic query:
-  `UPDATE ContentEntry c SET c.viewCount = c.viewCount + 1 WHERE c.contentType = :type AND c.slug = :slug`
-- **Zero PII:** No IP addresses, user agents, cookies, or identifiers are logged or persisted.
-
-### 4.6 Enterprise SEO & Structured Data
-- **Structured Data (JSON-LD):**
-  - Inject `<script type="application/ld+json">` in route loaders:
-    - On Home/About: `Schema.org/Person` (name, jobTitle, url, sameAs social links).
-    - On Articles: `Schema.org/TechArticle` (headline, description, author, datePublished, dateModified, image, mainEntityOfPage).
-- **Dynamic Meta Tags:**
-  - `og:type` (`website` on index/about, `article` on article routes).
-  - `og:title`, `og:description`, `og:image`, `og:url`.
-  - `twitter:card` (`summary_large_image`), `twitter:title`, `twitter:description`, `twitter:image`.
-- **Dynamic Site Artifacts:**
-  - `GET /sitemap.xml`: Generates XML sitemap pulling all published articles, projects, and static pages with `<lastmod>` timestamps.
-  - `GET /robots.txt`: Disallows `/admin/**` and declares `Sitemap: <canonical-origin>/sitemap.xml`.
+### 4.3 Dual-Theme Markdown Harmonization
+- Remove unlayered `* { margin: 0; padding: 0; }` in `styles.css` (wrap resets in `@layer base`).
+- Replace hardcoded dark hexes (`#e2e8f0`, `#0b1120`, `#0d1527`) across `.markdown-body`, Prism `.token.*`, `.code-block-*`, `.callout-*`, `.markdown-table*`, `.mermaid-diagram-wrapper`, and `MarkdownEditor` with semantic CSS variables (`--bg-code`, `--syntax-*`, `--status-*`).
+- Upgrade `MermaidDiagram.tsx` with a `MutationObserver` on `data-theme` switching between Mermaid `"dark"` and `"default"` themes dynamically.
 
 ---
 
-## 5. Phase 5 Execution Roadmap
+## 5. Database & Backend Architecture (`V3` & `V4`)
 
-Phase 5 is organized into 4 logical, sequentially verifiable execution plans:
+### 5.1 Flyway `V3__site_settings_and_contact.sql` (Plan `05-04`)
+```sql
+CREATE TABLE site_settings (
+    id VARCHAR(64) PRIMARY KEY,
+    owner_name VARCHAR(120) NOT NULL,
+    role_headline VARCHAR(255) NOT NULL,
+    hero_subtitle VARCHAR(255),
+    short_bio TEXT,
+    seo_tagline VARCHAR(300),
+    email VARCHAR(255) NOT NULL,
+    location VARCHAR(255),
+    is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    availability_status VARCHAR(160) NOT NULL DEFAULT 'Available for select engineering opportunities',
+    get_in_touch_heading VARCHAR(160) NOT NULL DEFAULT 'Get in Touch',
+    get_in_touch_copy TEXT,
+    resume_url VARCHAR(500),
+    default_og_image_url VARCHAR(500),
+    footer_note VARCHAR(255),
+    social_links JSONB NOT NULL DEFAULT '[]'::jsonb,
+    default_theme VARCHAR(16) NOT NULL DEFAULT 'dark',
+    default_accent VARCHAR(32) NOT NULL DEFAULT 'indigo',
+    custom_meta JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by VARCHAR(255) NOT NULL DEFAULT 'system',
+    CONSTRAINT chk_site_settings_theme CHECK (default_theme IN ('dark', 'light', 'system')),
+    CONSTRAINT chk_site_settings_accent CHECK (default_accent IN ('indigo', 'emerald', 'amber', 'violet'))
+);
+
+CREATE INDEX idx_content_entry_payload_category
+    ON content_entry ((LOWER(payload->>'category')))
+    WHERE content_type = 'ARTICLE' AND status = 'PUBLISHED';
+```
+- **Extended Content DTOs & Pagination Fix:** Add `viewCount`, `category`, `tags`, and `readingTimeMinutes` to `PublicContentDto` (`ContentSummaryDto`, `ProjectDto`, `ArticleDto`) and `AdminContentDto`. Fix `ContentService.listPublicArticles` category filter via a PostgreSQL native query (`LOWER(payload->>'category') = LOWER(:category)`) with explicit SQL `ORDER BY` + matching `countQuery` and unsorted `PageRequest` so pagination counts are accurate.
+- **Endpoints:** `GET /api/v1/public/settings`, updated `GET /api/v1/public/contact`, and owner-only `GET/PUT /api/v1/admin/settings` (with `/api/v1/admin/contact` alias).
+
+### 5.2 Flyway `V4__visitor_inquiries_and_views.sql` (Plan `05-05`)
+```sql
+CREATE TABLE visitor_inquiry (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    subject VARCHAR(200),
+    inquiry_category VARCHAR(50) NOT NULL DEFAULT 'CONSULTING',
+    project_budget VARCHAR(50),
+    timeline VARCHAR(50),
+    message TEXT NOT NULL,
+    status VARCHAR(32) NOT NULL DEFAULT 'NEW',
+    ip_hash VARCHAR(64),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_visitor_inquiry_status CHECK (status IN ('NEW', 'READ', 'REPLIED', 'ARCHIVED'))
+);
+CREATE INDEX idx_visitor_inquiry_status_created ON visitor_inquiry (status, created_at DESC);
+
+ALTER TABLE content_entry ADD COLUMN view_count BIGINT NOT NULL DEFAULT 0;
+CREATE INDEX idx_content_entry_view_count ON content_entry (view_count DESC);
+```
+- **SecurityConfig Stateless POST Rules:** Both `.authorizeHttpRequests` (`permitAll()`) and `.csrf().ignoringRequestMatchers(...)` MUST include `POST /api/v1/public/inquiries`, `/api/v1/public/articles/*/view`, and `/api/v1/public/projects/*/view`.
+- **Rate Limiter & Privacy:** Daily rotating SHA-256 IP hash with bounded in-memory sliding-window eviction (3 inquiries / 10 min -> 429 `ProblemDetail`; 30 view beacons / 10 min). Zero cookies or plaintext IPs persisted.
+- **Admin Endpoints:** `GET/PUT/DELETE /api/v1/admin/inquiries` + `GET /api/v1/admin/analytics/summary` powering `AnalyticsOverview` & `InquiryInbox`.
+
+---
+
+## 6. Execution Roadmap (`05-01` through `05-06`)
 
 ```mermaid
-flowchart TD
-    P5_1["05-01: Modern Visual Design & Theme System<br/>- CSS Design Tokens & Glassmorphism<br/>- Dark / Light Mode with Zero-FOUC<br/>- Lucide Icons & Responsive Navigation"]
-    P5_2["05-02: Public Experience & Interactive Showcases<br/>- Hero with Availability Pulse Badge<br/>- Interactive Journey Timeline Tree<br/>- Filterable Projects with View Counts<br/>- Articles with Reading Time & Micro-Animations"]
-    P5_3["05-03: Backend CMS Contact Management & Meta Infos<br/>- Flyway V4 Migration (site_settings)<br/>- GET/PUT /api/v1/admin/contact<br/>- CMS Contact & 'Get in Touch' Form<br/>- OpenAPI & Postman Synchronization"]
-    P5_4["05-04: Visitor Inquiries, View Counters & Enterprise SEO<br/>- Flyway V5 (visitor_inquiry, view_count)<br/>- Public 'Work with Me' Form + Honeypot<br/>- CMS Inquiry Inbox Triage<br/>- Public View Counting & Dynamic SEO (OG, JSON-LD, sitemap)"]
-
-    P5_1 --> P5_2
-    P5_2 --> P5_3
-    P5_3 --> P5_4
+flowchart LR
+    P1["05-01 (Wave 1)<br/>Tailwind v4 + Theme Engine + 12 UI Primitives"] --> P2["05-02 (Wave 2)<br/>Motion + Three.js 3D + Composites + Dual-Theme Markdown"]
+    P2 --> P3["05-03 (Wave 3)<br/>Public Showcases: /, /about, /journey, /projects, /articles"]
+    P3 --> P4["05-04 (Wave 4)<br/>Flyway V3 Settings + DTOs + JSONB Pagination + CMS Settings UI"]
+    P4 --> P5["05-05 (Wave 5)<br/>Flyway V4 Inquiries/Views + SecurityConfig + /contact Form + CMS Inbox"]
+    P5 --> P6["05-06 (Wave 6)<br/>Enterprise SEO + Sitemap/Robots + Docs Sync + Validation"]
 ```
 
-### Plan 5.1: Modern Visual Design System, Design Tokens & Theme Toggle
-- Implement semantic CSS variables for Light and Dark themes.
-- Build Zero-FOUC theme detector and `ThemeToggle` component in `SiteHeader`.
-- Install `lucide-react` for modern icons (sun, moon, external links, badges).
-- Establish micro-animations: hover lift, smooth borders, reduced motion media queries.
-
-### Plan 5.2: Public Experience & Interactive Showcases
-- Update Landing (`/`): availability status badge, animated highlights, CTA buttons.
-- Update Journey (`/journey`): interactive timeline tree with vertical connector and milestone badges.
-- Update Projects (`/projects`): category filter pills, external links, view badges.
-- Update Articles (`/articles` & `/articles/:slug`): reading time calculation, view counts, category badges, table of contents.
-
-### Plan 5.3: Backend CMS Contact & "Get in Touch" Management
-- Create Flyway migration `V4__site_settings_and_contact.sql`.
-- Implement Spring Boot `SiteSettings` entity, repository, service, and controller.
-- Update `GET /api/v1/public/contact` to read live database settings.
-- Implement `GET/PUT /api/v1/admin/contact` (CSRF-protected).
-- Build Admin CMS "Contact & Availability" management screen.
-- Update `contracts/openapi.yaml` and run automated Postman sync.
-
-### Plan 5.4: Visitor Inquiries ("Work with Me"), Views & Enterprise SEO
-- Create Flyway migration `V5__visitor_inquiries_and_views.sql`.
-- Implement public inquiry submission (`POST /api/v1/public/inquiries`) with honeypot anti-spam and IP-hash rate limiting.
-- Implement Admin CMS Inquiry Inbox (`GET/PUT /api/v1/admin/inquiries`) for status triage.
-- Implement atomic article/project view counters (`POST /api/v1/public/articles/{slug}/view`).
-- Implement dynamic OpenGraph, Twitter Cards, JSON-LD structured data, `/sitemap.xml`, and `/robots.txt`.
-- Finalize `05-VALIDATION.md` and `05-SUMMARY.md`.
-
 ---
 
-## 6. Threat Model & Security Mitigations (STRIDE)
+## 7. Threat Model & Key Risk Mitigations
 
-| Threat ID | Category | Component | Severity | Mitigation Strategy |
-|---|---|---|---|---|
-| **T-05-01** | Spoofing / Tampering | Theme Toggle | Low | Local storage only holds "dark" or "light" string; sanitized in `<head>` script to prevent DOM injection. |
-| **T-05-02** | Denial of Service | Visitor Inquiries Form | Medium | Anti-bot honeypot field (`website_url`) + in-memory rate limiting (max 3/10 min) + payload size limits (5KB max). |
-| **T-05-03** | Information Disclosure | Inquiry IP Hashing | Medium | IP addresses are never stored in plaintext; salted SHA-256 one-way hashing used solely for rate limiting. |
-| **T-05-04** | Tampering | View Counters | Low | Client session deduplication via `sessionStorage`; rate limiting prevents single-client loop spamming. |
-| **T-05-05** | Elevation of Privilege | Contact Settings CMS | High | Modifying contact info requires authenticated `OWNER` session cookie + valid `X-CSRF-TOKEN`. Public reads remain read-only. |
-
----
-
-## 7. Deliverables & Acceptance Criteria
-
-1. **Theme Switcher:** Instant, smooth toggle between Dark and Light mode with zero FOUC on page refresh.
-2. **Visual Polish:** Micro-animations (card hover lifts, timeline connectors, availability pulse) that respect `@media (prefers-reduced-motion)`.
-3. **Editable Contact in CMS:** Owner can update email, location, availability badge, and social links in the web application; public `/contact` and `/` update immediately.
-4. **Work with Me Form:** Visitors can submit project inquiries; automated spam bots caught by honeypot; owner can triage inquiries in CMS.
-5. **View Counters:** Real view counts displayed on articles and tracked without privacy invasion.
-6. **SEO & Social Cards:** Fully compliant OpenGraph, Twitter Cards, Schema.org JSON-LD, sitemap.xml, and robots.txt.
-7. **CI/Contract Sync:** All backend tests, frontend Deno tests, OpenAPI lint, and Postman sync pass 100% green.
+| Threat / Risk | Component | Mitigation |
+|---|---|---|
+| **T-05-01 (DOM Injection)** | Zero-FOUC `<head>` script | Strict dictionary allowlists (`{dark:1,light:1}`, `{indigo:1,emerald:1,amber:1,violet:1}`) before writing DOM attributes. |
+| **T-05-02 (Inquiry Flood / Bots)** | `POST /api/v1/public/inquiries` | Hidden `websiteUrl` honeypot (silent drop) + bounded daily salted SHA-256 IP rate limiter (3/10 min). |
+| **T-05-03 (Docker Host Leak)** | `window.__ENV__.API_BASE_URL` | `root.tsx` reads `PUBLIC_API_BASE_URL || VITE_API_BASE_URL` only (never internal `http://backend:8080`), validated URL scheme, escaped against `</script>`. |
+| **T-05-04 (XSS in JSON-LD)** | `seo.ts` | Custom JSON serializer escaping `<` as `\u003c` inside `<script type="application/ld+json">`. |
+| **T-05-05 (Privilege Escalation)** | `/api/v1/admin/**` | Session cookie + `ROLE_OWNER` + CSRF validation enforced on all settings, inquiry, and analytics admin endpoints. |
+| **T-05-06 (Native Sort SQL Crash)** | `ContentEntryRepository` | Explicit `ORDER BY` in native JSONB SQL + `countQuery` paired with unsorted `PageRequest.of(page, size)`. |

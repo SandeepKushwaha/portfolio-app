@@ -46,7 +46,7 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 
 ## Phase 4 — Frontend skeleton and API integration
 
-- **Status:** NEXT (Active Working Stage)
+- **Status:** COMPLETE (`phase-04-frontend-integration-complete`, merged via PR #17)
 - Add the React/Deno public site and private owner CMS interface as independently runnable frontend areas.
 - Integrate public and authenticated admin flows against the shared API contract and document whole-app local orchestration.
 - **Done when:** public visitors can browse published content and the owner can sign in and manage content locally.
@@ -55,19 +55,21 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 - **Plans:** `04-01-PLAN.md` → `04-02-PLAN.md` → `04-03-PLAN.md` → `04-04-PLAN.md` → `04-05-PLAN.md` → `04-06-PLAN.md`
 - **Validation:** `phases/04-frontend-integration/04-VALIDATION.md`
 - **Review:** `phases/04-frontend-integration/PLAN-REVIEW.md`
+- **Milestone tag:** `phase-04-frontend-integration-complete`
 
 ## Phase 5 — Portfolio experience
 
-- **Status:** PLANNED
-- Implement modern visual design system with Dark/Light theme customization and micro-animations.
-- Deliver interactive visitor experience: landing hero with availability badge, interactive journey timeline, filterable projects showcase, and articles with reading time and view counts.
-- Enable direct web CMS contact and "Get in Touch" management for owner simplicity.
-- Add visitor inquiry ("Work with Me") submission with anti-bot protection and CMS inbox triage.
-- Deliver advanced SEO: OpenGraph, Twitter Cards, JSON-LD Schema.org, dynamic sitemap.xml, and robots.txt.
-- **Done when:** visitors can explore interactive showcases, submit project inquiries, toggle themes, and the owner can manage contact details and view inquiries via the CMS.
+- **Status:** ACTIVE (Execution-Ready on `codex/phase-05-portfolio-experience`)
+- Establish Tailwind CSS v4 design tokens, Dark/Light mode + 4 customizable accent presets, Zero-FOUC SSR initialization, 12 centralized shadcn/ui primitives, `motion/react` wrappers, interactive Three.js 3D background canvas, and dual-theme Markdown rendering.
+- Deliver interactive visitor showcases: CMS-driven landing hero with pulsing availability beacon, interactive engineering journey timeline with scroll-progress spine, filterable projects & articles with reading time, sticky TOC, share actions, and view counters.
+- Enable direct PostgreSQL `site_settings` (`V3`) contact, presence, bio/SEO meta, and default theme editing via CMS `ContactSettingsForm`.
+- Add visitor inquiry ("Work with Me") submission (`V4`) with honeypot + salted IP-hash rate limiting, privacy-preserving article/project view counters, Admin KPI overview, and CMS Inquiry Inbox triage.
+- Deliver enterprise SEO: OpenGraph, Twitter Cards, XSS-safe Schema.org JSON-LD, dynamic `sitemap.xml`, `robots.txt`, and full architecture documentation sync.
+- **Done when:** visitors experience the responsive, theme-customizable, 3D-enhanced showcases and submit inquiries safely, while the owner manages settings, views, and inquiries via the CMS with green CI and Nyquist acceptance evidence.
 - **Requirements:** PORT-01, PORT-02, PORT-03, PORT-04, PORT-05, PORT-06, PORT-07, PORT-08, PORT-10, PORT-11, PORT-12, CMS-04, CMS-05, CMS-06, CMS-07
+- **Design Contract:** `phases/05-portfolio-experience/05-UI-SPEC.md`
 - **Research:** `phases/05-portfolio-experience/05-RESEARCH.md`
-- **Plans:** `phases/05-portfolio-experience/05-01-PLAN.md` → `05-02-PLAN.md` → `05-03-PLAN.md` → `05-04-PLAN.md`
+- **Plans:** `05-01-PLAN.md` → `05-02-PLAN.md` → `05-03-PLAN.md` → `05-04-PLAN.md` → `05-05-PLAN.md` → `05-06-PLAN.md`
 - **Validation:** `phases/05-portfolio-experience/05-VALIDATION.md`
 - **Review:** `phases/05-portfolio-experience/PLAN-REVIEW.md`
 
