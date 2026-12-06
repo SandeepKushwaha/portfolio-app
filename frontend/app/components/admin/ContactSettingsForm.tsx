@@ -6,6 +6,7 @@ import {
   updateAdminSettings,
 } from "../../api/owner.ts";
 import { StatusBeacon } from "../StatusBeacon.tsx";
+import { ImageUploadField } from "./ImageUploadField.tsx";
 import { Alert, AlertDescription } from "../ui/alert.tsx";
 import { Button } from "../ui/button.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card.tsx";
@@ -232,35 +233,26 @@ export function ContactSettingsForm({
                 placeholder="Sandeep Kushwaha"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="settings-logo-url">Logo URL</Label>
-              <Input
-                id="settings-logo-url"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                placeholder="https://... or /images/logo.png"
-              />
-            </div>
+            <ImageUploadField
+              id="settings-logo-url"
+              label="Site Logo"
+              value={logoUrl}
+              onChange={setLogoUrl}
+            />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="settings-avatar-url">Avatar URL</Label>
-              <Input
-                id="settings-avatar-url"
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-                placeholder="https://... or /images/avatar.jpg"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="settings-cover-url">Cover Image URL</Label>
-              <Input
-                id="settings-cover-url"
-                value={coverImageUrl}
-                onChange={(e) => setCoverImageUrl(e.target.value)}
-                placeholder="https://... or /images/cover.jpg"
-              />
-            </div>
+            <ImageUploadField
+              id="settings-avatar-url"
+              label="Avatar Image"
+              value={avatarUrl}
+              onChange={setAvatarUrl}
+            />
+            <ImageUploadField
+              id="settings-cover-url"
+              label="Cover Image"
+              value={coverImageUrl}
+              onChange={setCoverImageUrl}
+            />
           </div>
         </CardContent>
       </Card>

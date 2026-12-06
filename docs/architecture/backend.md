@@ -149,7 +149,24 @@ flowchart TD
     EntityLayer --> PG_DB
 ```
 
-The data model will have a common content identity and publication fields (ID, type, slug, title, summary, status, ordering, created/updated/published timestamps, audit actor), with type-specific fields for article/project/experience/profile/page. Exact normalized table layout and media storage are implementation decisions; preserve slug uniqueness and publication-state constraints in PostgreSQL.
+The data model will have a common content identity and publication fields (ID, type, slug, title, summary, status, ordering, created/updated/published timestamps, audit actor), with type-specific fields for article/project/experience/profile/page. Uploaded media metadata is stored in PostgreSQL while opaque files live under a configurable path mounted from a named Docker volume. Uploads are limited to raster PNG and JPEG; the backend decodes and re-encodes image bytes before storage, which rejects active formats such as SVG and strips embedded metadata. Public media uses UUID URLs, `nosniff`, and immutable cache headers. Back up the media volume together with the database; restoring only one leaves CMS image references incomplete.
+
+```mermaid
+sequenceDiagram
+  participant Owner as Owner CMS
+  participant API as Spring Boot API
+  participant DB as PostgreSQL metadata
+  participant FS as Media volume
+  Owner->>API: POST multipart with session + CSRF
+  API->>API: Bound size, validate PNG/JPEG, decode and re-encode
+  API->>FS: Write opaque UUID file
+  API->>DB: Persist media metadata
+  API-->>Owner: 201 URL, media type, byte count
+  Owner->>API: GET public media UUID
+  API->>DB: Resolve metadata
+  API->>FS: Read opaque file
+  API-->>Owner: Image bytes + nosniff + immutable cache
+```
 
 Contact data is a separate content source. Example shape, with placeholders only:
 

@@ -66,7 +66,7 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 - Add visitor inquiry ("Work with Me") submission (`V4`) with honeypot + salted IP-hash rate limiting, privacy-preserving article/project view counters, Admin KPI overview, and CMS Inquiry Inbox triage.
 - Deliver enterprise SEO: OpenGraph, Twitter Cards, XSS-safe Schema.org JSON-LD, dynamic `sitemap.xml`, `robots.txt`, and full architecture documentation sync.
 - **Done when:** visitors experience the responsive, theme-customizable, 3D-enhanced showcases and submit inquiries safely, while the owner manages settings, views, and inquiries via the CMS with green CI and Nyquist acceptance evidence.
-- **Requirements:** PORT-01, PORT-02, PORT-03, PORT-04, PORT-05, PORT-06, PORT-07, PORT-08, PORT-10, PORT-11, PORT-12, CMS-04, CMS-05, CMS-06, CMS-07
+- **Requirements:** PORT-01, PORT-02, PORT-03, PORT-04, PORT-05, PORT-06, PORT-07, PORT-08, PORT-10, PORT-11, PORT-12, CMS-01, CMS-03, CMS-04, CMS-05, CMS-06, CMS-07, CMS-08
 - **Design Contract:** `phases/05-portfolio-experience/05-UI-SPEC.md`
 - **Research:** `phases/05-portfolio-experience/05-RESEARCH.md`
 - **Plans:** `05-01-PLAN.md` → `05-02-PLAN.md` → `05-03-PLAN.md` → `05-04-PLAN.md` → `05-05-PLAN.md` → `05-06-PLAN.md`

@@ -1,9 +1,9 @@
 # Phase 5 Validation — Portfolio Experience & Polish
 
-**Status:** Execution-Ready (Refined post-Phase 4 integration; verified against live codebase & Figma design `ntZ4eDilmqaodeS6ZOaMHE`)  
-**Scope:** PORT-01 through PORT-08, PORT-10, PORT-11, PORT-12, CMS-04, CMS-05, CMS-06, CMS-07 (15 Requirements, zero orphans)  
+**Status:** IN PROGRESS (Plan 05-10 implementation; Plan 05-01 through 05-09 evidence log needs reconciliation)
+**Scope:** PORT-01 through PORT-08, PORT-10, PORT-11, PORT-12, CMS-01, CMS-03 through CMS-08
 **Design Contract:** `.planning/phases/05-portfolio-experience/05-UI-SPEC.md`  
-**Execution Plans:** `05-01` through `05-06` (Waves 1–6)
+**Execution Plans:** `05-01` through `05-10`; `05-11` remains planned.
 
 ---
 
@@ -26,6 +26,7 @@
 | **CMS-05** | Flyway `V3` `site_settings` + owner-only `GET/PUT /api/v1/admin/settings` (`/admin/contact` alias) + CMS `ContactSettingsForm`. | `SiteSettingsAndPaginationIntegrationTest.java`, `admin_content_test.tsx`. | 05-04 |
 | **CMS-06** | Flyway `V4` `visitor_inquiry` + honeypot silent-drop + salted SHA-256 IP rate limiter (3/10 min -> 429) + CMS `InquiryInbox` (`NEW`/`READ`/`REPLIED`/`ARCHIVED`). | `InquiryAndViewCounterIntegrationTest.java`, `public_routes_test.tsx`, `admin_content_test.tsx`. | 05-05 |
 | **CMS-07** | Flyway `V4` `content_entry.view_count` atomic increments (`articles` & `projects`), `sessionStorage` dedup, zero PII/cookies, CMS `AnalyticsOverview` KPIs. | `InquiryAndViewCounterIntegrationTest.java`, `viewBeacon` tests, `admin_content_test.tsx`. | 05-04, 05-05 |
+| **CMS-08** | Owner uploads PNG/JPEG (max 5 MB) through settings/content forms; metadata persists in PostgreSQL, files on named volume, public UUID media URL returns safe bytes. | `MediaControllerTest`, `image-upload-field_test.tsx`, owner API test, Postman/OpenAPI sync, Docker migration and volume checks. | 05-10 |
 
 ---
 
@@ -61,6 +62,7 @@ deno task smoke:local
 |---|---|---|---|---|---|
 | 2026-12-03 | 05-01 | Issue #20 | Tailwind v4 `@layer base`, Zero-FOUC 4-accent theme engine, 12 shadcn/ui primitives, async agent docs | PASS (`deno task fmt:check`, `lint`, `check`, 93/93 `test`, `build`) | Wave 1 complete; proceed to `05-02` |
 | 2026-12-04 | 05-02 | Issue #22 | `MotionPrimitives`, SSR-safe Three.js `ThreeBackground`, 10 composites, Dual-theme Markdown/Mermaid, `src/` removal | PASS (`deno task fmt:check`, `lint`, `check`, 96/96 `test`, `build`) | Wave 2 complete; proceed to `05-03` |
+| 2026-12-07 | 05-10 | Issue #55 | PNG/JPEG upload and public retrieval, pre-decode image limits, 413 Problem Details, owner/CSRF route policy, Docker media volume, four admin upload fields, generated OpenAPI/Postman | PASS: 24 Maven tests, 0 failures (15 Testcontainers tests skipped); 111 frontend tests, `fmt:check`, `lint`, `check`, `build`, Docker health/migration/volume checks | Browser reached protected sign-in gate; authenticated upload interaction remains for owner UAT. Previous 05-03–05-09 rows still need evidence reconciliation. |
 | Pending | 05-03 | Pending | Public showcases (`/`, `/about`, `/journey`, `/projects`, `/articles`, `/articles/:slug`), TOC, reading time | Pending | Wave 3 — Depends on `05-02` |
 | Pending | 05-04 | Pending | Flyway `V3` `site_settings`, DTO extensions, JSONB pagination fix, `window.__ENV__`, CMS `ContactSettingsForm` | Pending | Wave 4 — Depends on `05-03` |
 | Pending | 05-05 | Pending | Flyway `V4` inquiries/views, `SecurityConfig` stateless POSTs, `/contact` form, `InquiryInbox`, `AnalyticsOverview` | Pending | Wave 5 — Depends on `05-04` |

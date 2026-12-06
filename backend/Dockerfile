@@ -23,6 +23,7 @@ WORKDIR /app
 
 # Create a dedicated non-root system user and group for security
 RUN addgroup -S -g 10001 appgroup && adduser -S -u 10001 -G appgroup -h /app -s /sbin/nologin appuser
+RUN mkdir -p /var/lib/portfolio/media && chown -R appuser:appgroup /var/lib/portfolio
 
 # Copy layered jar dependencies and application classes with non-root ownership
 COPY --from=builder --chown=appuser:appgroup /workspace/target/extracted/dependencies/ ./

@@ -29,6 +29,19 @@ export interface AdminContentQueryParams {
   status?: "DRAFT" | "PUBLISHED" | "ARCHIVED" | string;
 }
 
+export type MediaUploadResponse = components["schemas"]["MediaUpload"];
+
+export async function uploadAdminMedia(
+  file: File,
+): Promise<MediaUploadResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  return await ownerRequest<MediaUploadResponse>("/api/v1/admin/media/upload", {
+    method: "POST",
+    body: form,
+  });
+}
+
 // In-memory CSRF token cache for the active owner session
 let cachedCsrfToken: CsrfTokenResponse | null = null;
 
