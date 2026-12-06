@@ -4,1282 +4,1247 @@
  */
 
 export interface paths {
-  "/api/v1/health": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liveness probe
+         * @description Verifies that the HTTP service is running independently of external dependencies.
+         */
+        get: operations["getHealthLiveness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Liveness probe
-     * @description Verifies that the HTTP service is running independently of external dependencies.
-     */
-    get: operations["getHealthLiveness"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/health/ready": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Readiness probe
+         * @description Verifies database connectivity and Flyway schema migration health.
+         */
+        get: operations["getHealthReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Readiness probe
-     * @description Verifies database connectivity and Flyway schema migration health.
-     */
-    get: operations["getHealthReadiness"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/public/profile": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/public/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public profile and about content */
+        get: operations["getPublicProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get public profile and about content */
-    get: operations["getPublicProfile"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/public/contact": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/public/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get public contact information
+         * @description Contact details are authored in Markdown/YAML content. No submission endpoint is defined in v1.
+         */
+        get: operations["getPublicContact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get public contact information
-     * @description Contact details are authored in Markdown/YAML content. No submission endpoint is defined in v1.
-     */
-    get: operations["getPublicContact"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/public/settings": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/public/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public site settings and owner metadata */
+        get: operations["getPublicSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get public site settings and owner metadata */
-    get: operations["getPublicSettings"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/admin/settings": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get site settings for owner CMS */
+        get: operations["getAdminSettings"];
+        /** Update site settings in owner CMS */
+        put: operations["updateAdminSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get site settings for owner CMS */
-    get: operations["getAdminSettings"];
-    /** Update site settings in owner CMS */
-    put: operations["updateAdminSettings"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/public/journey": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/public/journey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published journey and experience entries */
+        get: operations["listPublicJourney"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List published journey and experience entries */
-    get: operations["listPublicJourney"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/public/projects": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/public/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published projects and work */
+        get: operations["listPublicProjects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List published projects and work */
-    get: operations["listPublicProjects"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/public/articles": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/public/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published articles */
+        get: operations["listPublicArticles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List published articles */
-    get: operations["listPublicArticles"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/public/articles/{slug}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/public/articles/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one published article */
+        get: operations["getPublicArticle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get one published article */
-    get: operations["getPublicArticle"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/public/pages/{slug}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/public/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one published general page */
+        get: operations["getPublicPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get one published general page */
-    get: operations["getPublicPage"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/auth/csrf": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/auth/csrf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtain CSRF token for login and CMS writes */
+        get: operations["getCsrfToken"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Obtain CSRF token for login and CMS writes */
-    get: operations["getCsrfToken"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/auth/login": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in the owner and establish a server-side session
+         * @description Uses application-managed email/password. No public registration. CSRF token required.
+         */
+        post: operations["loginOwner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Sign in the owner and establish a server-side session
-     * @description Uses application-managed email/password. No public registration. CSRF token required.
-     */
-    post: operations["loginOwner"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/auth/session": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get current owner session status */
+        get: operations["getSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get current owner session status */
-    get: operations["getSession"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/auth/logout": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the current owner session */
+        post: operations["logoutOwner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** End the current owner session */
-    post: operations["logoutOwner"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/admin/{contentType}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/admin/{contentType}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List CMS content including drafts */
+        get: operations["listAdminContent"];
+        put?: never;
+        /** Create a draft content entry */
+        post: operations["createAdminContent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List CMS content including drafts */
-    get: operations["listAdminContent"];
-    put?: never;
-    /** Create a draft content entry */
-    post: operations["createAdminContent"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/admin/{contentType}/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/admin/{contentType}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one CMS content entry */
+        get: operations["getAdminContent"];
+        /** Replace editable content fields */
+        put: operations["updateAdminContent"];
+        post?: never;
+        /** Archive an entry (soft delete) */
+        delete: operations["archiveAdminContent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get one CMS content entry */
-    get: operations["getAdminContent"];
-    /** Replace editable content fields */
-    put: operations["updateAdminContent"];
-    post?: never;
-    /** Archive an entry (soft delete) */
-    delete: operations["archiveAdminContent"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/admin/{contentType}/{id}/publish": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/admin/{contentType}/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a validated draft */
+        post: operations["publishAdminContent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Publish a validated draft */
-    post: operations["publishAdminContent"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/admin/{contentType}/{id}/unpublish": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/admin/{contentType}/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unpublish an entry and return it to draft */
+        post: operations["unpublishAdminContent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Unpublish an entry and return it to draft */
-    post: operations["unpublishAdminContent"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    Problem: {
-      /** Format: uri-reference */
-      type: string;
-      title: string;
-      status: number;
-      detail?: string;
-      /** Format: uri-reference */
-      instance?: string;
-      code: string;
-      requestId: string;
-      errors?: {
-        field: string;
-        message: string;
-      }[];
+    schemas: {
+        Problem: {
+            /** Format: uri-reference */
+            type: string;
+            title: string;
+            status: number;
+            detail?: string;
+            /** Format: uri-reference */
+            instance?: string;
+            code: string;
+            requestId: string;
+            errors?: {
+                field: string;
+                message: string;
+            }[];
+        };
+        Profile: {
+            displayName: string;
+            headline: string;
+            summary: string;
+            location?: string;
+            /** Format: uri */
+            avatarUrl?: string;
+            socialLinks?: components["schemas"]["Link"][];
+        };
+        Contact: {
+            /** Format: email */
+            email: string;
+            location?: string;
+            availability?: string;
+            links?: components["schemas"]["Link"][];
+        };
+        Link: {
+            label: string;
+            /** Format: uri */
+            url: string;
+        };
+        Journey: components["schemas"]["ContentSummary"] & {
+            organization?: string;
+            role?: string;
+            /** Format: date */
+            startDate?: string;
+            /** Format: date */
+            endDate?: string;
+        };
+        Project: components["schemas"]["ContentSummary"] & {
+            technologies?: string[];
+            links?: components["schemas"]["Link"][];
+        };
+        Article: components["schemas"]["ContentSummary"] & {
+            bodyMarkdown: string;
+            category?: string;
+            tags?: string[];
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        ContentSummary: {
+            slug: string;
+            title: string;
+            summary: string;
+            /** Format: uri-reference */
+            coverImageUrl?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+        };
+        ContentInput: {
+            slug: string;
+            title: string;
+            summary: string;
+            bodyMarkdown?: string;
+            category?: string;
+            tags?: string[];
+            /** Format: uri-reference */
+            coverImageUrl?: string;
+            sortOrder?: number;
+            metadata?: {
+                [key: string]: unknown;
+            };
+        };
+        AdminContent: components["schemas"]["ContentInput"] & {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PageMetadata: {
+            page: number;
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            totalPages: number;
+        };
+        JourneyPage: {
+            items: components["schemas"]["Journey"][];
+            page: components["schemas"]["PageMetadata"];
+        };
+        ProjectPage: {
+            items: components["schemas"]["Project"][];
+            page: components["schemas"]["PageMetadata"];
+        };
+        ArticlePage: {
+            items: components["schemas"]["ContentSummary"][];
+            page: components["schemas"]["PageMetadata"];
+        };
+        AdminContentPage: {
+            items: components["schemas"]["AdminContent"][];
+            page: components["schemas"]["PageMetadata"];
+        };
+        SiteSettings: {
+            id: string;
+            ownerName: string;
+            roleHeadline: string;
+            heroSubtitle?: string | null;
+            shortBio?: string | null;
+            seoTagline?: string | null;
+            email?: string | null;
+            location?: string | null;
+            isAvailable: boolean;
+            availabilityStatus?: string | null;
+            getInTouchHeading?: string | null;
+            getInTouchCopy?: string | null;
+            resumeUrl?: string | null;
+            defaultOgImageUrl?: string | null;
+            footerNote?: string | null;
+            socialLinks: components["schemas"]["Link"][];
+            /** @enum {string} */
+            defaultTheme: "dark" | "light";
+            /** @enum {string} */
+            defaultAccent: "indigo" | "emerald" | "amber" | "violet";
+            customMeta?: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            updatedAt?: string | null;
+        };
+        SiteSettingsInput: {
+            ownerName: string;
+            roleHeadline: string;
+            heroSubtitle?: string | null;
+            shortBio?: string | null;
+            seoTagline?: string | null;
+            email?: string | null;
+            location?: string | null;
+            isAvailable?: boolean | null;
+            availabilityStatus?: string | null;
+            getInTouchHeading?: string | null;
+            getInTouchCopy?: string | null;
+            resumeUrl?: string | null;
+            defaultOgImageUrl?: string | null;
+            footerNote?: string | null;
+            socialLinks?: components["schemas"]["Link"][];
+            /** @enum {string|null} */
+            defaultTheme?: "dark" | "light" | null;
+            /** @enum {string|null} */
+            defaultAccent?: "indigo" | "emerald" | "amber" | "violet" | null;
+            customMeta?: {
+                [key: string]: unknown;
+            };
+        };
     };
-    Profile: {
-      displayName: string;
-      headline: string;
-      summary: string;
-      location?: string;
-      /** Format: uri */
-      avatarUrl?: string;
-      socialLinks?: components["schemas"]["Link"][];
+    responses: {
+        /** @description Authentication required or credentials invalid */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Safe problem response */
+        Problem: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
     };
-    Contact: {
-      /** Format: email */
-      email: string;
-      location?: string;
-      availability?: string;
-      links?: components["schemas"]["Link"][];
+    parameters: {
+        Page: number;
+        Size: number;
+        Slug: string;
     };
-    Link: {
-      label: string;
-      /** Format: uri */
-      url: string;
-    };
-    Journey: components["schemas"]["ContentSummary"] & {
-      organization?: string;
-      role?: string;
-      /** Format: date */
-      startDate?: string;
-      /** Format: date */
-      endDate?: string;
-    };
-    Project: components["schemas"]["ContentSummary"] & {
-      technologies?: string[];
-      links?: components["schemas"]["Link"][];
-    };
-    Article: components["schemas"]["ContentSummary"] & {
-      bodyMarkdown: string;
-      category?: string;
-      tags?: string[];
-      /** Format: date-time */
-      publishedAt: string;
-    };
-    ContentSummary: {
-      slug: string;
-      title: string;
-      summary: string;
-      /** Format: uri-reference */
-      coverImageUrl?: string;
-      /** Format: date-time */
-      publishedAt?: string;
-    };
-    ContentInput: {
-      slug: string;
-      title: string;
-      summary: string;
-      bodyMarkdown?: string;
-      category?: string;
-      tags?: string[];
-      /** Format: uri-reference */
-      coverImageUrl?: string;
-      sortOrder?: number;
-      metadata?: {
-        [key: string]: unknown;
-      };
-    };
-    AdminContent: components["schemas"]["ContentInput"] & {
-      /** Format: uuid */
-      id: string;
-      /** @enum {string} */
-      status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
-      /** Format: date-time */
-      publishedAt?: string;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    PageMetadata: {
-      page: number;
-      size: number;
-      /** Format: int64 */
-      totalElements: number;
-      totalPages: number;
-    };
-    JourneyPage: {
-      items: components["schemas"]["Journey"][];
-      page: components["schemas"]["PageMetadata"];
-    };
-    ProjectPage: {
-      items: components["schemas"]["Project"][];
-      page: components["schemas"]["PageMetadata"];
-    };
-    ArticlePage: {
-      items: components["schemas"]["ContentSummary"][];
-      page: components["schemas"]["PageMetadata"];
-    };
-    AdminContentPage: {
-      items: components["schemas"]["AdminContent"][];
-      page: components["schemas"]["PageMetadata"];
-    };
-    SiteSettings: {
-      id: string;
-      ownerName: string;
-      roleHeadline: string;
-      heroSubtitle?: string | null;
-      shortBio?: string | null;
-      seoTagline?: string | null;
-      email?: string | null;
-      location?: string | null;
-      isAvailable: boolean;
-      availabilityStatus?: string | null;
-      getInTouchHeading?: string | null;
-      getInTouchCopy?: string | null;
-      resumeUrl?: string | null;
-      defaultOgImageUrl?: string | null;
-      footerNote?: string | null;
-      socialLinks: components["schemas"]["Link"][];
-      /** @enum {string} */
-      defaultTheme: "dark" | "light";
-      /** @enum {string} */
-      defaultAccent: "indigo" | "emerald" | "amber" | "violet";
-      customMeta?: {
-        [key: string]: unknown;
-      };
-      /** Format: date-time */
-      updatedAt?: string | null;
-    };
-    SiteSettingsInput: {
-      ownerName: string;
-      roleHeadline: string;
-      heroSubtitle?: string | null;
-      shortBio?: string | null;
-      seoTagline?: string | null;
-      email?: string | null;
-      location?: string | null;
-      isAvailable?: boolean | null;
-      availabilityStatus?: string | null;
-      getInTouchHeading?: string | null;
-      getInTouchCopy?: string | null;
-      resumeUrl?: string | null;
-      defaultOgImageUrl?: string | null;
-      footerNote?: string | null;
-      socialLinks?: components["schemas"]["Link"][];
-      /** @enum {string|null} */
-      defaultTheme?: "dark" | "light" | null;
-      /** @enum {string|null} */
-      defaultAccent?: "indigo" | "emerald" | "amber" | "violet" | null;
-      customMeta?: {
-        [key: string]: unknown;
-      };
-    };
-  };
-  responses: {
-    /** @description Authentication required or credentials invalid */
-    Unauthorized: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/problem+json": components["schemas"]["Problem"];
-      };
-    };
-    /** @description Safe problem response */
-    Problem: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/problem+json": components["schemas"]["Problem"];
-      };
-    };
-  };
-  parameters: {
-    Page: number;
-    Size: number;
-    Slug: string;
-  };
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  getHealthLiveness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    getHealthLiveness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Service is running */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example UP */
+                        status: string;
+                        /** @example portfolio-backend */
+                        service: string;
+                    };
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Service is running */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getHealthReadiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": {
-            /** @example UP */
-            status: string;
-            /** @example portfolio-backend */
-            service: string;
-          };
+        requestBody?: never;
+        responses: {
+            /** @description Service and database are ready */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example UP */
+                        status: string;
+                        /** @example UP */
+                        database: string;
+                    };
+                };
+            };
+            /** @description Database unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example DOWN */
+                        status: string;
+                        /** @example DOWN */
+                        database: string;
+                    };
+                };
+            };
         };
-      };
     };
-  };
-  getHealthReadiness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    getPublicProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published profile content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Service and database are ready */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getPublicContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": {
-            /** @example UP */
-            status: string;
-            /** @example UP */
-            database: string;
-          };
+        requestBody?: never;
+        responses: {
+            /** @description Public contact content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contact"];
+                };
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      /** @description Database unreachable */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @example DOWN */
-            status: string;
-            /** @example DOWN */
-            database: string;
-          };
-        };
-      };
     };
-  };
-  getPublicProfile: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    getPublicSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public site settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Published profile content */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getAdminSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["Profile"];
+        requestBody?: never;
+        responses: {
+            /** @description Admin site settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  getPublicContact: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    updateAdminSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description Updated site settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Public contact content */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    listPublicJourney: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["Contact"];
+        requestBody?: never;
+        responses: {
+            /** @description Published journey entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneyPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  getPublicSettings: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    listPublicProjects: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published projects */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Public site settings */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    listPublicArticles: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                category?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["SiteSettings"];
+        requestBody?: never;
+        responses: {
+            /** @description Published article summaries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticlePage"];
+                };
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  getAdminSettings: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    getPublicArticle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["parameters"]["Slug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published article */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Article"];
+                };
+            };
+            /** @description No published article with this slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Admin site settings */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getPublicPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["parameters"]["Slug"];
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["SiteSettings"];
+        requestBody?: never;
+        responses: {
+            /** @description Published page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Article"];
+                };
+            };
+            /** @description No published page with this slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  updateAdminSettings: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    getCsrfToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSRF token and header name for the current browser session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example X-CSRF-TOKEN */
+                        headerName: string;
+                        token: string;
+                    };
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SiteSettingsInput"];
-      };
+    loginOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** Format: email */
+                    email: string;
+                    /** Format: password */
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Login succeeded; server session cookie established */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Missing or invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    responses: {
-      /** @description Updated site settings */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["SiteSettings"];
+        requestBody?: never;
+        responses: {
+            /** @description Current authenticated owner */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        authenticated: true;
+                        /** Format: email */
+                        email: string;
+                        roles: "OWNER"[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Problem"];
         };
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  listPublicJourney: {
-    parameters: {
-      query?: {
-        page?: components["parameters"]["Page"];
-        size?: components["parameters"]["Size"];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    logoutOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session invalidated */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Missing or invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Published journey entries */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    listAdminContent: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                size?: components["parameters"]["Size"];
+                status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            };
+            header?: never;
+            path: {
+                contentType: "articles" | "projects" | "experience" | "pages" | "profile";
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["JourneyPage"];
+        requestBody?: never;
+        responses: {
+            /** @description Owner-visible content entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContentPage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Authenticated account lacks OWNER role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  listPublicProjects: {
-    parameters: {
-      query?: {
-        page?: components["parameters"]["Page"];
-        size?: components["parameters"]["Size"];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    createAdminContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contentType: "articles" | "projects" | "experience" | "pages" | "profile";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentInput"];
+            };
+        };
+        responses: {
+            /** @description Draft created */
+            201: {
+                headers: {
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContent"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Missing CSRF token or OWNER role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Slug conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Published projects */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getAdminContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contentType: "articles" | "projects" | "experience" | "pages" | "profile";
+                id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ProjectPage"];
+        requestBody?: never;
+        responses: {
+            /** @description Owner-visible content entry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContent"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Entry does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  listPublicArticles: {
-    parameters: {
-      query?: {
-        page?: components["parameters"]["Page"];
-        size?: components["parameters"]["Size"];
-        category?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    updateAdminContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contentType: "articles" | "projects" | "experience" | "pages" | "profile";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentInput"];
+            };
+        };
+        responses: {
+            /** @description Updated entry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContent"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Missing CSRF token or OWNER role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Entry does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Slug conflict or invalid state transition */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Published article summaries */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    archiveAdminContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contentType: "articles" | "projects" | "experience" | "pages" | "profile";
+                id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ArticlePage"];
+        requestBody?: never;
+        responses: {
+            /** @description Entry archived */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Missing CSRF token or OWNER role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Entry does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  getPublicArticle: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        slug: components["parameters"]["Slug"];
-      };
-      cookie?: never;
+    publishAdminContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contentType: "articles" | "projects" | "experience" | "pages" | "profile";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published entry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContent"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Missing CSRF token or OWNER role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Entry does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Entry is not publishable or slug conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Published article */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    unpublishAdminContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contentType: "articles" | "projects" | "experience" | "pages" | "profile";
+                id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["Article"];
+        requestBody?: never;
+        responses: {
+            /** @description Draft entry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContent"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Missing CSRF token or OWNER role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Entry does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
         };
-      };
-      /** @description No published article with this slug */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
     };
-  };
-  getPublicPage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        slug: components["parameters"]["Slug"];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Published page */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["Article"];
-        };
-      };
-      /** @description No published page with this slug */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  getCsrfToken: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description CSRF token and header name for the current browser session */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @example X-CSRF-TOKEN */
-            headerName: string;
-            token: string;
-          };
-        };
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  loginOwner: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/x-www-form-urlencoded": {
-          /** Format: email */
-          email: string;
-          /** Format: password */
-          password: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Login succeeded; server session cookie established */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Missing or invalid CSRF token */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  getSession: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Current authenticated owner */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @constant */
-            authenticated: true;
-            /** Format: email */
-            email: string;
-            roles: "OWNER"[];
-          };
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      default: components["responses"]["Problem"];
-    };
-  };
-  logoutOwner: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Session invalidated */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Missing or invalid CSRF token */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  listAdminContent: {
-    parameters: {
-      query?: {
-        page?: components["parameters"]["Page"];
-        size?: components["parameters"]["Size"];
-        status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
-      };
-      header?: never;
-      path: {
-        contentType:
-          | "articles"
-          | "projects"
-          | "experience"
-          | "pages"
-          | "profile";
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Owner-visible content entries */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminContentPage"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Authenticated account lacks OWNER role */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  createAdminContent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contentType:
-          | "articles"
-          | "projects"
-          | "experience"
-          | "pages"
-          | "profile";
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ContentInput"];
-      };
-    };
-    responses: {
-      /** @description Draft created */
-      201: {
-        headers: {
-          Location?: string;
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminContent"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Missing CSRF token or OWNER role */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Slug conflict */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  getAdminContent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contentType:
-          | "articles"
-          | "projects"
-          | "experience"
-          | "pages"
-          | "profile";
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Owner-visible content entry */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminContent"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Entry does not exist */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  updateAdminContent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contentType:
-          | "articles"
-          | "projects"
-          | "experience"
-          | "pages"
-          | "profile";
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ContentInput"];
-      };
-    };
-    responses: {
-      /** @description Updated entry */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminContent"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Missing CSRF token or OWNER role */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Entry does not exist */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Slug conflict or invalid state transition */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  archiveAdminContent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contentType:
-          | "articles"
-          | "projects"
-          | "experience"
-          | "pages"
-          | "profile";
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Entry archived */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Missing CSRF token or OWNER role */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Entry does not exist */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  publishAdminContent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contentType:
-          | "articles"
-          | "projects"
-          | "experience"
-          | "pages"
-          | "profile";
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Published entry */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminContent"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Missing CSRF token or OWNER role */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Entry does not exist */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Entry is not publishable or slug conflict */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
-  unpublishAdminContent: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contentType:
-          | "articles"
-          | "projects"
-          | "experience"
-          | "pages"
-          | "profile";
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Draft entry */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminContent"];
-        };
-      };
-      401: components["responses"]["Unauthorized"];
-      /** @description Missing CSRF token or OWNER role */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Entry does not exist */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      default: components["responses"]["Problem"];
-    };
-  };
 }
