@@ -2,8 +2,11 @@ package dev.kushwaha.sandeep.portfolio.app.controller;
 
 import dev.kushwaha.sandeep.portfolio.app.dto.PublicContentDto.*;
 import dev.kushwaha.sandeep.portfolio.app.dto.SiteSettingsDto;
+import dev.kushwaha.sandeep.portfolio.app.repository.ContentEntryRepository;
 import dev.kushwaha.sandeep.portfolio.app.service.ContentService;
 import dev.kushwaha.sandeep.portfolio.app.service.SiteSettingsService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -12,12 +15,15 @@ public class PublicContentController {
 
     private final ContentService contentService;
     private final SiteSettingsService siteSettingsService;
+    private final ContentEntryRepository contentEntryRepository;
 
     public PublicContentController(
             ContentService contentService,
-            SiteSettingsService siteSettingsService) {
+            SiteSettingsService siteSettingsService,
+            ContentEntryRepository contentEntryRepository) {
         this.contentService = contentService;
         this.siteSettingsService = siteSettingsService;
+        this.contentEntryRepository = contentEntryRepository;
     }
 
     @GetMapping("/settings")
@@ -65,5 +71,19 @@ public class PublicContentController {
     @GetMapping("/pages/{slug}")
     public ArticleDto getPage(@PathVariable String slug) {
         return contentService.getPublicPage(slug);
+    }
+
+    @PostMapping("/articles/{slug}/view")
+    @Transactional
+    public ResponseEntity<Void> incrementArticleView(@PathVariable String slug) {
+        int updated = contentEntryRepository.incrementPublishedViewCount("ARTICLE", slug);
+        return updated > 0 ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
+
+    @PostMapping("/projects/{slug}/view")
+    @Transactional
+    public ResponseEntity<Void> incrementProjectView(@PathVariable String slug) {
+        int updated = contentEntryRepository.incrementPublishedViewCount("PROJECT", slug);
+        return updated > 0 ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 }

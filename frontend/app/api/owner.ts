@@ -333,3 +333,78 @@ export async function updateAdminSettings(
     signal,
   });
 }
+
+export type VisitorInquiryPage = components["schemas"]["VisitorInquiryPage"];
+export type VisitorInquiryResponse = components["schemas"]["VisitorInquiry"];
+export type AdminAnalyticsSummary =
+  components["schemas"]["AdminAnalyticsSummary"];
+
+/**
+ * List visitor inquiries in the owner CMS.
+ */
+export async function listAdminInquiries(
+  params?: { page?: number; size?: number; status?: string },
+  signal?: AbortSignal,
+): Promise<VisitorInquiryPage> {
+  return await ownerRequest<VisitorInquiryPage>("/api/v1/admin/inquiries", {
+    method: "GET",
+    params: {
+      page: params?.page,
+      size: params?.size,
+      status: params?.status,
+    },
+    signal,
+  });
+}
+
+/**
+ * Update the status of a visitor inquiry (NEW, READ, REPLIED, ARCHIVED).
+ */
+export async function updateAdminInquiryStatus(
+  id: string,
+  status: string,
+  signal?: AbortSignal,
+): Promise<VisitorInquiryResponse> {
+  return await ownerRequest<VisitorInquiryResponse>(
+    `/api/v1/admin/inquiries/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status }),
+      signal,
+    },
+  );
+}
+
+/**
+ * Delete a visitor inquiry permanently.
+ */
+export async function deleteAdminInquiry(
+  id: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  return await ownerRequest<void>(
+    `/api/v1/admin/inquiries/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+      signal,
+    },
+  );
+}
+
+/**
+ * Fetch analytics summary KPIs for the owner dashboard.
+ */
+export async function getAdminAnalyticsSummary(
+  signal?: AbortSignal,
+): Promise<AdminAnalyticsSummary> {
+  return await ownerRequest<AdminAnalyticsSummary>(
+    "/api/v1/admin/analytics/summary",
+    {
+      method: "GET",
+      signal,
+    },
+  );
+}

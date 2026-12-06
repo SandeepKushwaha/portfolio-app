@@ -98,6 +98,125 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/public/inquiries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit a visitor work inquiry */
+    post: operations["submitPublicInquiry"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/articles/{slug}/view": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Increment published article view counter */
+    post: operations["recordArticleView"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/projects/{slug}/view": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Increment published project view counter */
+    post: operations["recordProjectView"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/inquiries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List visitor inquiries for owner CMS */
+    get: operations["listAdminInquiries"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/inquiries/{id}/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update visitor inquiry triage status */
+    put: operations["updateAdminInquiryStatus"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/inquiries/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a visitor inquiry */
+    delete: operations["deleteAdminInquiry"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/analytics/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get CMS analytics and readership summary */
+    get: operations["getAdminAnalyticsSummary"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/settings": {
     parameters: {
       query?: never;
@@ -507,6 +626,54 @@ export interface components {
       defaultAccent?: string | null;
       customMeta?: Record<string, never>;
     };
+    VisitorInquiry: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      email: string;
+      subject: string;
+      inquiryCategory: string;
+      projectBudget?: string | null;
+      timeline?: string | null;
+      message: string;
+      status: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt?: string | null;
+    };
+    VisitorInquiryPage: {
+      items: components["schemas"]["VisitorInquiry"][];
+      page: components["schemas"]["PageMetadata"];
+    };
+    VisitorInquiryInput: {
+      name: string;
+      /** Format: email */
+      email: string;
+      subject: string;
+      inquiryCategory: string;
+      projectBudget?: string | null;
+      timeline?: string | null;
+      message: string;
+      websiteUrl?: string | null;
+    };
+    InquiryStatusUpdateInput: {
+      status: string;
+    };
+    AdminAnalyticsSummary: {
+      /** Format: int64 */
+      totalPublishedArticles: number;
+      /** Format: int64 */
+      totalPublishedProjects: number;
+      /** Format: int64 */
+      totalArticleViews: number;
+      /** Format: int64 */
+      totalProjectViews: number;
+      /** Format: int64 */
+      newInquiriesCount: number;
+      /** Format: int64 */
+      totalInquiriesCount: number;
+    };
   };
   responses: {
     /** @description Authentication required or credentials invalid */
@@ -661,6 +828,176 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SiteSettings"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  submitPublicInquiry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VisitorInquiryInput"];
+      };
+    };
+    responses: {
+      /** @description Inquiry accepted */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["VisitorInquiry"];
+        };
+      };
+      /** @description Inquiry accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["VisitorInquiry"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  recordArticleView: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description View recorded */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  recordProjectView: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description View recorded */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  listAdminInquiries: {
+    parameters: {
+      query?: {
+        page?: components["parameters"]["Page"];
+        size?: components["parameters"]["Size"];
+        status?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paginated visitor inquiries */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["VisitorInquiryPage"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  updateAdminInquiryStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InquiryStatusUpdateInput"];
+      };
+    };
+    responses: {
+      /** @description Updated inquiry */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["VisitorInquiry"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  deleteAdminInquiry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Inquiry deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  getAdminAnalyticsSummary: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Analytics summary */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminAnalyticsSummary"];
         };
       };
       default: components["responses"]["Problem"];

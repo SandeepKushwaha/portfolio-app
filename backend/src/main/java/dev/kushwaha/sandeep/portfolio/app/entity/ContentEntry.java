@@ -56,6 +56,9 @@ public class ContentEntry {
     @Column(name = "updated_by", nullable = false, length = 255)
     private String updatedBy = "owner";
 
+    @Column(name = "view_count", nullable = false)
+    private long viewCount = 0L;
+
     public ContentEntry() {
     }
 
@@ -153,6 +156,14 @@ public class ContentEntry {
 
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
+    }
+
+    public long getViewCount() {
+        return viewCount;
+    }
+
+    public void setViewCount(long viewCount) {
+        this.viewCount = viewCount;
     }
 
     @PrePersist
