@@ -201,7 +201,8 @@ function HeadingWithAnchor({
  * - Responsive table containers and images
  */
 export function MarkdownBody(
-  { content, className = "prose" }: MarkdownBodyProps,
+  { content, className = "prose max-w-none leading-relaxed space-y-5" }:
+    MarkdownBodyProps,
 ) {
   if (!content || !content.trim()) {
     return null;

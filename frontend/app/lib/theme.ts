@@ -87,7 +87,7 @@ export const THEME_INIT_SCRIPT = `(function(){try{
   var savedAccent=(uiPrefs&&uiPrefs.accent)||localStorage.getItem("portfolio_accent");
   var a=accents[savedAccent]===1?savedAccent:(accents[defAccent]===1?defAccent:"indigo");
   var savedWidth=uiPrefs&&uiPrefs.layoutWidth;
-  var w=widths[savedWidth]===1?savedWidth:"standard";
+  var w=widths[savedWidth]===1?savedWidth:"wide";
   var savedMotion=(uiPrefs&&uiPrefs.motion)||localStorage.getItem("portfolio_motion");
   var sysMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"reduced":"auto";
   var m=motions[savedMotion]===1?savedMotion:sysMotion;
