@@ -85,6 +85,48 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Contact'}
         default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/settings:
+    get:
+      tags: [Public]
+      summary: Get public site settings and owner metadata
+      operationId: getPublicSettings
+      responses:
+        '200':
+          description: Public site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/settings:
+    get:
+      tags: [Admin]
+      summary: Get site settings for owner CMS
+      operationId: getAdminSettings
+      security: [{SessionCookie: []}]
+      responses:
+        '200':
+          description: Admin site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [Admin]
+      summary: Update site settings in owner CMS
+      operationId: updateAdminSettings
+      security: [{SessionCookie: [], CsrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SiteSettingsInput'}
+      responses:
+        '200':
+          description: Updated site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
   /api/v1/public/journey:
     get:
       tags: [Public]
@@ -534,3 +576,53 @@ components:
       properties:
         items: {type: array, items: {$ref: '#/components/schemas/AdminContent'}}
         page: {$ref: '#/components/schemas/PageMetadata'}
+    SiteSettings:
+      type: object
+      required: [id, ownerName, roleHeadline, isAvailable, socialLinks, defaultTheme, defaultAccent]
+      properties:
+        id: {type: string}
+        ownerName: {type: string}
+        roleHeadline: {type: string}
+        heroSubtitle: {type: string, nullable: true}
+        shortBio: {type: string, nullable: true}
+        seoTagline: {type: string, nullable: true}
+        email: {type: string, nullable: true}
+        location: {type: string, nullable: true}
+        isAvailable: {type: boolean}
+        availabilityStatus: {type: string, nullable: true}
+        getInTouchHeading: {type: string, nullable: true}
+        getInTouchCopy: {type: string, nullable: true}
+        resumeUrl: {type: string, nullable: true}
+        defaultOgImageUrl: {type: string, nullable: true}
+        footerNote: {type: string, nullable: true}
+        socialLinks:
+          type: array
+          items: {$ref: '#/components/schemas/Link'}
+        defaultTheme: {type: string, enum: [dark, light]}
+        defaultAccent: {type: string, enum: [indigo, emerald, amber, violet]}
+        customMeta: {type: object, additionalProperties: true}
+        updatedAt: {type: string, format: date-time, nullable: true}
+    SiteSettingsInput:
+      type: object
+      required: [ownerName, roleHeadline]
+      properties:
+        ownerName: {type: string}
+        roleHeadline: {type: string}
+        heroSubtitle: {type: string, nullable: true}
+        shortBio: {type: string, nullable: true}
+        seoTagline: {type: string, nullable: true}
+        email: {type: string, nullable: true}
+        location: {type: string, nullable: true}
+        isAvailable: {type: boolean, nullable: true}
+        availabilityStatus: {type: string, nullable: true}
+        getInTouchHeading: {type: string, nullable: true}
+        getInTouchCopy: {type: string, nullable: true}
+        resumeUrl: {type: string, nullable: true}
+        defaultOgImageUrl: {type: string, nullable: true}
+        footerNote: {type: string, nullable: true}
+        socialLinks:
+          type: array
+          items: {$ref: '#/components/schemas/Link'}
+        defaultTheme: {type: string, enum: [dark, light], nullable: true}
+        defaultAccent: {type: string, enum: [indigo, emerald, amber, violet], nullable: true}
+        customMeta: {type: object, additionalProperties: true}
