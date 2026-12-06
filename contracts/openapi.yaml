@@ -598,9 +598,9 @@ components:
         socialLinks:
           type: array
           items: {$ref: '#/components/schemas/Link'}
-        defaultTheme: {type: string, enum: [dark, light]}
-        defaultAccent: {type: string, enum: [indigo, emerald, amber, violet]}
-        customMeta: {type: object, additionalProperties: true, example: {}}
+        defaultTheme: {type: string, example: dark}
+        defaultAccent: {type: string, example: indigo}
+        customMeta: {type: object}
         updatedAt: {type: [string, 'null'], format: date-time}
     SiteSettingsInput:
       type: object
@@ -623,6 +623,6 @@ components:
         socialLinks:
           type: array
           items: {$ref: '#/components/schemas/Link'}
-        defaultTheme: {type: [string, 'null'], enum: [dark, light, null]}
-        defaultAccent: {type: [string, 'null'], enum: [indigo, emerald, amber, violet, null]}
-        customMeta: {type: object, additionalProperties: true, example: {}}
+        defaultTheme: {type: [string, 'null'], example: dark}
+        defaultAccent: {type: [string, 'null'], example: indigo}
+        customMeta: {type: object}

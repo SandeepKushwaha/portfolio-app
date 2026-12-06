@@ -477,14 +477,11 @@ export interface components {
       defaultOgImageUrl?: string | null;
       footerNote?: string | null;
       socialLinks: components["schemas"]["Link"][];
-      /** @enum {string} */
-      defaultTheme: "dark" | "light";
-      /** @enum {string} */
-      defaultAccent: "indigo" | "emerald" | "amber" | "violet";
-      /** @example {} */
-      customMeta?: {
-        [key: string]: unknown;
-      };
+      /** @example dark */
+      defaultTheme: string;
+      /** @example indigo */
+      defaultAccent: string;
+      customMeta?: Record<string, never>;
       /** Format: date-time */
       updatedAt?: string | null;
     };
@@ -504,14 +501,11 @@ export interface components {
       defaultOgImageUrl?: string | null;
       footerNote?: string | null;
       socialLinks?: components["schemas"]["Link"][];
-      /** @enum {string|null} */
-      defaultTheme?: "dark" | "light" | null;
-      /** @enum {string|null} */
-      defaultAccent?: "indigo" | "emerald" | "amber" | "violet" | null;
-      /** @example {} */
-      customMeta?: {
-        [key: string]: unknown;
-      };
+      /** @example dark */
+      defaultTheme?: string | null;
+      /** @example indigo */
+      defaultAccent?: string | null;
+      customMeta?: Record<string, never>;
     };
   };
   responses: {
