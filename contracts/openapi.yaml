@@ -97,6 +97,65 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/SiteSettings'}
         default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/media/{id}:
+    get:
+      tags: [Public]
+      summary: Retrieve an uploaded public image
+      operationId: getPublicMedia
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Public raster image
+          headers:
+            Cache-Control: {schema: {type: string, example: "public, max-age=31536000, immutable"}}
+            X-Content-Type-Options: {schema: {type: string, example: nosniff}}
+          content:
+            image/png: {schema: {type: string, format: binary}}
+            image/jpeg: {schema: {type: string, format: binary}}
+        '404':
+          description: Media asset does not exist
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/media/upload:
+    post:
+      tags: [CMS]
+      summary: Upload a site image
+      description: Owner-only session and CSRF protected. Accepts PNG/JPEG raster images up to 5 MB; image bytes are decoded and re-encoded before storage.
+      operationId: uploadAdminMedia
+      security: [{sessionCookie: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary, description: PNG or JPEG raster bytes up to 5242880 bytes}
+      responses:
+        '201':
+          description: Image stored
+          headers:
+            Location: {schema: {type: string, format: uri-reference}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MediaUpload'}
+        '400':
+          description: Unsupported or invalid image
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Missing CSRF token or OWNER role}
+        '413':
+          description: Upload exceeds 5 MB
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default: {$ref: '#/components/responses/Problem'}
   /api/v1/public/inquiries:
     post:
       tags: [Public]
@@ -563,6 +622,14 @@ components:
         application/problem+json:
           schema: {$ref: '#/components/schemas/Problem'}
   schemas:
+    MediaUpload:
+      type: object
+      required: [id, url, contentType, sizeBytes]
+      properties:
+        id: {type: string, format: uuid}
+        url: {type: string, format: uri-reference}
+        contentType: {type: string, enum: [image/png, image/jpeg]}
+        sizeBytes: {type: integer, format: int64, minimum: 1, maximum: 5242880}
     Problem:
       type: object
       required: [type, title, status, code, requestId]

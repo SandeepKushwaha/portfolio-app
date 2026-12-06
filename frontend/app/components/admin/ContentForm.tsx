@@ -5,6 +5,7 @@ import type {
   ContentType,
 } from "../../api/owner.ts";
 import { MarkdownEditor } from "./MarkdownEditor.tsx";
+import { ImageUploadField } from "./ImageUploadField.tsx";
 import { Card, CardContent } from "../ui/card.tsx";
 import { Input } from "../ui/input.tsx";
 import { Textarea } from "../ui/textarea.tsx";
@@ -381,35 +382,14 @@ export function ContentForm({
 
           {/* Cover Image URL */}
           <div className="form-group">
-            <Label htmlFor="content-cover-url" className="form-label">
-              Cover Image URL
-            </Label>
-            <Input
+            <ImageUploadField
               id="content-cover-url"
-              type="text"
+              label="Cover Image"
               value={coverImageUrl}
-              onChange={(e) => setCoverImageUrl(e.target.value)}
+              onChange={setCoverImageUrl}
               disabled={isSubmitting}
-              className={activeErrors.coverImageUrl ? "border-destructive" : ""}
-              placeholder="https://example.com/cover.jpg or /images/cover.jpg"
-              aria-invalid={Boolean(activeErrors.coverImageUrl)}
-              aria-describedby={activeErrors.coverImageUrl
-                ? "cover-url-error"
-                : undefined}
+              error={activeErrors.coverImageUrl}
             />
-            {activeErrors.coverImageUrl && (
-              <span
-                id="cover-url-error"
-                className="field-error-text"
-                role="alert"
-              >
-                {activeErrors.coverImageUrl}
-              </span>
-            )}
-            <small className="field-hint">
-              Absolute HTTP/HTTPS URL or root-relative path (e.g.
-              /images/cover.jpg)
-            </small>
           </div>
 
           {/* Comprehensive Markdown Editor with Toolbar, Shortcuts, and Split Live Preview */}

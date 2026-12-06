@@ -154,6 +154,7 @@ Authenticated owner manages draft, publication, and archival lifecycles:
   ```powershell
   docker compose --env-file ../infra/.env -f ../infra/compose.yaml logs -f backend
   ```
+- Hibernate SQL logging is profile-based: default/UAT/production keep it disabled; `development` and `test` enable formatted statements and JDBC bind values for diagnosis. Compose selects `development` unless `SPRING_PROFILES_ACTIVE` overrides it. Avoid bind-value logging with real or sensitive data.
 
 ---
 

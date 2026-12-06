@@ -98,6 +98,43 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/public/media/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve an uploaded public image */
+    get: operations["getPublicMedia"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/media/upload": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload a site image
+     * @description Owner-only session and CSRF protected. Accepts PNG/JPEG raster images up to 5 MB; image bytes are decoded and re-encoded before storage.
+     */
+    post: operations["uploadAdminMedia"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/public/inquiries": {
     parameters: {
       query?: never;
@@ -466,6 +503,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    MediaUpload: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uri-reference */
+      url: string;
+      /** @enum {string} */
+      contentType: "image/png" | "image/jpeg";
+      /** Format: int64 */
+      sizeBytes: number;
+    };
     Problem: {
       /** Format: uri-reference */
       type: string;
@@ -836,6 +883,99 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SiteSettings"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  getPublicMedia: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Public raster image */
+      200: {
+        headers: {
+          "Cache-Control"?: string;
+          "X-Content-Type-Options"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "image/png": string;
+          "image/jpeg": string;
+        };
+      };
+      /** @description Media asset does not exist */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  uploadAdminMedia: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": {
+          /**
+           * Format: binary
+           * @description PNG or JPEG raster bytes up to 5242880 bytes
+           */
+          file: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Image stored */
+      201: {
+        headers: {
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MediaUpload"];
+        };
+      };
+      /** @description Unsupported or invalid image */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      /** @description Missing CSRF token or OWNER role */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Upload exceeds 5 MB */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
         };
       };
       default: components["responses"]["Problem"];

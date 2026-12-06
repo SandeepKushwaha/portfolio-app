@@ -17,6 +17,7 @@ import {
   ownerLogin,
   ownerLogout,
   publishAdminContent,
+  uploadAdminMedia,
 } from "../app/api/owner.ts";
 
 // Helper to mock global fetch for test duration
@@ -329,6 +330,55 @@ Deno.test(
       const session = await getOwnerSession();
       assertEquals(session.authenticated, true);
       assertEquals(session.email, "owner@portfolio.local");
+    },
+  ),
+);
+
+Deno.test(
+  "Owner media upload sends multipart data with credentials and CSRF",
+  withMockFetch(
+    (input, init) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/api/v1/auth/csrf")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              headerName: "X-CSRF-TOKEN",
+              token: "upload-token",
+              parameterName: "_csrf",
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        );
+      }
+      assertEquals(url.pathname, "/api/v1/admin/media/upload");
+      assertEquals(init?.method, "POST");
+      assertEquals(init?.credentials, "include");
+      assertEquals(
+        new Headers(init?.headers).get("X-CSRF-TOKEN"),
+        "upload-token",
+      );
+      assertEquals(init?.body instanceof FormData, true);
+      assertEquals((init?.body as FormData).get("file") instanceof File, true);
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            id: "c052f4c3-6321-4a55-aefc-33ee6d179af2",
+            url: "/api/v1/public/media/c052f4c3-6321-4a55-aefc-33ee6d179af2",
+            contentType: "image/png",
+            sizeBytes: 12,
+          }),
+          { status: 201, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    },
+    async () => {
+      invalidateCsrfToken();
+      const result = await uploadAdminMedia(
+        new File([new Uint8Array([1, 2])], "avatar.png", { type: "image/png" }),
+      );
+      assertEquals(result.contentType, "image/png");
+      assertEquals(result.sizeBytes, 12);
     },
   ),
 );
