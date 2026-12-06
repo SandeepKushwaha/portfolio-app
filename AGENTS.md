@@ -9,7 +9,7 @@ This repository is the shared source of truth across coding agents. Read these f
 ## Working agreements
 
 - Keep the Spring Boot service in `backend/` and the React/Deno app in `frontend/`.
-- Keep API changes reflected in `contracts/openapi.yaml` and document compatibility implications. Whenever endpoints are created, modified, or removed, always execute the automated Postman sync (`deno run -A scripts/sync-postman.ts` or `deno task postman:sync` in `frontend/`) and commit the resulting `contracts/postman/portfolio-backend.postman_collection.json` alongside the contract to prevent drift.
+- **API-to-Postman sync (all agents):** `contracts/openapi.yaml` is the source of truth. For every API endpoint or request/response/auth behavior change, update the contract, then run `deno run -A scripts/sync-postman.ts` from the repository root (or `deno task postman:sync` from `frontend/`). Review and commit `contracts/postman/portfolio-backend.postman_collection.json` in the same change as the contract and implementation. Do not hand-edit the generated collection; change the OpenAPI contract or sync generator instead. CI runs the same sync and fails if the checked-in collection is stale. This applies to Codex, Antigravity, Claude Code, GSD, and other contributors.
 - Before implementing API endpoints, read and review `docs/architecture/backend.md`, `docs/api/backend-conventions.md`, the OpenAPI contract, and the security model. The architecture/flow documentation must be agreed before endpoint implementation begins.
 - Before frontend route/API implementation, read `docs/architecture/frontend.md`, `frontend/README.md`, `docs/design/design-system-and-agent-access.md`, the shared OpenAPI contract, the relevant Phase 4/5 plan, and `.agents/skills/portfolio-react-deno/SKILL.md`; update docs when a selected framework/runtime changes the planned flow.
 - Treat the current portfolio scope as the first release. Design content and navigation so later personal publishing sections can be added without turning the first release into a generic CMS.
@@ -37,3 +37,7 @@ Use this file as the shared baseline. Antigravity discovers this `AGENTS.md` and
 For optional cross-agent memory, follow [docs/agents/shared-memory.md](docs/agents/shared-memory.md). Treat GitMem as a retrieval aid only: verify recalled claims against code and reviewed project docs, and do not store secrets, private portfolio content, or unreviewed raw transcripts.
 
 Concurrent-agent coordination is a standing repository requirement across prompts and chats. Reuse the shared handoff and message relevant active agents when their channel is available; do not make the owner repeat this instruction.
+
+<API_TASKS>
+Before responding to any non-trivial API engineering task — designing, implementing, mocking, testing, monitoring, documenting, or deploying an API or Postman Flow — read `postman/skills/api-engineer/SKILL.md` and follow it. It is the default entry point for API work in this repository. Pure questions and trivial one-line edits do not need it.
+</API_TASKS>
