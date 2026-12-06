@@ -62,6 +62,18 @@ public class SiteSettingsEntity {
     @Column(name = "footer_note", length = 300)
     private String footerNote;
 
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
+
+    @Column(name = "cover_image_url", length = 500)
+    private String coverImageUrl;
+
+    @Column(name = "logo_url", length = 500)
+    private String logoUrl;
+
+    @Column(name = "site_title", length = 120)
+    private String siteTitle;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "social_links", columnDefinition = "jsonb", nullable = false)
     private List<Map<String, String>> socialLinks = new ArrayList<>();
@@ -129,6 +141,18 @@ public class SiteSettingsEntity {
 
     public String getFooterNote() { return footerNote; }
     public void setFooterNote(String footerNote) { this.footerNote = footerNote; }
+
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
+
+    public String getCoverImageUrl() { return coverImageUrl; }
+    public void setCoverImageUrl(String coverImageUrl) { this.coverImageUrl = coverImageUrl; }
+
+    public String getLogoUrl() { return logoUrl; }
+    public void setLogoUrl(String logoUrl) { this.logoUrl = logoUrl; }
+
+    public String getSiteTitle() { return siteTitle; }
+    public void setSiteTitle(String siteTitle) { this.siteTitle = siteTitle; }
 
     public List<Map<String, String>> getSocialLinks() { return socialLinks; }
     public void setSocialLinks(List<Map<String, String>> socialLinks) { this.socialLinks = socialLinks != null ? socialLinks : new ArrayList<>(); }

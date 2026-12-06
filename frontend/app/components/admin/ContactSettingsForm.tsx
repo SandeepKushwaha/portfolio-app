@@ -51,6 +51,18 @@ export function ContactSettingsForm({
   const [footerNote, setFooterNote] = useState(
     initialSettings.footerNote || "",
   );
+  const [avatarUrl, setAvatarUrl] = useState(
+    initialSettings.avatarUrl || "",
+  );
+  const [coverImageUrl, setCoverImageUrl] = useState(
+    initialSettings.coverImageUrl || "",
+  );
+  const [logoUrl, setLogoUrl] = useState(
+    initialSettings.logoUrl || "",
+  );
+  const [siteTitle, setSiteTitle] = useState(
+    initialSettings.siteTitle || "",
+  );
   const [defaultTheme, setDefaultTheme] = useState<"dark" | "light">(
     initialSettings.defaultTheme === "light" ? "light" : "dark",
   );
@@ -96,6 +108,10 @@ export function ContactSettingsForm({
       getInTouchCopy: getInTouchCopy.trim() || null,
       resumeUrl: resumeUrl.trim() || null,
       footerNote: footerNote.trim() || null,
+      avatarUrl: avatarUrl.trim() || null,
+      coverImageUrl: coverImageUrl.trim() || null,
+      logoUrl: logoUrl.trim() || null,
+      siteTitle: siteTitle.trim() || null,
       socialLinks: socialLinks.filter((l) => l.url.trim().length > 0),
       defaultTheme,
       defaultAccent,
@@ -195,6 +211,54 @@ export function ContactSettingsForm({
               <StatusBeacon
                 available={isAvailable}
                 status={availabilityStatus || "Available"}
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Profile Media &amp; Branding</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="settings-site-title">Site Title</Label>
+              <Input
+                id="settings-site-title"
+                value={siteTitle}
+                onChange={(e) => setSiteTitle(e.target.value)}
+                placeholder="Sandeep Kushwaha"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="settings-logo-url">Logo URL</Label>
+              <Input
+                id="settings-logo-url"
+                value={logoUrl}
+                onChange={(e) => setLogoUrl(e.target.value)}
+                placeholder="https://... or /images/logo.png"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="settings-avatar-url">Avatar URL</Label>
+              <Input
+                id="settings-avatar-url"
+                value={avatarUrl}
+                onChange={(e) => setAvatarUrl(e.target.value)}
+                placeholder="https://... or /images/avatar.jpg"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="settings-cover-url">Cover Image URL</Label>
+              <Input
+                id="settings-cover-url"
+                value={coverImageUrl}
+                onChange={(e) => setCoverImageUrl(e.target.value)}
+                placeholder="https://... or /images/cover.jpg"
               />
             </div>
           </div>

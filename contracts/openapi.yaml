@@ -716,6 +716,10 @@ components:
         resumeUrl: {type: [string, 'null']}
         defaultOgImageUrl: {type: [string, 'null']}
         footerNote: {type: [string, 'null']}
+        avatarUrl: {type: [string, 'null']}
+        coverImageUrl: {type: [string, 'null']}
+        logoUrl: {type: [string, 'null']}
+        siteTitle: {type: [string, 'null']}
         socialLinks:
           type: array
           items: {$ref: '#/components/schemas/Link'}
@@ -741,6 +745,10 @@ components:
         resumeUrl: {type: [string, 'null']}
         defaultOgImageUrl: {type: [string, 'null']}
         footerNote: {type: [string, 'null']}
+        avatarUrl: {type: [string, 'null']}
+        coverImageUrl: {type: [string, 'null']}
+        logoUrl: {type: [string, 'null']}
+        siteTitle: {type: [string, 'null']}
         socialLinks:
           type: array
           items: {$ref: '#/components/schemas/Link'}

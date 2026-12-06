@@ -71,6 +71,12 @@ export async function loader() {
     publicApiBaseUrl,
     defaultTheme: settings?.defaultTheme === "light" ? "light" : "dark",
     defaultAccent: settings?.defaultAccent || "indigo",
+    ownerName: settings?.ownerName ?? undefined,
+    siteTitle: settings?.siteTitle ?? undefined,
+    logoUrl: settings?.logoUrl ?? undefined,
+    footerNote: settings?.footerNote ?? undefined,
+    availabilityStatus: settings?.availabilityStatus ?? undefined,
+    isAvailable: settings?.isAvailable ?? true,
   };
 }
 
@@ -118,7 +124,20 @@ export function Layout({ children }: { children: ReactNode }) {
                 Skip to main content
               </a>
               <div className="app-container relative z-0 flex min-h-screen flex-col">
-                <SiteHeader currentPath={pathname} />
+                <SiteHeader
+                  currentPath={pathname}
+                  ownerName={rootData?.ownerName}
+                  siteTitle={rootData?.siteTitle}
+                  logoUrl={rootData?.logoUrl}
+                  availabilityStatus={rootData?.availabilityStatus}
+                  isAvailable={rootData?.isAvailable}
+                  defaultTheme={defaultTheme as "dark" | "light"}
+                  defaultAccent={defaultAccent as
+                    | "indigo"
+                    | "emerald"
+                    | "amber"
+                    | "violet"}
+                />
 
                 <main
                   id="main-content"
@@ -130,7 +149,10 @@ export function Layout({ children }: { children: ReactNode }) {
                   </PageTransition>
                 </main>
 
-                <SiteFooter />
+                <SiteFooter
+                  ownerName={rootData?.ownerName}
+                  footerNote={rootData?.footerNote}
+                />
               </div>
             </AppMotionProvider>
           </HydrationBoundary>

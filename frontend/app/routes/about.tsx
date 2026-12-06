@@ -1,6 +1,10 @@
 import { Link, useLoaderData } from "react-router";
 import { Compass, ExternalLink, FolderGit2, Mail, MapPin } from "lucide-react";
-import { getPublicProfile, type ProfileResponse } from "../api/public.ts";
+import {
+  getPublicProfile,
+  getPublicSettings,
+  type ProfileResponse,
+} from "../api/public.ts";
 import { MarkdownBody } from "../components/MarkdownBody.tsx";
 import { PageHeader } from "../components/PageHeader.tsx";
 import { AnimatedSection } from "../components/motion/MotionPrimitives.tsx";
@@ -15,8 +19,11 @@ import { Badge } from "../components/ui/badge.tsx";
 
 export async function loader() {
   try {
-    const profile = await getPublicProfile();
-    return { profile };
+    const [profile, settings] = await Promise.all([
+      getPublicProfile(),
+      getPublicSettings().catch(() => null),
+    ]);
+    return { profile, settings };
   } catch (_err) {
     return {
       profile: {
@@ -30,6 +37,7 @@ export async function loader() {
           { label: "LinkedIn", url: "https://linkedin.com/in/sandeepkushwaha" },
         ],
       } as ProfileResponse,
+      settings: null,
     };
   }
 }
@@ -48,7 +56,10 @@ export function meta({ data }: { data?: { profile?: ProfileResponse } }) {
 }
 
 export default function AboutPage() {
-  const { profile } = useLoaderData<typeof loader>();
+  const { profile, settings } = useLoaderData<typeof loader>();
+  const avatarUrl = settings?.avatarUrl || null;
+  const coverImageUrl = settings?.coverImageUrl || null;
+  const hasProfileMedia = Boolean(avatarUrl || coverImageUrl);
 
   return (
     <article
@@ -73,6 +84,40 @@ export default function AboutPage() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        {hasProfileMedia && (
+          <AnimatedSection className="lg:col-span-3">
+            <Card className="overflow-hidden">
+              {coverImageUrl && (
+                <div className="h-40 sm:h-52 w-full overflow-hidden bg-surface-hover">
+                  <img
+                    src={coverImageUrl}
+                    alt={`${profile.displayName} cover`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
+              <CardContent className="flex flex-col sm:flex-row sm:items-center gap-4 pt-5">
+                {avatarUrl && (
+                  <img
+                    src={avatarUrl}
+                    alt={profile.displayName}
+                    className={`size-20 rounded-full object-cover ring-4 ring-background border border-border ${
+                      coverImageUrl ? "-mt-12 sm:-mt-14" : ""
+                    }`}
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="text-lg font-semibold text-foreground truncate">
+                    {profile.displayName}
+                  </p>
+                  <p className="text-sm text-[var(--text-secondary)] truncate">
+                    {profile.headline}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </AnimatedSection>
+        )}
         <AnimatedSection className="lg:col-span-2">
           <section aria-label="Executive Summary">
             <Card>

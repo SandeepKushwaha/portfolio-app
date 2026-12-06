@@ -71,6 +71,9 @@ export default function Home() {
   const isAvailable = settings?.isAvailable ?? true;
   const availabilityStatus = settings?.availabilityStatus ||
     "Available for architectural & engineering work";
+  const avatarUrl = settings?.avatarUrl || null;
+  const coverImageUrl = settings?.coverImageUrl || null;
+  const hasProfileMedia = Boolean(avatarUrl || coverImageUrl);
 
   return (
     <div className="home-container space-y-16">
@@ -112,6 +115,38 @@ export default function Home() {
               </Button>
             </div>
           </div>
+          {hasProfileMedia && (
+            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+              {coverImageUrl && (
+                <div className="h-36 sm:h-48 w-full overflow-hidden bg-surface-hover">
+                  <img
+                    src={coverImageUrl}
+                    alt={`${ownerName} cover`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-5">
+                {avatarUrl && (
+                  <img
+                    src={avatarUrl}
+                    alt={ownerName}
+                    className={`size-20 rounded-full object-cover ring-4 ring-background border border-border ${
+                      coverImageUrl ? "-mt-12 sm:-mt-14" : ""
+                    }`}
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="text-base font-semibold text-foreground truncate">
+                    {ownerName}
+                  </p>
+                  <p className="text-sm text-[var(--text-secondary)] truncate">
+                    {roleHeadline}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </section>
       </AnimatedSection>
 

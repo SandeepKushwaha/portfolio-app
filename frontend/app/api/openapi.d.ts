@@ -595,6 +595,10 @@ export interface components {
       resumeUrl?: string | null;
       defaultOgImageUrl?: string | null;
       footerNote?: string | null;
+      avatarUrl?: string | null;
+      coverImageUrl?: string | null;
+      logoUrl?: string | null;
+      siteTitle?: string | null;
       socialLinks: components["schemas"]["Link"][];
       /** @example dark */
       defaultTheme: string;
@@ -619,6 +623,10 @@ export interface components {
       resumeUrl?: string | null;
       defaultOgImageUrl?: string | null;
       footerNote?: string | null;
+      avatarUrl?: string | null;
+      coverImageUrl?: string | null;
+      logoUrl?: string | null;
+      siteTitle?: string | null;
       socialLinks?: components["schemas"]["Link"][];
       /** @example dark */
       defaultTheme?: string | null;

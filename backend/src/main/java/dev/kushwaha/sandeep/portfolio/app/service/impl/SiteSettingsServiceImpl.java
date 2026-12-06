@@ -44,6 +44,9 @@ public class SiteSettingsServiceImpl implements SiteSettingsService {
     public SiteSettingsDto updateSettings(SiteSettingsInput input, String actorUsername) {
         validateSafeUrl(input.resumeUrl(), "resumeUrl");
         validateSafeUrl(input.defaultOgImageUrl(), "defaultOgImageUrl");
+        validateSafeUrl(input.avatarUrl(), "avatarUrl");
+        validateSafeUrl(input.coverImageUrl(), "coverImageUrl");
+        validateSafeUrl(input.logoUrl(), "logoUrl");
         if (input.socialLinks() != null) {
             for (Map<String, String> link : input.socialLinks()) {
                 if (link != null && link.containsKey("url")) {
@@ -74,6 +77,10 @@ public class SiteSettingsServiceImpl implements SiteSettingsService {
         entity.setResumeUrl(trimOrNull(input.resumeUrl()));
         entity.setDefaultOgImageUrl(trimOrNull(input.defaultOgImageUrl()));
         entity.setFooterNote(trimOrNull(input.footerNote()));
+        entity.setAvatarUrl(trimOrNull(input.avatarUrl()));
+        entity.setCoverImageUrl(trimOrNull(input.coverImageUrl()));
+        entity.setLogoUrl(trimOrNull(input.logoUrl()));
+        entity.setSiteTitle(trimOrNull(input.siteTitle()));
         if (input.socialLinks() != null) {
             entity.setSocialLinks(new ArrayList<>(input.socialLinks()));
         }
@@ -130,6 +137,10 @@ public class SiteSettingsServiceImpl implements SiteSettingsService {
             entity.getResumeUrl(),
             entity.getDefaultOgImageUrl(),
             entity.getFooterNote(),
+            entity.getAvatarUrl(),
+            entity.getCoverImageUrl(),
+            entity.getLogoUrl(),
+            entity.getSiteTitle(),
             entity.getSocialLinks() != null ? entity.getSocialLinks() : List.of(),
             entity.getDefaultTheme(),
             entity.getDefaultAccent(),
@@ -155,6 +166,10 @@ public class SiteSettingsServiceImpl implements SiteSettingsService {
             null,
             null,
             "Built with Spring Boot, React Router SSR, and PostgreSQL.",
+            null,
+            null,
+            null,
+            null,
             List.of(
                 Map.of("label", "GitHub", "url", "https://github.com/SandeepKushwaha"),
                 Map.of("label", "LinkedIn", "url", "https://linkedin.com/in/sandeepkushwaha")
