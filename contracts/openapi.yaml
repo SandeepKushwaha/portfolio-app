@@ -97,6 +97,127 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/SiteSettings'}
         default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/inquiries:
+    post:
+      tags: [Public]
+      summary: Submit a visitor work inquiry
+      operationId: submitPublicInquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VisitorInquiryInput'}
+      responses:
+        '201':
+          description: Inquiry accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VisitorInquiry'}
+        '202':
+          description: Inquiry accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VisitorInquiry'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/articles/{slug}/view:
+    post:
+      tags: [Public]
+      summary: Increment published article view counter
+      operationId: recordArticleView
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '204':
+          description: View recorded
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/projects/{slug}/view:
+    post:
+      tags: [Public]
+      summary: Increment published project view counter
+      operationId: recordProjectView
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '204':
+          description: View recorded
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/inquiries:
+    get:
+      tags: [Admin]
+      summary: List visitor inquiries for owner CMS
+      operationId: listAdminInquiries
+      security: [{SessionCookie: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - name: status
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        '200':
+          description: Paginated visitor inquiries
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VisitorInquiryPage'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/inquiries/{id}/status:
+    put:
+      tags: [Admin]
+      summary: Update visitor inquiry triage status
+      operationId: updateAdminInquiryStatus
+      security: [{SessionCookie: [], CsrfHeader: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InquiryStatusUpdateInput'}
+      responses:
+        '200':
+          description: Updated inquiry
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VisitorInquiry'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/inquiries/{id}:
+    delete:
+      tags: [Admin]
+      summary: Delete a visitor inquiry
+      operationId: deleteAdminInquiry
+      security: [{SessionCookie: [], CsrfHeader: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '204':
+          description: Inquiry deleted
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/analytics/summary:
+    get:
+      tags: [Admin]
+      summary: Get CMS analytics and readership summary
+      operationId: getAdminAnalyticsSummary
+      security: [{SessionCookie: []}]
+      responses:
+        '200':
+          description: Analytics summary
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminAnalyticsSummary'}
+        default: {$ref: '#/components/responses/Problem'}
   /api/v1/admin/settings:
     get:
       tags: [Admin]
@@ -626,3 +747,51 @@ components:
         defaultTheme: {type: [string, 'null'], example: dark}
         defaultAccent: {type: [string, 'null'], example: indigo}
         customMeta: {type: object}
+    VisitorInquiry:
+      type: object
+      required: [id, name, email, subject, inquiryCategory, message, status, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        email: {type: string}
+        subject: {type: string}
+        inquiryCategory: {type: string}
+        projectBudget: {type: [string, 'null']}
+        timeline: {type: [string, 'null']}
+        message: {type: string}
+        status: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: [string, 'null'], format: date-time}
+    VisitorInquiryPage:
+      type: object
+      required: [items, page]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/VisitorInquiry'}}
+        page: {$ref: '#/components/schemas/PageMetadata'}
+    VisitorInquiryInput:
+      type: object
+      required: [name, email, subject, inquiryCategory, message]
+      properties:
+        name: {type: string}
+        email: {type: string, format: email}
+        subject: {type: string}
+        inquiryCategory: {type: string}
+        projectBudget: {type: [string, 'null']}
+        timeline: {type: [string, 'null']}
+        message: {type: string}
+        websiteUrl: {type: [string, 'null']}
+    InquiryStatusUpdateInput:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string}
+    AdminAnalyticsSummary:
+      type: object
+      required: [totalPublishedArticles, totalPublishedProjects, totalArticleViews, totalProjectViews, newInquiriesCount, totalInquiriesCount]
+      properties:
+        totalPublishedArticles: {type: integer, format: int64}
+        totalPublishedProjects: {type: integer, format: int64}
+        totalArticleViews: {type: integer, format: int64}
+        totalProjectViews: {type: integer, format: int64}
+        newInquiriesCount: {type: integer, format: int64}
+        totalInquiriesCount: {type: integer, format: int64}

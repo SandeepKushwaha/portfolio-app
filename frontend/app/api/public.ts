@@ -181,3 +181,50 @@ export async function getPublicSettings(
     signal,
   });
 }
+
+export type VisitorInquiryResponse = components["schemas"]["VisitorInquiry"];
+export type VisitorInquiryInput = components["schemas"]["VisitorInquiryInput"];
+
+/**
+ * Submit a public visitor inquiry ("Work with Me" contact form).
+ */
+export async function submitPublicInquiry(
+  input: VisitorInquiryInput,
+  signal?: AbortSignal,
+): Promise<VisitorInquiryResponse> {
+  return await apiRequest<VisitorInquiryResponse>("/api/v1/public/inquiries", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+    credentials: "omit",
+    signal,
+  });
+}
+
+/**
+ * Record an anonymous article view beacon.
+ */
+export async function recordArticleView(slug: string): Promise<void> {
+  await apiRequest<void>(
+    `/api/v1/public/articles/${encodeURIComponent(slug)}/view`,
+    {
+      method: "POST",
+      credentials: "omit",
+    },
+  );
+}
+
+/**
+ * Record an anonymous project view beacon.
+ */
+export async function recordProjectView(slug: string): Promise<void> {
+  await apiRequest<void>(
+    `/api/v1/public/projects/${encodeURIComponent(slug)}/view`,
+    {
+      method: "POST",
+      credentials: "omit",
+    },
+  );
+}

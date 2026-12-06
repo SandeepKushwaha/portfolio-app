@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useLoaderData } from "react-router";
 import { ArrowLeft, Calendar, Clock, ListTree } from "lucide-react";
 import { type ArticleResponse, getPublicArticleBySlug } from "../api/public.ts";
@@ -13,6 +14,7 @@ import {
 } from "../components/ui/card.tsx";
 import { calculateReadingTime } from "../lib/readingTime.ts";
 import { extractHeadings } from "../lib/headings.ts";
+import { fireViewBeacon } from "../lib/viewBeacon.ts";
 
 export async function loader({ params }: { params: { slug?: string } }) {
   const slug = params.slug;
@@ -58,6 +60,10 @@ export default function ArticleDetail() {
   const readingMinutes = calculateReadingTime(article.bodyMarkdown || "");
   const headings = extractHeadings(article.bodyMarkdown || "");
   const sharePath = `/articles/${article.slug}`;
+
+  useEffect(() => {
+    fireViewBeacon("articles", article.slug);
+  }, [article.slug]);
 
   return (
     <>
