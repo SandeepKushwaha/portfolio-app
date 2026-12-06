@@ -436,3 +436,42 @@ All components accept `className`, forward `ref` (React 19 `ref` prop), spread s
 - **Fonts:** Google Fonts `Inter` (`400..800`) + `JetBrains Mono` (`400..700`) with `preconnect`.
 - **Fluid Type Scale (`clamp`):** Display Hero `34px -> 56px`, Page Title `28px -> 44px`, Section `22px -> 28px`, Card `18px -> 20px`, Prose `16px -> 17px` (`max-w-[74ch]`, `lh 1.75`), Mono tags `12px`.
 - **Accessibility:** `>= 4.5:1` text contrast across all 8 theme x accent combinations, visible `:focus-visible` outline (`2px solid var(--accent-primary)`), `>= 44x44px` mobile icon targets, WAI-ARIA focus-trapped `<Dialog>`/`<Popover>`/`<Tabs>`, skip-to-content link, `aria-live` feedback regions, and full `prefers-reduced-motion` parity.
+
+
+---
+
+## 7. UI Customization & Widescreen Layout Contract
+
+A single, non-duplicative customization layer persisted in `localStorage` and applied as `data-*` attributes on `<html>` (`document.documentElement`) so every route, section, and container adapts automatically via CSS variables without per-component overrides.
+
+### 7.1 Widescreen Layout Width Modes (`data-layout-width`)
+
+Controlled by `data-layout-width` on `<html>`, updating `--container-max-width` in `frontend/app/styles.css` (consumed by `.app-container`, `.site-header-inner`, `.site-footer-inner`, and page wrappers):
+
+| Mode | `data-layout-width` | `--container-max-width` | Target Use Case |
+| :--- | :--- | :--- | :--- |
+| **Standard** | `standard` (default) | `1024px` (`max-w-5xl`) | Focused reading & classic portfolio framing |
+| **Wide** | `wide` | `1280px` (`max-w-7xl`) | Multi-column project/article grids on desktop |
+| **Full** | `full` | `min(1600px, 95vw)` | Ultrawide monitors & dense admin/dashboard views |
+
+- **Zero-Duplication Rule:** Components MUST NOT hardcode `max-w-5xl` or `max-w-7xl` on outer page/section wrappers; they inherit `--container-max-width` via `.app-container` (prose blocks inside `.markdown-body` retain `max-w-[74ch]` for optimal readability).
+- **Smooth Transition:** `.app-container` transitions `max-width` over `200ms cubic-bezier(0.16, 1, 0.3, 1)` (disabled under `prefers-reduced-motion: reduce`).
+
+### 7.2 Persisted Preferences & State Keys
+
+All preferences are managed through a single `ThemeProvider` / `useTheme()` context (no duplicate state stores) and persisted under a unified `localStorage` key (`portfolio-ui-prefs`, with fallback migration from legacy `theme` / `accent` keys):
+
+- **Color Mode (`data-theme`):** `"dark"` | `"light"` (respects `prefers-color-scheme` on first visit).
+- **Accent Preset (`data-accent`):** `"indigo"` | `"emerald"` | `"amber"` | `"violet"` (maps to existing `--accent-*` token blocks in `styles.css`).
+- **Layout Width (`data-layout-width`):** `"standard"` | `"wide"` | `"full"` (defaults to `"standard"`).
+- **3D / Motion Backdrop (`data-motion`):** `"full"` | `"reduced"` (toggles `<ThreeBackground />` rendering and decorative motion; automatically forced to `"reduced"` when `prefers-reduced-motion: reduce` is active).
+
+### 7.3 Header UI Customizer Popover (`ThemeCustomizer.tsx`)
+
+- **Trigger:** Compact icon button (`SlidersHorizontal` / `Palette`, `>= 44x44px` hit target on mobile) in `SiteHeader.tsx` with `aria-haspopup="dialog"`, `aria-expanded`, and `aria-label="Customize appearance"`.
+- **Panel:** Accessible `<Popover>` / `<Dialog>` anchored to the header trigger, keyboard-navigable (`Escape` closes, focus returns to trigger), containing:
+  1. **Mode:** Segmented `Dark` / `Light` toggle.
+  2. **Accent:** 4 circular swatch buttons (`Indigo`, `Emerald`, `Amber`, `Violet`) with `aria-pressed` and visible active ring.
+  3. **Layout Width:** Segmented `Standard` / `Wide` / `Full` control (`1024px` / `1280px` / `1600px`).
+  4. **3D Backdrop:** Switch for `ThreeBackground` / motion (`On` / `Off`), disabled with explanatory note if OS `prefers-reduced-motion: reduce` is enabled.
+  5. **Reset:** Subtle `Reset to defaults` action.
