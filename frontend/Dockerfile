@@ -10,8 +10,9 @@ COPY deno.json deno.lock vite.config.ts react-router.config.ts ./
 # Cache and install dependencies
 RUN deno install && deno cache npm:@react-router/serve@^7.2.0
 
-# Copy application source code
+# Copy application source code and public static assets
 COPY app/ app/
+COPY public/ public/
 
 # Build client assets and SSR bundle
 RUN deno task build
@@ -27,8 +28,9 @@ ENV NODE_ENV=production \
 # Copy pre-cached Deno dependencies with non-root ownership
 COPY --from=builder --chown=deno:deno /deno-dir /deno-dir
 
-# Copy built server bundle, client assets, node_modules, and config with non-root ownership
+# Copy built server bundle, client assets, public assets, node_modules, and config with non-root ownership
 COPY --from=builder --chown=deno:deno /app/build ./build
+COPY --from=builder --chown=deno:deno /app/public ./public
 COPY --from=builder --chown=deno:deno /app/node_modules ./node_modules
 COPY --from=builder --chown=deno:deno /app/deno.json ./deno.json
 COPY --from=builder --chown=deno:deno /app/deno.lock ./deno.lock
