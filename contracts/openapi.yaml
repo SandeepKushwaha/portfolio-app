@@ -85,6 +85,48 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Contact'}
         default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/settings:
+    get:
+      tags: [Public]
+      summary: Get public site settings and owner metadata
+      operationId: getPublicSettings
+      responses:
+        '200':
+          description: Public site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/settings:
+    get:
+      tags: [Admin]
+      summary: Get site settings for owner CMS
+      operationId: getAdminSettings
+      security: [{SessionCookie: []}]
+      responses:
+        '200':
+          description: Admin site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [Admin]
+      summary: Update site settings in owner CMS
+      operationId: updateAdminSettings
+      security: [{SessionCookie: [], CsrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SiteSettingsInput'}
+      responses:
+        '200':
+          description: Updated site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
   /api/v1/public/journey:
     get:
       tags: [Public]
@@ -534,3 +576,53 @@ components:
       properties:
         items: {type: array, items: {$ref: '#/components/schemas/AdminContent'}}
         page: {$ref: '#/components/schemas/PageMetadata'}
+    SiteSettings:
+      type: object
+      required: [id, ownerName, roleHeadline, isAvailable, socialLinks, defaultTheme, defaultAccent]
+      properties:
+        id: {type: string}
+        ownerName: {type: string}
+        roleHeadline: {type: string}
+        heroSubtitle: {type: [string, 'null']}
+        shortBio: {type: [string, 'null']}
+        seoTagline: {type: [string, 'null']}
+        email: {type: [string, 'null']}
+        location: {type: [string, 'null']}
+        isAvailable: {type: boolean}
+        availabilityStatus: {type: [string, 'null']}
+        getInTouchHeading: {type: [string, 'null']}
+        getInTouchCopy: {type: [string, 'null']}
+        resumeUrl: {type: [string, 'null']}
+        defaultOgImageUrl: {type: [string, 'null']}
+        footerNote: {type: [string, 'null']}
+        socialLinks:
+          type: array
+          items: {$ref: '#/components/schemas/Link'}
+        defaultTheme: {type: string, example: dark}
+        defaultAccent: {type: string, example: indigo}
+        customMeta: {type: object}
+        updatedAt: {type: [string, 'null'], format: date-time}
+    SiteSettingsInput:
+      type: object
+      required: [ownerName, roleHeadline]
+      properties:
+        ownerName: {type: string}
+        roleHeadline: {type: string}
+        heroSubtitle: {type: [string, 'null']}
+        shortBio: {type: [string, 'null']}
+        seoTagline: {type: [string, 'null']}
+        email: {type: [string, 'null']}
+        location: {type: [string, 'null']}
+        isAvailable: {type: [boolean, 'null']}
+        availabilityStatus: {type: [string, 'null']}
+        getInTouchHeading: {type: [string, 'null']}
+        getInTouchCopy: {type: [string, 'null']}
+        resumeUrl: {type: [string, 'null']}
+        defaultOgImageUrl: {type: [string, 'null']}
+        footerNote: {type: [string, 'null']}
+        socialLinks:
+          type: array
+          items: {$ref: '#/components/schemas/Link'}
+        defaultTheme: {type: [string, 'null'], example: dark}
+        defaultAccent: {type: [string, 'null'], example: indigo}
+        customMeta: {type: object}

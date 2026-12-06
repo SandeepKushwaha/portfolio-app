@@ -4,6 +4,7 @@ import {
   getPublicArticles,
   getPublicProfile,
   getPublicProjects,
+  getPublicSettings,
   type ProfileResponse,
 } from "../api/public.ts";
 import {
@@ -16,19 +17,22 @@ import { Button } from "../components/ui/button.tsx";
 
 export async function loader() {
   try {
-    const [profile, projectsData, articlesData] = await Promise.all([
+    const [profile, settings, projectsData, articlesData] = await Promise.all([
       getPublicProfile().catch(() => null),
+      getPublicSettings().catch(() => null),
       getPublicProjects({ page: 0, size: 3 }).catch(() => null),
       getPublicArticles({ page: 0, size: 3 }).catch(() => null),
     ]);
 
     return {
       profile: profile || ({
-        displayName: "Sandeep Kushwaha",
-        headline: "Senior Software Engineer & Distributed Systems Architect",
-        summary:
+        displayName: settings?.ownerName || "Sandeep Kushwaha",
+        headline: settings?.roleHeadline ||
+          "Senior Software Engineer & Distributed Systems Architect",
+        summary: settings?.shortBio ||
           "Designing and building high-performance, fault-tolerant backend architectures, modern web experiences, and scalable cloud solutions.",
       } as ProfileResponse),
+      settings,
       projects: projectsData?.items || [],
       articles: articlesData?.items || [],
     };
@@ -39,6 +43,7 @@ export async function loader() {
         headline: "Senior Software Engineer & Distributed Systems Architect",
         summary: "Designing scalable backend architectures and web systems.",
       } as ProfileResponse,
+      settings: null,
       projects: [],
       articles: [],
     };
@@ -57,7 +62,15 @@ export function meta() {
 }
 
 export default function Home() {
-  const { profile, projects, articles } = useLoaderData<typeof loader>();
+  const { profile, settings, projects, articles } = useLoaderData<
+    typeof loader
+  >();
+  const ownerName = settings?.ownerName || profile.displayName;
+  const roleHeadline = settings?.roleHeadline || profile.headline;
+  const shortBio = settings?.shortBio || profile.summary;
+  const isAvailable = settings?.isAvailable ?? true;
+  const availabilityStatus = settings?.availabilityStatus ||
+    "Available for architectural & engineering work";
 
   return (
     <div className="home-container space-y-16">
@@ -65,18 +78,18 @@ export default function Home() {
       <AnimatedSection className="hero-section pt-6 pb-8">
         <section aria-labelledby="hero-title">
           <div className="hero-content max-w-3xl space-y-5">
-            <StatusBeacon status="Available for architectural & engineering work" />
+            <StatusBeacon available={isAvailable} status={availabilityStatus} />
             <h1
               id="hero-title"
               className="hero-title text-4xl sm:text-5xl font-bold tracking-tight"
             >
-              {profile.displayName}
+              {ownerName}
             </h1>
             <p className="hero-subtitle text-xl text-[var(--text-secondary)] font-medium">
-              {profile.headline}
+              {roleHeadline}
             </p>
             <p className="hero-description text-base text-[var(--text-muted)] leading-relaxed">
-              {profile.summary}
+              {shortBio}
             </p>
             <div className="hero-actions flex flex-wrap gap-3 pt-2">
               <Button asChild variant="default">

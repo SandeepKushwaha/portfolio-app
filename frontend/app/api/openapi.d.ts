@@ -81,6 +81,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/public/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get public site settings and owner metadata */
+    get: operations["getPublicSettings"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get site settings for owner CMS */
+    get: operations["getAdminSettings"];
+    /** Update site settings in owner CMS */
+    put: operations["updateAdminSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/public/journey": {
     parameters: {
       query?: never;
@@ -425,6 +460,53 @@ export interface components {
       items: components["schemas"]["AdminContent"][];
       page: components["schemas"]["PageMetadata"];
     };
+    SiteSettings: {
+      id: string;
+      ownerName: string;
+      roleHeadline: string;
+      heroSubtitle?: string | null;
+      shortBio?: string | null;
+      seoTagline?: string | null;
+      email?: string | null;
+      location?: string | null;
+      isAvailable: boolean;
+      availabilityStatus?: string | null;
+      getInTouchHeading?: string | null;
+      getInTouchCopy?: string | null;
+      resumeUrl?: string | null;
+      defaultOgImageUrl?: string | null;
+      footerNote?: string | null;
+      socialLinks: components["schemas"]["Link"][];
+      /** @example dark */
+      defaultTheme: string;
+      /** @example indigo */
+      defaultAccent: string;
+      customMeta?: Record<string, never>;
+      /** Format: date-time */
+      updatedAt?: string | null;
+    };
+    SiteSettingsInput: {
+      ownerName: string;
+      roleHeadline: string;
+      heroSubtitle?: string | null;
+      shortBio?: string | null;
+      seoTagline?: string | null;
+      email?: string | null;
+      location?: string | null;
+      isAvailable?: boolean | null;
+      availabilityStatus?: string | null;
+      getInTouchHeading?: string | null;
+      getInTouchCopy?: string | null;
+      resumeUrl?: string | null;
+      defaultOgImageUrl?: string | null;
+      footerNote?: string | null;
+      socialLinks?: components["schemas"]["Link"][];
+      /** @example dark */
+      defaultTheme?: string | null;
+      /** @example indigo */
+      defaultAccent?: string | null;
+      customMeta?: Record<string, never>;
+    };
   };
   responses: {
     /** @description Authentication required or credentials invalid */
@@ -558,6 +640,73 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Contact"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  getPublicSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Public site settings */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SiteSettings"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  getAdminSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Admin site settings */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SiteSettings"];
+        };
+      };
+      default: components["responses"]["Problem"];
+    };
+  };
+  updateAdminSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SiteSettingsInput"];
+      };
+    };
+    responses: {
+      /** @description Updated site settings */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SiteSettings"];
         };
       };
       default: components["responses"]["Problem"];

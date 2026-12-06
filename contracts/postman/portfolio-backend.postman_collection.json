@@ -428,6 +428,118 @@
           }
         },
         {
+          "id": "9df2870d-2354-4701-a9f0-5fcec0fdfdb2",
+          "name": "Get public site settings and owner metadata",
+          "request": {
+            "name": "Get public site settings and owner metadata",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "settings"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "body": {},
+            "auth": null
+          },
+          "response": [
+            {
+              "id": "058c7f0f-a701-4b80-ac8c-fc418b566ca0",
+              "name": "Public site settings",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "public",
+                    "settings"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"<string>\",\n  \"ownerName\": \"<string>\",\n  \"roleHeadline\": \"<string>\",\n  \"isAvailable\": \"<boolean>\",\n  \"socialLinks\": [\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    },\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    }\n  ],\n  \"defaultTheme\": \"<string>\",\n  \"defaultAccent\": \"<string>\",\n  \"heroSubtitle\": \"<string,null>\",\n  \"shortBio\": \"<string,null>\",\n  \"seoTagline\": \"<string,null>\",\n  \"email\": \"<string,null>\",\n  \"location\": \"<string,null>\",\n  \"availabilityStatus\": \"<string,null>\",\n  \"getInTouchHeading\": \"<string,null>\",\n  \"getInTouchCopy\": \"<string,null>\",\n  \"resumeUrl\": \"<string,null>\",\n  \"defaultOgImageUrl\": \"<string,null>\",\n  \"footerNote\": \"<string,null>\",\n  \"customMeta\": {},\n  \"updatedAt\": \"<string,null-date-time>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "9f0d4ac4-0e15-4e6c-ab4b-40377f933eb6",
+              "name": "Safe problem response",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "public",
+                    "settings"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/problem+json"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"<uri-reference>\",\n  \"title\": \"<string>\",\n  \"status\": \"DRAFT\",\n  \"code\": \"<string>\",\n  \"requestId\": \"<string>\",\n  \"detail\": \"<string>\",\n  \"instance\": \"<uri-reference>\",\n  \"errors\": [\n    {\n      \"field\": \"<string>\",\n      \"message\": \"<string>\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"message\": \"<string>\"\n    }\n  ]\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
           "id": "ab843d2d-af43-47cb-a84d-8d582a379be8",
           "name": "List published journey and experience entries",
           "request": {
@@ -4442,6 +4554,280 @@
                 ],
                 "method": "POST",
                 "body": {}
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"<uri-reference>\",\n  \"title\": \"<string>\",\n  \"status\": \"DRAFT\",\n  \"code\": \"<string>\",\n  \"requestId\": \"<string>\",\n  \"detail\": \"<string>\",\n  \"instance\": \"<uri-reference>\",\n  \"errors\": [\n    {\n      \"field\": \"<string>\",\n      \"message\": \"<string>\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"message\": \"<string>\"\n    }\n  ]\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "",
+      "item": [
+        {
+          "id": "f20ba29e-24d4-4370-a6d4-4600353ba26e",
+          "name": "Get site settings for owner CMS",
+          "request": {
+            "name": "Get site settings for owner CMS",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "settings"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "body": {},
+            "auth": null
+          },
+          "response": [
+            {
+              "id": "c6d64fe7-b459-49af-a4fe-dde66b7f23f5",
+              "name": "Admin site settings",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "settings"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"<string>\",\n  \"ownerName\": \"<string>\",\n  \"roleHeadline\": \"<string>\",\n  \"isAvailable\": \"<boolean>\",\n  \"socialLinks\": [\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    },\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    }\n  ],\n  \"defaultTheme\": \"<string>\",\n  \"defaultAccent\": \"<string>\",\n  \"heroSubtitle\": \"<string,null>\",\n  \"shortBio\": \"<string,null>\",\n  \"seoTagline\": \"<string,null>\",\n  \"email\": \"<string,null>\",\n  \"location\": \"<string,null>\",\n  \"availabilityStatus\": \"<string,null>\",\n  \"getInTouchHeading\": \"<string,null>\",\n  \"getInTouchCopy\": \"<string,null>\",\n  \"resumeUrl\": \"<string,null>\",\n  \"defaultOgImageUrl\": \"<string,null>\",\n  \"footerNote\": \"<string,null>\",\n  \"customMeta\": {},\n  \"updatedAt\": \"<string,null-date-time>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "003c2404-fd26-4c12-a81c-17e73b918d7c",
+              "name": "Safe problem response",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "settings"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/problem+json"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"<uri-reference>\",\n  \"title\": \"<string>\",\n  \"status\": \"DRAFT\",\n  \"code\": \"<string>\",\n  \"requestId\": \"<string>\",\n  \"detail\": \"<string>\",\n  \"instance\": \"<uri-reference>\",\n  \"errors\": [\n    {\n      \"field\": \"<string>\",\n      \"message\": \"<string>\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"message\": \"<string>\"\n    }\n  ]\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "2310b0d6-a330-4bb2-a769-d9a8708dc41e",
+          "name": "Update site settings in owner CMS",
+          "request": {
+            "name": "Update site settings in owner CMS",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "settings"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrfToken}}",
+                "disabled": false
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ownerName\": \"<string>\",\n  \"roleHeadline\": \"<string>\",\n  \"heroSubtitle\": \"<string,null>\",\n  \"shortBio\": \"<string,null>\",\n  \"seoTagline\": \"<string,null>\",\n  \"email\": \"<string,null>\",\n  \"location\": \"<string,null>\",\n  \"isAvailable\": \"<boolean,null>\",\n  \"availabilityStatus\": \"<string,null>\",\n  \"getInTouchHeading\": \"<string,null>\",\n  \"getInTouchCopy\": \"<string,null>\",\n  \"resumeUrl\": \"<string,null>\",\n  \"defaultOgImageUrl\": \"<string,null>\",\n  \"footerNote\": \"<string,null>\",\n  \"socialLinks\": [\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    },\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    }\n  ],\n  \"defaultTheme\": \"<string,null>\",\n  \"defaultAccent\": \"<string,null>\",\n  \"customMeta\": {}\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": null
+          },
+          "response": [
+            {
+              "id": "81af0f3f-77d4-4a1c-a619-17726d99d7c3",
+              "name": "Updated site settings",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "settings"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ownerName\": \"<string>\",\n  \"roleHeadline\": \"<string>\",\n  \"heroSubtitle\": \"<string,null>\",\n  \"shortBio\": \"<string,null>\",\n  \"seoTagline\": \"<string,null>\",\n  \"email\": \"<string,null>\",\n  \"location\": \"<string,null>\",\n  \"isAvailable\": \"<boolean,null>\",\n  \"availabilityStatus\": \"<string,null>\",\n  \"getInTouchHeading\": \"<string,null>\",\n  \"getInTouchCopy\": \"<string,null>\",\n  \"resumeUrl\": \"<string,null>\",\n  \"defaultOgImageUrl\": \"<string,null>\",\n  \"footerNote\": \"<string,null>\",\n  \"socialLinks\": [\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    },\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    }\n  ],\n  \"defaultTheme\": \"<string,null>\",\n  \"defaultAccent\": \"<string,null>\",\n  \"customMeta\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"<string>\",\n  \"ownerName\": \"<string>\",\n  \"roleHeadline\": \"<string>\",\n  \"isAvailable\": \"<boolean>\",\n  \"socialLinks\": [\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    },\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    }\n  ],\n  \"defaultTheme\": \"<string>\",\n  \"defaultAccent\": \"<string>\",\n  \"heroSubtitle\": \"<string,null>\",\n  \"shortBio\": \"<string,null>\",\n  \"seoTagline\": \"<string,null>\",\n  \"email\": \"<string,null>\",\n  \"location\": \"<string,null>\",\n  \"availabilityStatus\": \"<string,null>\",\n  \"getInTouchHeading\": \"<string,null>\",\n  \"getInTouchCopy\": \"<string,null>\",\n  \"resumeUrl\": \"<string,null>\",\n  \"defaultOgImageUrl\": \"<string,null>\",\n  \"footerNote\": \"<string,null>\",\n  \"customMeta\": {},\n  \"updatedAt\": \"<string,null-date-time>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "81d3c00c-bcb2-40ba-a6c9-b0f6b68215dc",
+              "name": "Safe problem response",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "settings"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/problem+json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ownerName\": \"<string>\",\n  \"roleHeadline\": \"<string>\",\n  \"heroSubtitle\": \"<string,null>\",\n  \"shortBio\": \"<string,null>\",\n  \"seoTagline\": \"<string,null>\",\n  \"email\": \"<string,null>\",\n  \"location\": \"<string,null>\",\n  \"isAvailable\": \"<boolean,null>\",\n  \"availabilityStatus\": \"<string,null>\",\n  \"getInTouchHeading\": \"<string,null>\",\n  \"getInTouchCopy\": \"<string,null>\",\n  \"resumeUrl\": \"<string,null>\",\n  \"defaultOgImageUrl\": \"<string,null>\",\n  \"footerNote\": \"<string,null>\",\n  \"socialLinks\": [\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    },\n    {\n      \"label\": \"<string>\",\n      \"url\": \"<uri>\"\n    }\n  ],\n  \"defaultTheme\": \"<string,null>\",\n  \"defaultAccent\": \"<string,null>\",\n  \"customMeta\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
               },
               "status": "Internal Server Error",
               "code": 500,

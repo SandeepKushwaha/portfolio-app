@@ -1,7 +1,9 @@
 package dev.kushwaha.sandeep.portfolio.app.controller;
 
 import dev.kushwaha.sandeep.portfolio.app.dto.PublicContentDto.*;
+import dev.kushwaha.sandeep.portfolio.app.dto.SiteSettingsDto;
 import dev.kushwaha.sandeep.portfolio.app.service.ContentService;
+import dev.kushwaha.sandeep.portfolio.app.service.SiteSettingsService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -9,9 +11,18 @@ import org.springframework.web.bind.annotation.*;
 public class PublicContentController {
 
     private final ContentService contentService;
+    private final SiteSettingsService siteSettingsService;
 
-    public PublicContentController(ContentService contentService) {
+    public PublicContentController(
+            ContentService contentService,
+            SiteSettingsService siteSettingsService) {
         this.contentService = contentService;
+        this.siteSettingsService = siteSettingsService;
+    }
+
+    @GetMapping("/settings")
+    public SiteSettingsDto getSettings() {
+        return siteSettingsService.getPublicSettings();
     }
 
     @GetMapping("/profile")

@@ -7,8 +7,10 @@ import {
   ScrollRestoration,
   useLocation,
   useRouteError,
+  useRouteLoaderData,
 } from "react-router";
 import type { ReactNode } from "react";
+import { getPublicSettings } from "./api/public.ts";
 import { THEME_INIT_SCRIPT } from "./lib/theme.ts";
 import {
   AppMotionProvider,
@@ -42,19 +44,52 @@ export function links() {
   ];
 }
 
+export async function loader() {
+  const rawBase =
+    (typeof Deno !== "undefined"
+      ? Deno.env.get("PUBLIC_API_BASE_URL") || Deno.env.get("VITE_API_BASE_URL")
+      : undefined) || "http://localhost:8080";
+  let publicApiBaseUrl = "http://localhost:8080";
+  try {
+    const parsed = new URL(rawBase);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      publicApiBaseUrl = parsed.origin;
+    }
+  } catch {
+    publicApiBaseUrl = "http://localhost:8080";
+  }
+
+  const settings = await getPublicSettings().catch(() => null);
+  return {
+    publicApiBaseUrl,
+    defaultTheme: settings?.defaultTheme === "light" ? "light" : "dark",
+    defaultAccent: settings?.defaultAccent || "indigo",
+  };
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const rootData = useRouteLoaderData<typeof loader>("root");
+  const defaultTheme = rootData?.defaultTheme ?? "dark";
+  const defaultAccent = rootData?.defaultAccent ?? "indigo";
+  const envScript = `window.__ENV__ = ${
+    JSON.stringify({
+      API_BASE_URL: rootData?.publicApiBaseUrl ?? "http://localhost:8080",
+    })
+      .replace(/</g, "\\u003c")
+  };`;
 
   return (
     <html
       lang="en"
-      data-default-theme="dark"
-      data-default-accent="indigo"
+      data-default-theme={defaultTheme}
+      data-default-accent={defaultAccent}
       suppressHydrationWarning
     >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: envScript }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <Meta />
         <Links />

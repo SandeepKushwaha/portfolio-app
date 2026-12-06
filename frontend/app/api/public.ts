@@ -166,3 +166,18 @@ export async function getPublicPageBySlug(
     },
   );
 }
+
+export type SiteSettingsResponse = components["schemas"]["SiteSettings"];
+
+/**
+ * Fetch live site settings and owner metadata.
+ */
+export async function getPublicSettings(
+  signal?: AbortSignal,
+): Promise<SiteSettingsResponse> {
+  return await apiRequest<SiteSettingsResponse>("/api/v1/public/settings", {
+    method: "GET",
+    credentials: "omit",
+    signal,
+  });
+}

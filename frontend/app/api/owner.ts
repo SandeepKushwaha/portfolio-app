@@ -301,3 +301,35 @@ export async function archiveAdminContent(
     signal,
   });
 }
+
+export type SiteSettingsResponse = components["schemas"]["SiteSettings"];
+export type SiteSettingsInput = components["schemas"]["SiteSettingsInput"];
+
+/**
+ * Fetch site settings for the authenticated owner CMS.
+ */
+export async function getAdminSettings(
+  signal?: AbortSignal,
+): Promise<SiteSettingsResponse> {
+  return await ownerRequest<SiteSettingsResponse>("/api/v1/admin/settings", {
+    method: "GET",
+    signal,
+  });
+}
+
+/**
+ * Update site settings in the owner CMS (automatically attaches CSRF token).
+ */
+export async function updateAdminSettings(
+  input: SiteSettingsInput,
+  signal?: AbortSignal,
+): Promise<SiteSettingsResponse> {
+  return await ownerRequest<SiteSettingsResponse>("/api/v1/admin/settings", {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+    signal,
+  });
+}
