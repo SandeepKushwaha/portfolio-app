@@ -306,11 +306,33 @@
     top: 1rem;
   }
 
+  /* Layout width presets */
+  [data-layout-width="standard"] {
+    --container-max-width: 1024px;
+  }
+
+  [data-layout-width="wide"] {
+    --container-max-width: 1280px;
+  }
+
+  [data-layout-width="full"] {
+    --container-max-width: min(1600px, 95vw);
+  }
+
   /* App container */
   .app-container {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    width: 100%;
+    max-width: var(--container-max-width, 1024px);
+    margin: 0 auto;
+  }
+
+  .site-header-inner,
+  .site-footer-inner {
+    max-width: var(--container-max-width, 1024px);
+    margin: 0 auto;
   }
 
   .site-header {
