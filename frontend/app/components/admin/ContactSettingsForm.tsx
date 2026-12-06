@@ -57,7 +57,11 @@ export function ContactSettingsForm({
   const [defaultAccent, setDefaultAccent] = useState<
     "indigo" | "emerald" | "amber" | "violet"
   >(
-    initialSettings.defaultAccent || "indigo",
+    (initialSettings.defaultAccent as
+      | "indigo"
+      | "emerald"
+      | "amber"
+      | "violet") || "indigo",
   );
   const [socialLinks, setSocialLinks] = useState<
     Array<{ label: string; url: string }>
