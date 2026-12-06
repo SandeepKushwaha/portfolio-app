@@ -25,7 +25,7 @@ export const UI_PREFS_STORAGE_KEY = "portfolio-ui-prefs";
 const DEFAULT_UI_PREFERENCES: UiPreferences = {
   theme: "dark",
   accent: "indigo",
-  layoutWidth: "wide",
+  layoutWidth: "full",
   motion: "auto",
   ambient: "on",
 };
@@ -34,7 +34,7 @@ const VALID_LAYOUT_WIDTHS = new Set<string>(["standard", "wide", "full"]);
 
 export function sanitizeLayoutWidth(
   value: string | null | undefined,
-  fallback: LayoutWidthPref = "wide",
+  fallback: LayoutWidthPref = "full",
 ): LayoutWidthPref {
   return value && VALID_LAYOUT_WIDTHS.has(value)
     ? (value as LayoutWidthPref)

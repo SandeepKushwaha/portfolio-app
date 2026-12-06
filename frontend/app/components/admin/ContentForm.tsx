@@ -5,6 +5,11 @@ import type {
   ContentType,
 } from "../../api/owner.ts";
 import { MarkdownEditor } from "./MarkdownEditor.tsx";
+import { Card, CardContent } from "../ui/card.tsx";
+import { Input } from "../ui/input.tsx";
+import { Textarea } from "../ui/textarea.tsx";
+import { Label } from "../ui/label.tsx";
+import { Button } from "../ui/button.tsx";
 
 export interface ContentFormProps {
   contentType: ContentType;
@@ -181,281 +186,279 @@ export function ContentForm({
   };
 
   return (
-    <div
-      className="content-form-card"
+    <Card
       role="region"
       aria-label={`${isEditMode ? "Edit" : "Create"} ${contentType} editor`}
     >
-      <div className="content-form-header">
-        <h3>
-          {isEditMode
-            ? `Edit ${contentType.slice(0, -1)}: ${initialData?.title}`
-            : `Create New ${contentType.slice(0, -1)}`}
-        </h3>
-        {initialData?.status && (
-          <span
-            className={`status-pill status-${initialData.status.toLowerCase()}`}
-          >
-            Status: {initialData.status}
-          </span>
-        )}
-      </div>
-
-      {serverError && (
-        <div className="admin-error-alert" role="alert" aria-live="assertive">
-          <strong>Error saving content:</strong> {serverError}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="admin-editor-form" noValidate>
-        {/* Title */}
-        <div className="form-group">
-          <label htmlFor="content-title" className="form-label required">
-            Title
-          </label>
-          <input
-            id="content-title"
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            disabled={isSubmitting}
-            className={`form-input ${activeErrors.title ? "input-error" : ""}`}
-            placeholder="e.g. Distributed Consensus in Modern Microservices"
-            aria-invalid={Boolean(activeErrors.title)}
-            aria-describedby={activeErrors.title ? "title-error" : undefined}
-          />
-          {activeErrors.title && (
-            <span id="title-error" className="field-error-text" role="alert">
-              {activeErrors.title}
-            </span>
-          )}
-        </div>
-
-        {/* Slug */}
-        <div className="form-group">
-          <label htmlFor="content-slug" className="form-label required">
-            URL Slug
-          </label>
-          <input
-            id="content-slug"
-            type="text"
-            required
-            value={slug}
-            onChange={(e) => {
-              setIsSlugManual(true);
-              setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"));
-            }}
-            disabled={isSubmitting || isEditMode}
-            className={`form-input ${activeErrors.slug ? "input-error" : ""}`}
-            placeholder="e.g. distributed-consensus-microservices"
-            aria-invalid={Boolean(activeErrors.slug)}
-            aria-describedby={activeErrors.slug ? "slug-error" : undefined}
-          />
-          {activeErrors.slug && (
-            <span id="slug-error" className="field-error-text" role="alert">
-              {activeErrors.slug}
-            </span>
-          )}
-          <small className="field-hint">
+      <CardContent className="p-6 sm:p-8 space-y-6">
+        <div className="content-form-header">
+          <h3>
             {isEditMode
-              ? "Slug is fixed after creation to preserve canonical URL indexing."
-              : "Unique URL identifier for this item."}
-          </small>
-        </div>
-
-        {/* Summary */}
-        <div className="form-group">
-          <label htmlFor="content-summary" className="form-label required">
-            Summary / Lead Text
-          </label>
-          <textarea
-            id="content-summary"
-            required
-            rows={3}
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
-            disabled={isSubmitting}
-            className={`form-input form-textarea ${
-              activeErrors.summary ? "input-error" : ""
-            }`}
-            placeholder="Brief overview summarizing the core focus of this piece..."
-            aria-invalid={Boolean(activeErrors.summary)}
-            aria-describedby={activeErrors.summary
-              ? "summary-error"
-              : undefined}
-          />
-          {activeErrors.summary && (
-            <span id="summary-error" className="field-error-text" role="alert">
-              {activeErrors.summary}
+              ? `Edit ${contentType.slice(0, -1)}: ${initialData?.title}`
+              : `Create New ${contentType.slice(0, -1)}`}
+          </h3>
+          {initialData?.status && (
+            <span
+              className={`status-pill status-${initialData.status.toLowerCase()}`}
+            >
+              Status: {initialData.status}
             </span>
           )}
         </div>
 
-        {/* Secondary Metadata Grid */}
-        <div className="form-row-grid">
+        {serverError && (
+          <div className="admin-error-alert" role="alert" aria-live="assertive">
+            <strong>Error saving content:</strong> {serverError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="admin-editor-form" noValidate>
+          {/* Title */}
           <div className="form-group">
-            <label htmlFor="content-category" className="form-label">
-              Category
-            </label>
-            <input
-              id="content-category"
+            <Label htmlFor="content-title" className="form-label required">
+              Title
+            </Label>
+            <Input
+              id="content-title"
               type="text"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
               disabled={isSubmitting}
-              className={`form-input ${
-                activeErrors.category ? "input-error" : ""
-              }`}
-              placeholder="e.g. Architecture, Backend, AI"
-              aria-invalid={Boolean(activeErrors.category)}
-              aria-describedby={activeErrors.category
-                ? "category-error"
+              className={activeErrors.title ? "border-destructive" : ""}
+              placeholder="e.g. Distributed Consensus in Modern Microservices"
+              aria-invalid={Boolean(activeErrors.title)}
+              aria-describedby={activeErrors.title ? "title-error" : undefined}
+            />
+            {activeErrors.title && (
+              <span id="title-error" className="field-error-text" role="alert">
+                {activeErrors.title}
+              </span>
+            )}
+          </div>
+
+          {/* Slug */}
+          <div className="form-group">
+            <Label htmlFor="content-slug" className="form-label required">
+              URL Slug
+            </Label>
+            <Input
+              id="content-slug"
+              type="text"
+              required
+              value={slug}
+              onChange={(e) => {
+                setIsSlugManual(true);
+                setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"));
+              }}
+              disabled={isSubmitting || isEditMode}
+              className={activeErrors.slug ? "border-destructive" : ""}
+              placeholder="e.g. distributed-consensus-microservices"
+              aria-invalid={Boolean(activeErrors.slug)}
+              aria-describedby={activeErrors.slug ? "slug-error" : undefined}
+            />
+            {activeErrors.slug && (
+              <span id="slug-error" className="field-error-text" role="alert">
+                {activeErrors.slug}
+              </span>
+            )}
+            <small className="field-hint">
+              {isEditMode
+                ? "Slug is fixed after creation to preserve canonical URL indexing."
+                : "Unique URL identifier for this item."}
+            </small>
+          </div>
+
+          {/* Summary */}
+          <div className="form-group">
+            <Label htmlFor="content-summary" className="form-label required">
+              Summary / Lead Text
+            </Label>
+            <Textarea
+              id="content-summary"
+              required
+              rows={3}
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              disabled={isSubmitting}
+              className={activeErrors.summary ? "border-destructive" : ""}
+              placeholder="Brief overview summarizing the core focus of this piece..."
+              aria-invalid={Boolean(activeErrors.summary)}
+              aria-describedby={activeErrors.summary
+                ? "summary-error"
                 : undefined}
             />
-            {activeErrors.category && (
+            {activeErrors.summary && (
               <span
-                id="category-error"
+                id="summary-error"
                 className="field-error-text"
                 role="alert"
               >
-                {activeErrors.category}
+                {activeErrors.summary}
               </span>
             )}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="content-tags" className="form-label">
-              Tags (comma separated)
-            </label>
-            <input
-              id="content-tags"
-              type="text"
-              value={tagsInput}
-              onChange={(e) => setTagsInput(e.target.value)}
-              disabled={isSubmitting}
-              className={`form-input ${activeErrors.tags ? "input-error" : ""}`}
-              placeholder="e.g. java, spring, distributed-systems"
-              aria-invalid={Boolean(activeErrors.tags)}
-              aria-describedby={activeErrors.tags ? "tags-error" : undefined}
-            />
-            {activeErrors.tags && (
-              <span id="tags-error" className="field-error-text" role="alert">
-                {activeErrors.tags}
-              </span>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="content-sort" className="form-label">
-              Sort Order
-            </label>
-            <input
-              id="content-sort"
-              type="number"
-              value={sortOrder !== undefined ? sortOrder : ""}
-              onChange={(e) => setSortOrder(
-                e.target.value ? Number(e.target.value) : undefined,
+          {/* Secondary Metadata Grid */}
+          <div className="form-row-grid">
+            <div className="form-group">
+              <Label htmlFor="content-category" className="form-label">
+                Category
+              </Label>
+              <Input
+                id="content-category"
+                type="text"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                disabled={isSubmitting}
+                className={activeErrors.category ? "border-destructive" : ""}
+                placeholder="e.g. Architecture, Backend, AI"
+                aria-invalid={Boolean(activeErrors.category)}
+                aria-describedby={activeErrors.category
+                  ? "category-error"
+                  : undefined}
+              />
+              {activeErrors.category && (
+                <span
+                  id="category-error"
+                  className="field-error-text"
+                  role="alert"
+                >
+                  {activeErrors.category}
+                </span>
               )}
+            </div>
+
+            <div className="form-group">
+              <Label htmlFor="content-tags" className="form-label">
+                Tags (comma separated)
+              </Label>
+              <Input
+                id="content-tags"
+                type="text"
+                value={tagsInput}
+                onChange={(e) => setTagsInput(e.target.value)}
+                disabled={isSubmitting}
+                className={activeErrors.tags ? "border-destructive" : ""}
+                placeholder="e.g. java, spring, distributed-systems"
+                aria-invalid={Boolean(activeErrors.tags)}
+                aria-describedby={activeErrors.tags ? "tags-error" : undefined}
+              />
+              {activeErrors.tags && (
+                <span id="tags-error" className="field-error-text" role="alert">
+                  {activeErrors.tags}
+                </span>
+              )}
+            </div>
+
+            <div className="form-group">
+              <Label htmlFor="content-sort" className="form-label">
+                Sort Order
+              </Label>
+              <Input
+                id="content-sort"
+                type="number"
+                value={sortOrder !== undefined ? sortOrder : ""}
+                onChange={(e) =>
+                  setSortOrder(
+                    e.target.value ? Number(e.target.value) : undefined,
+                  )}
+                disabled={isSubmitting}
+                className={activeErrors.sortOrder ? "border-destructive" : ""}
+                placeholder="0"
+                aria-invalid={Boolean(activeErrors.sortOrder)}
+                aria-describedby={activeErrors.sortOrder
+                  ? "sort-error"
+                  : undefined}
+              />
+              {activeErrors.sortOrder && (
+                <span id="sort-error" className="field-error-text" role="alert">
+                  {activeErrors.sortOrder}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Cover Image URL */}
+          <div className="form-group">
+            <Label htmlFor="content-cover-url" className="form-label">
+              Cover Image URL
+            </Label>
+            <Input
+              id="content-cover-url"
+              type="text"
+              value={coverImageUrl}
+              onChange={(e) => setCoverImageUrl(e.target.value)}
               disabled={isSubmitting}
-              className={`form-input ${
-                activeErrors.sortOrder ? "input-error" : ""
-              }`}
-              placeholder="0"
-              aria-invalid={Boolean(activeErrors.sortOrder)}
-              aria-describedby={activeErrors.sortOrder
-                ? "sort-error"
+              className={activeErrors.coverImageUrl ? "border-destructive" : ""}
+              placeholder="https://example.com/cover.jpg or /images/cover.jpg"
+              aria-invalid={Boolean(activeErrors.coverImageUrl)}
+              aria-describedby={activeErrors.coverImageUrl
+                ? "cover-url-error"
                 : undefined}
             />
-            {activeErrors.sortOrder && (
-              <span id="sort-error" className="field-error-text" role="alert">
-                {activeErrors.sortOrder}
+            {activeErrors.coverImageUrl && (
+              <span
+                id="cover-url-error"
+                className="field-error-text"
+                role="alert"
+              >
+                {activeErrors.coverImageUrl}
+              </span>
+            )}
+            <small className="field-hint">
+              Absolute HTTP/HTTPS URL or root-relative path (e.g.
+              /images/cover.jpg)
+            </small>
+          </div>
+
+          {/* Comprehensive Markdown Editor with Toolbar, Shortcuts, and Split Live Preview */}
+          <div className="form-group">
+            <Label htmlFor="content-body" className="form-label">
+              Body Content (Markdown)
+            </Label>
+
+            <MarkdownEditor
+              id="content-body"
+              value={bodyMarkdown}
+              onChange={(val) => setBodyMarkdown(val)}
+              disabled={isSubmitting}
+              minRows={12}
+              placeholder="# Write your rich markdown content here..."
+            />
+
+            {activeErrors.bodyMarkdown && (
+              <span id="body-error" className="field-error-text" role="alert">
+                {activeErrors.bodyMarkdown}
               </span>
             )}
           </div>
-        </div>
 
-        {/* Cover Image URL */}
-        <div className="form-group">
-          <label htmlFor="content-cover-url" className="form-label">
-            Cover Image URL
-          </label>
-          <input
-            id="content-cover-url"
-            type="text"
-            value={coverImageUrl}
-            onChange={(e) => setCoverImageUrl(e.target.value)}
-            disabled={isSubmitting}
-            className={`form-input ${
-              activeErrors.coverImageUrl ? "input-error" : ""
-            }`}
-            placeholder="https://example.com/cover.jpg or /images/cover.jpg"
-            aria-invalid={Boolean(activeErrors.coverImageUrl)}
-            aria-describedby={activeErrors.coverImageUrl
-              ? "cover-url-error"
-              : undefined}
-          />
-          {activeErrors.coverImageUrl && (
-            <span
-              id="cover-url-error"
-              className="field-error-text"
-              role="alert"
+          {/* Form Submission Actions */}
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              disabled={isSubmitting}
             >
-              {activeErrors.coverImageUrl}
-            </span>
-          )}
-          <small className="field-hint">
-            Absolute HTTP/HTTPS URL or root-relative path (e.g.
-            /images/cover.jpg)
-          </small>
-        </div>
+              Cancel
+            </Button>
 
-        {/* Comprehensive Markdown Editor with Toolbar, Shortcuts, and Split Live Preview */}
-        <div className="form-group">
-          <label htmlFor="content-body" className="form-label">
-            Body Content (Markdown)
-          </label>
-
-          <MarkdownEditor
-            id="content-body"
-            value={bodyMarkdown}
-            onChange={(val) => setBodyMarkdown(val)}
-            disabled={isSubmitting}
-            minRows={12}
-            placeholder="# Write your rich markdown content here..."
-          />
-
-          {activeErrors.bodyMarkdown && (
-            <span id="body-error" className="field-error-text" role="alert">
-              {activeErrors.bodyMarkdown}
-            </span>
-          )}
-        </div>
-
-        {/* Form Submission Actions */}
-        <div className="form-actions-bar">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={isSubmitting}
-            className="btn-secondary"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-primary"
-          >
-            {isSubmitting
-              ? "Saving Draft..."
-              : isEditMode
-              ? "Save Changes"
-              : "Create Draft"}
-          </button>
-        </div>
-      </form>
-    </div>
+            <Button
+              type="submit"
+              variant="default"
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? "Saving Draft..."
+                : isEditMode
+                ? "Save Changes"
+                : "Create Draft"}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

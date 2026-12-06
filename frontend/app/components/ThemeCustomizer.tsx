@@ -183,6 +183,10 @@ export function ThemeCustomizer({
           <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
             Layout Width
           </span>
+          <p className="text-[11px] text-muted-foreground leading-snug">
+            Controls page content width: Standard (1024px), Wide (1440px), or
+            Full (100% edge-to-edge).
+          </p>
           <div
             className="grid grid-cols-3 gap-2"
             role="group"
