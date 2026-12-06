@@ -1,5 +1,14 @@
-import { Link, useLoaderData } from "react-router";
+import { useMemo, useState } from "react";
+import { useLoaderData, useNavigate } from "react-router";
+import { Search } from "lucide-react";
 import { type ArticlePageResponse, getPublicArticles } from "../api/public.ts";
+import { PageHeader } from "../components/PageHeader.tsx";
+import { FilterPills } from "../components/FilterPills.tsx";
+import { ContentCard } from "../components/ContentCard.tsx";
+import { PaginationBar } from "../components/PaginationBar.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
+import { StaggerGrid } from "../components/motion/MotionPrimitives.tsx";
+import { Input } from "../components/ui/input.tsx";
 
 export async function loader({ request }: { request: Request }) {
   const url = new URL(request.url);
@@ -39,112 +48,135 @@ export function meta() {
 
 export default function ArticlesIndex() {
   const { data, category, page } = useLoaderData<typeof loader>();
+  const navigate = useNavigate();
   const articles = data.items || [];
   const pagination = data.page ||
     { page: 0, size: 10, totalElements: 0, totalPages: 0 };
 
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const categoryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of articles) {
+      const cat = (a as { category?: string }).category;
+      if (cat) {
+        counts.set(cat, (counts.get(cat) || 0) + 1);
+      }
+    }
+    if (category && !counts.has(category)) {
+      counts.set(category, articles.length);
+    }
+    const cats = Array.from(counts.entries()).map(([cat, count]) => ({
+      label: cat,
+      value: cat,
+      count,
+    }));
+    return [
+      { label: "All", value: "all", count: articles.length },
+      ...cats,
+    ];
+  }, [articles, category]);
+
+  const filteredArticles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return articles;
+    return articles.filter((a) =>
+      a.title.toLowerCase().includes(q) ||
+      (a.summary || "").toLowerCase().includes(q) ||
+      ((a as { category?: string }).category || "").toLowerCase().includes(q)
+    );
+  }, [articles, searchQuery]);
+
+  const handleCategorySelect = (value: string) => {
+    if (value === "all") {
+      navigate("/articles");
+    } else {
+      navigate(`/articles?category=${encodeURIComponent(value)}`);
+    }
+  };
+
   return (
-    <section className="page-section" aria-labelledby="articles-heading">
-      <header className="page-header">
-        <h1 id="articles-heading" className="page-title">
-          Articles & Technical Writing
-        </h1>
-        <p className="page-description">
-          Essays on software architecture, distributed systems, clean APIs, and
-          engineering practices.
-        </p>
-        {category && (
-          <div className="active-filter-bar">
-            <span>
-              Filtering by category: <strong>{category}</strong>
-            </span>
-            <Link to="/articles" className="btn-text">
-              Clear filter
-            </Link>
+    <section
+      className="page-section space-y-8"
+      aria-labelledby="articles-heading"
+    >
+      <PageHeader
+        headingId="articles-heading"
+        title="Articles & Technical Writing"
+        description="Essays on software architecture, distributed systems, clean APIs, and engineering practices."
+      />
+
+      {(articles.length > 0 || category) && (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <FilterPills
+            options={categoryOptions}
+            activeValue={category || "all"}
+            onSelect={handleCategorySelect}
+            ariaLabel="Filter articles by category"
+          />
+          <div className="relative w-full sm:w-72">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search articles..."
+              aria-label="Search articles"
+              className="pl-9"
+            />
           </div>
-        )}
-      </header>
+        </div>
+      )}
 
       {articles.length === 0
         ? (
-          <div className="empty-state" role="status">
-            <p className="empty-message">
-              No articles published yet in this category.
-            </p>
-            <Link to="/" className="btn btn-outline">
-              Return Home
-            </Link>
-          </div>
+          <EmptyState
+            title={category
+              ? `No articles found in "${category}"`
+              : "No articles published yet."}
+            message={category
+              ? "Try viewing all categories to explore available technical writing."
+              : "Check back soon for new essays and architectural deep dives."}
+            actionLabel={category ? "Clear Filter" : "Return Home"}
+            actionHref={category ? "/articles" : "/"}
+          />
+        )
+        : filteredArticles.length === 0
+        ? (
+          <EmptyState
+            title="No matching articles"
+            message="Try clearing your search query."
+            actionLabel="Clear Search"
+            onAction={() => setSearchQuery("")}
+          />
         )
         : (
-          <div className="card-grid">
-            {articles.map((article) => (
-              <article key={article.slug} className="content-card">
-                <header className="card-header">
-                  <h2 className="card-title">
-                    <Link to={`/articles/${article.slug}`}>
-                      {article.title}
-                    </Link>
-                  </h2>
-                  {article.publishedAt && (
-                    <time dateTime={article.publishedAt} className="card-date">
-                      {new Date(article.publishedAt).toLocaleDateString(
-                        "en-US",
-                        {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        },
-                      )}
-                    </time>
-                  )}
-                </header>
+          <>
+            <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredArticles.map((article) => (
+                <ContentCard
+                  key={article.slug}
+                  kind="article"
+                  item={article}
+                />
+              ))}
+            </StaggerGrid>
 
-                {article.summary && (
-                  <p className="card-summary">{article.summary}</p>
-                )}
-
-                <footer className="card-footer">
-                  <Link to={`/articles/${article.slug}`} className="btn-text">
-                    Read article &rarr;
-                  </Link>
-                </footer>
-              </article>
-            ))}
-          </div>
+            <PaginationBar
+              page={page}
+              totalPages={pagination.totalPages ?? 0}
+              buildHref={(p) =>
+                category
+                  ? `/articles?category=${
+                    encodeURIComponent(category)
+                  }&page=${p}`
+                  : `/articles?page=${p}`}
+            />
+          </>
         )}
-
-      {pagination.totalPages > 1 && (
-        <nav className="pagination-nav" aria-label="Articles Pagination">
-          {page > 0
-            ? (
-              <Link
-                to={`/articles?page=${page - 1}${
-                  category ? `&category=${category}` : ""
-                }`}
-                className="btn btn-secondary"
-              >
-                &larr; Previous Page
-              </Link>
-            )
-            : <span className="btn btn-disabled">&larr; Previous Page</span>}
-          <span className="pagination-info">
-            Page {pagination.page + 1} of {pagination.totalPages}
-          </span>
-          {page + 1 < pagination.totalPages
-            ? (
-              <Link
-                to={`/articles?page=${page + 1}${
-                  category ? `&category=${category}` : ""
-                }`}
-                className="btn btn-secondary"
-              >
-                Next Page &rarr;
-              </Link>
-            )
-            : <span className="btn btn-disabled">Next Page &rarr;</span>}
-        </nav>
-      )}
     </section>
   );
 }
