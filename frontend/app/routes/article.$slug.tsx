@@ -147,7 +147,9 @@ export default function ArticleDetail() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
           <div className="lg:col-span-3 space-y-8">
-            <MarkdownBody content={article.bodyMarkdown} />
+            <div className="rounded-xl border border-border bg-[var(--bg-secondary)]/85 backdrop-blur-sm p-6 sm:p-10">
+              <MarkdownBody content={article.bodyMarkdown} />
+            </div>
 
             <Card>
               <CardHeader>

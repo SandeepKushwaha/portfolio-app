@@ -1,4 +1,5 @@
 import { assertStringIncludes } from "@std/assert";
+import { MemoryRouter } from "react-router";
 import { renderToString } from "react-dom/server";
 import {
   AnimatedSection,
@@ -48,38 +49,44 @@ Deno.test("MotionPrimitives and ThreeBackground render safely during SSR without
 
 Deno.test("Shared portfolio composites render complete accessible markup", () => {
   const html = renderToString(
-    <div>
-      <SiteHeader currentPath="/projects" />
-      <PageHeader
-        eyebrow="Portfolio"
-        title="Selected Work"
-        description="Production systems"
-      />
-      <StatusBeacon status="Available" available />
-      <FilterPills
-        activeValue="all"
-        options={[
-          { label: "All", value: "all", count: 2 },
-          { label: "Java", value: "java", count: 1 },
-        ]}
-      />
-      <ContentCard
-        kind="project"
-        item={{
-          slug: "distributed-cache",
-          title: "Distributed Cache",
-          summary: "Low latency replication engine",
-          technologies: ["Java", "Spring Boot", "Redis"],
-          viewCount: 42,
-          links: [{ label: "GitHub", url: "https://github.com/example" }],
-        }}
-      />
-      <ShareButtons title="Distributed Cache" url="https://example.com" />
-      <PaginationBar page={0} totalPages={2} buildHref={(p) => `?page=${p}`} />
-      <EmptyState title="No items" message="Try clearing filters." />
-      <ErrorBanner message="Network timeout" />
-      <SiteFooter links={[{ label: "GitHub", url: "https://github.com" }]} />
-    </div>,
+    <MemoryRouter>
+      <div>
+        <SiteHeader currentPath="/projects" />
+        <PageHeader
+          eyebrow="Portfolio"
+          title="Selected Work"
+          description="Production systems"
+        />
+        <StatusBeacon status="Available" available />
+        <FilterPills
+          activeValue="all"
+          options={[
+            { label: "All", value: "all", count: 2 },
+            { label: "Java", value: "java", count: 1 },
+          ]}
+        />
+        <ContentCard
+          kind="project"
+          item={{
+            slug: "distributed-cache",
+            title: "Distributed Cache",
+            summary: "Low latency replication engine",
+            technologies: ["Java", "Spring Boot", "Redis"],
+            viewCount: 42,
+            links: [{ label: "GitHub", url: "https://github.com/example" }],
+          }}
+        />
+        <ShareButtons title="Distributed Cache" url="https://example.com" />
+        <PaginationBar
+          page={0}
+          totalPages={2}
+          buildHref={(p) => `?page=${p}`}
+        />
+        <EmptyState title="No items" message="Try clearing filters." />
+        <ErrorBanner message="Network timeout" />
+        <SiteFooter links={[{ label: "GitHub", url: "https://github.com" }]} />
+      </div>
+    </MemoryRouter>,
   );
 
   assertStringIncludes(html, "Selected Work");

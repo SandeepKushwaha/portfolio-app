@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router";
 import { ExternalLink } from "lucide-react";
 import { checkSession } from "../auth/session.ts";
 import { isSafeExternalUrl } from "../lib/utils.ts";
@@ -21,20 +22,21 @@ export function SiteFooter({
 }: SiteFooterProps) {
   const safeLinks = links.filter((l) => isSafeExternalUrl(l.url));
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const controller = new AbortController();
     checkSession(controller.signal)
       .then((user) => {
-        if (!controller.signal.aborted && user?.authenticated) {
-          setIsAuthenticated(true);
+        if (!controller.signal.aborted) {
+          setIsAuthenticated(Boolean(user?.authenticated));
         }
       })
       .catch(() => {
         // Ignore abort/network errors in public footer
       });
     return () => controller.abort();
-  }, []);
+  }, [pathname]);
 
   return (
     <footer
