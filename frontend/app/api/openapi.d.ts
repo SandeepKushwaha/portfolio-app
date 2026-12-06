@@ -481,6 +481,7 @@ export interface components {
       defaultTheme: "dark" | "light";
       /** @enum {string} */
       defaultAccent: "indigo" | "emerald" | "amber" | "violet";
+      /** @example {} */
       customMeta?: {
         [key: string]: unknown;
       };
@@ -507,6 +508,7 @@ export interface components {
       defaultTheme?: "dark" | "light" | null;
       /** @enum {string|null} */
       defaultAccent?: "indigo" | "emerald" | "amber" | "violet" | null;
+      /** @example {} */
       customMeta?: {
         [key: string]: unknown;
       };
