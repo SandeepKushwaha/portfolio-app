@@ -9,12 +9,33 @@ import {
   type ContentType,
   createAdminDraft,
   getAdminContentList,
+  getAdminSettings,
+  listAdminInquiries,
   publishAdminContent,
+  type SiteSettingsResponse,
   unpublishAdminContent,
   updateAdminContent,
 } from "../api/owner.ts";
+import { AnalyticsOverview } from "../components/admin/AnalyticsOverview.tsx";
+import { ContactSettingsForm } from "../components/admin/ContactSettingsForm.tsx";
 import { ContentForm } from "../components/admin/ContentForm.tsx";
 import { ContentStatusActions } from "../components/admin/ContentStatusActions.tsx";
+import { InquiryInbox } from "../components/admin/InquiryInbox.tsx";
+import { Badge } from "../components/ui/badge.tsx";
+import { Button, buttonVariants } from "../components/ui/button.tsx";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card.tsx";
+import { Skeleton } from "../components/ui/skeleton.tsx";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../components/ui/tabs.tsx";
 
 export function meta() {
   return [
@@ -41,6 +62,13 @@ const CONTENT_SECTIONS: {
 export default function AdminPage() {
   const { session, logout } = useSession();
   const navigate = useNavigate();
+
+  const [activeTab, setActiveTab] = useState<string>("overview");
+  const [unreadInquiriesCount, setUnreadInquiriesCount] = useState<number>(0);
+  const [siteSettings, setSiteSettings] = useState<SiteSettingsResponse | null>(
+    null,
+  );
+  const [isLoadingSettings, setIsLoadingSettings] = useState(false);
 
   const [activeType, setActiveType] = useState<ContentType>("articles");
   const [contentList, setContentList] = useState<AdminContentResponse[]>([]);
@@ -92,6 +120,38 @@ export default function AdminPage() {
   useEffect(() => {
     loadContent();
   }, [loadContent]);
+
+  useEffect(() => {
+    if (session.status !== "authenticated") return;
+    listAdminInquiries({ page: 0, size: 1, status: "NEW" })
+      .then((page) => {
+        setUnreadInquiriesCount(
+          page.page?.totalElements ?? page.items?.length ?? 0,
+        );
+      })
+      .catch(() => {
+        // Non-blocking badge count
+      });
+  }, [session.status]);
+
+  useEffect(() => {
+    if (
+      session.status !== "authenticated" ||
+      activeTab !== "settings" ||
+      siteSettings !== null
+    ) {
+      return;
+    }
+    setIsLoadingSettings(true);
+    getAdminSettings()
+      .then((data) => setSiteSettings(data))
+      .catch((err: unknown) => {
+        setErrorMessage(
+          err instanceof Error ? err.message : "Failed to load site settings.",
+        );
+      })
+      .finally(() => setIsLoadingSettings(false));
+  }, [session.status, activeTab, siteSettings]);
 
   const handleOpenCreate = () => {
     setEditingItem(null);
@@ -221,221 +281,297 @@ export default function AdminPage() {
     CONTENT_SECTIONS.find((s) => s.type === activeType) || CONTENT_SECTIONS[0];
 
   return (
-    <div className="admin-dashboard-container">
+    <div className="mx-auto max-w-[var(--container-max-width)] px-4 py-8 sm:px-6">
       {/* Admin Top Navigation Bar */}
-      <header className="admin-header">
-        <div className="admin-header-brand">
-          <h1>CMS Administration</h1>
-          <span className="admin-badge">OWNER</span>
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            CMS Administration
+          </h1>
+          <Badge variant="default">OWNER</Badge>
         </div>
-        <div className="admin-header-actions">
-          <span className="admin-user-email">{session.user?.email}</span>
-          <Link to="/" className="btn-secondary btn-sm">View Public Site</Link>
-          <button
+        <div className="flex flex-wrap items-center gap-3">
+          {session.user?.email && (
+            <span className="text-sm text-foreground-secondary">
+              {session.user.email}
+            </span>
+          )}
+          <Link
+            to="/"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            View Public Site
+          </Link>
+          <Button
             type="button"
+            variant="destructive"
+            size="sm"
             onClick={handleLogout}
-            className="btn-danger btn-sm"
           >
             Sign Out
-          </button>
+          </Button>
         </div>
       </header>
 
-      {/* Admin Main Layout */}
-      <div className="admin-layout">
-        {/* Sidebar Navigation */}
-        <aside className="admin-sidebar" aria-label="Content sections">
-          <nav className="admin-nav-list">
-            {CONTENT_SECTIONS.map((sec) => (
-              <button
-                type="button"
-                key={sec.type}
-                onClick={() => {
-                  setActiveType(sec.type);
-                  setIsEditorOpen(false);
-                  setEditingItem(null);
-                  setStatusMessage(null);
-                  setErrorMessage(null);
-                }}
-                className={`admin-nav-item ${
-                  activeType === sec.type ? "active" : ""
-                }`}
-              >
-                {sec.label}
-              </button>
-            ))}
-          </nav>
-        </aside>
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-6"
+      >
+        <TabsList className="flex flex-wrap h-auto gap-1">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="content">Content</TabsTrigger>
+          <TabsTrigger value="inquiries" className="gap-2">
+            Inquiries
+            {unreadInquiriesCount > 0 && (
+              <Badge variant="default" className="px-1.5 py-0 text-[10px]">
+                {unreadInquiriesCount} NEW
+              </Badge>
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="settings">Site Settings</TabsTrigger>
+        </TabsList>
 
-        {/* Content Management Workspace */}
-        <main className="admin-workspace">
-          {/* Notification Messages */}
-          {statusMessage && (
-            <div
-              className="admin-status-alert"
-              role="status"
-              aria-live="polite"
-            >
-              <span>{statusMessage}</span>
-              <button
-                type="button"
-                onClick={() => setStatusMessage(null)}
-                className="btn-dismiss"
-                aria-label="Dismiss notification"
-              >
-                ×
-              </button>
-            </div>
-          )}
+        <TabsContent value="overview">
+          <AnalyticsOverview />
+        </TabsContent>
 
-          {errorMessage && (
-            <div
-              className="admin-error-alert"
-              role="alert"
-              aria-live="assertive"
-            >
-              <span>{errorMessage}</span>
-              <button
-                type="button"
-                onClick={() => setErrorMessage(null)}
-                className="btn-dismiss"
-                aria-label="Dismiss error"
-              >
-                ×
-              </button>
-            </div>
-          )}
+        <TabsContent value="content">
+          {/* Admin Main Layout */}
+          <div className="admin-layout">
+            {/* Sidebar Navigation */}
+            <aside className="admin-sidebar" aria-label="Content sections">
+              <nav className="admin-nav-list">
+                {CONTENT_SECTIONS.map((sec) => (
+                  <button
+                    type="button"
+                    key={sec.type}
+                    onClick={() => {
+                      setActiveType(sec.type);
+                      setIsEditorOpen(false);
+                      setEditingItem(null);
+                      setStatusMessage(null);
+                      setErrorMessage(null);
+                    }}
+                    className={`admin-nav-item ${
+                      activeType === sec.type ? "active" : ""
+                    }`}
+                  >
+                    {sec.label}
+                  </button>
+                ))}
+              </nav>
+            </aside>
 
-          {/* Conditional Editor View or List View */}
-          {isEditorOpen
+            {/* Content Management Workspace */}
+            <main className="admin-workspace">
+              {/* Notification Messages */}
+              {statusMessage && (
+                <div
+                  className="admin-status-alert"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span>{statusMessage}</span>
+                  <button
+                    type="button"
+                    onClick={() => setStatusMessage(null)}
+                    className="btn-dismiss"
+                    aria-label="Dismiss notification"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+
+              {errorMessage && (
+                <div
+                  className="admin-error-alert"
+                  role="alert"
+                  aria-live="assertive"
+                >
+                  <span>{errorMessage}</span>
+                  <button
+                    type="button"
+                    onClick={() => setErrorMessage(null)}
+                    className="btn-dismiss"
+                    aria-label="Dismiss error"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+
+              {/* Conditional Editor View or List View */}
+              {isEditorOpen
+                ? (
+                  <ContentForm
+                    contentType={activeType}
+                    initialData={editingItem}
+                    onSubmit={handleFormSubmit}
+                    onCancel={handleCloseEditor}
+                    isSubmitting={isSubmittingForm}
+                    serverError={formServerError}
+                    fieldErrors={formFieldErrors}
+                  />
+                )
+                : (
+                  <>
+                    <div className="admin-workspace-header">
+                      <div>
+                        <h2>Manage {activeSectionInfo.label}</h2>
+                        <p className="admin-section-subtitle">
+                          Create, edit, publish, or soft-archive{" "}
+                          {activeSectionInfo.label.toLowerCase()} entries.
+                        </p>
+                      </div>
+
+                      <div className="admin-workspace-actions">
+                        <button
+                          type="button"
+                          onClick={handleOpenCreate}
+                          className="btn-primary"
+                        >
+                          + New {activeSectionInfo.singular}
+                        </button>
+
+                        <div className="admin-filter-bar">
+                          <label htmlFor="status-filter" className="sr-only">
+                            Filter by Status
+                          </label>
+                          <select
+                            id="status-filter"
+                            value={filterStatus}
+                            onChange={(e) => setFilterStatus(e.target.value)}
+                            className="admin-select"
+                          >
+                            <option value="ALL">All Statuses</option>
+                            <option value="DRAFT">Drafts</option>
+                            <option value="PUBLISHED">Published</option>
+                            <option value="ARCHIVED">Archived</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    {isLoadingContent
+                      ? (
+                        <div className="admin-content-loading" role="status">
+                          <p>Loading {activeType}...</p>
+                        </div>
+                      )
+                      : contentList.length === 0
+                      ? (
+                        <div className="admin-empty-state">
+                          <p>
+                            No {activeType}{" "}
+                            entries found for the selected filter.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleOpenCreate}
+                            className="btn-secondary btn-sm"
+                          >
+                            Create the first{" "}
+                            {activeSectionInfo.singular.toLowerCase()}
+                          </button>
+                        </div>
+                      )
+                      : (
+                        <div className="admin-table-container">
+                          <table className="admin-table">
+                            <thead>
+                              <tr>
+                                <th>Title / Slug</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Last Modified</th>
+                                <th className="text-right">
+                                  Lifecycle Actions
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {contentList.map((item) => (
+                                <tr key={item.id}>
+                                  <td className="admin-table-title-cell">
+                                    <strong>{item.title}</strong>
+                                    <span className="admin-table-slug">
+                                      {item.slug}
+                                    </span>
+                                  </td>
+                                  <td className="admin-table-category">
+                                    {item.category || "—"}
+                                  </td>
+                                  <td>
+                                    <span
+                                      className={`status-pill status-${item.status.toLowerCase()}`}
+                                    >
+                                      {item.status}
+                                    </span>
+                                  </td>
+                                  <td className="admin-table-date">
+                                    {item.updatedAt
+                                      ? new Date(item.updatedAt)
+                                        .toLocaleDateString()
+                                      : "—"}
+                                  </td>
+                                  <td className="admin-table-actions text-right">
+                                    <ContentStatusActions
+                                      status={item.status}
+                                      onEdit={() => handleOpenEdit(item)}
+                                      onPublish={() => handlePublish(item.id)}
+                                      onUnpublish={() =>
+                                        handleUnpublish(item.id)}
+                                      onArchive={() => handleArchive(item.id)}
+                                    />
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                  </>
+                )}
+            </main>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="inquiries">
+          <InquiryInbox onUnreadCountChange={setUnreadInquiriesCount} />
+        </TabsContent>
+
+        <TabsContent value="settings">
+          {isLoadingSettings
             ? (
-              <ContentForm
-                contentType={activeType}
-                initialData={editingItem}
-                onSubmit={handleFormSubmit}
-                onCancel={handleCloseEditor}
-                isSubmitting={isSubmittingForm}
-                serverError={formServerError}
-                fieldErrors={formFieldErrors}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Site Settings</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-24 w-full" />
+                </CardContent>
+              </Card>
+            )
+            : siteSettings
+            ? (
+              <ContactSettingsForm
+                initialSettings={siteSettings}
+                onSaved={setSiteSettings}
               />
             )
             : (
-              <>
-                <div className="admin-workspace-header">
-                  <div>
-                    <h2>Manage {activeSectionInfo.label}</h2>
-                    <p className="admin-section-subtitle">
-                      Create, edit, publish, or soft-archive{" "}
-                      {activeSectionInfo.label.toLowerCase()} entries.
-                    </p>
-                  </div>
-
-                  <div className="admin-workspace-actions">
-                    <button
-                      type="button"
-                      onClick={handleOpenCreate}
-                      className="btn-primary"
-                    >
-                      + New {activeSectionInfo.singular}
-                    </button>
-
-                    <div className="admin-filter-bar">
-                      <label htmlFor="status-filter" className="sr-only">
-                        Filter by Status
-                      </label>
-                      <select
-                        id="status-filter"
-                        value={filterStatus}
-                        onChange={(e) => setFilterStatus(e.target.value)}
-                        className="admin-select"
-                      >
-                        <option value="ALL">All Statuses</option>
-                        <option value="DRAFT">Drafts</option>
-                        <option value="PUBLISHED">Published</option>
-                        <option value="ARCHIVED">Archived</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                {isLoadingContent
-                  ? (
-                    <div className="admin-content-loading" role="status">
-                      <p>Loading {activeType}...</p>
-                    </div>
-                  )
-                  : contentList.length === 0
-                  ? (
-                    <div className="admin-empty-state">
-                      <p>
-                        No {activeType} entries found for the selected filter.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={handleOpenCreate}
-                        className="btn-secondary btn-sm"
-                      >
-                        Create the first{" "}
-                        {activeSectionInfo.singular.toLowerCase()}
-                      </button>
-                    </div>
-                  )
-                  : (
-                    <div className="admin-table-container">
-                      <table className="admin-table">
-                        <thead>
-                          <tr>
-                            <th>Title / Slug</th>
-                            <th>Category</th>
-                            <th>Status</th>
-                            <th>Last Modified</th>
-                            <th className="text-right">Lifecycle Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {contentList.map((item) => (
-                            <tr key={item.id}>
-                              <td className="admin-table-title-cell">
-                                <strong>{item.title}</strong>
-                                <span className="admin-table-slug">
-                                  {item.slug}
-                                </span>
-                              </td>
-                              <td className="admin-table-category">
-                                {item.category || "—"}
-                              </td>
-                              <td>
-                                <span
-                                  className={`status-pill status-${item.status.toLowerCase()}`}
-                                >
-                                  {item.status}
-                                </span>
-                              </td>
-                              <td className="admin-table-date">
-                                {item.updatedAt
-                                  ? new Date(item.updatedAt)
-                                    .toLocaleDateString()
-                                  : "—"}
-                              </td>
-                              <td className="admin-table-actions text-right">
-                                <ContentStatusActions
-                                  status={item.status}
-                                  onEdit={() => handleOpenEdit(item)}
-                                  onPublish={() => handlePublish(item.id)}
-                                  onUnpublish={() => handleUnpublish(item.id)}
-                                  onArchive={() => handleArchive(item.id)}
-                                />
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-              </>
+              <Card>
+                <CardContent className="py-8 text-center text-sm text-foreground-secondary">
+                  Unable to load site settings.
+                </CardContent>
+              </Card>
             )}
-        </main>
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
