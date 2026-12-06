@@ -1,10 +1,20 @@
-import { Palette, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Palette, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { useStore } from "@tanstack/react-store";
 import {
   ACCENT_PRESETS,
   type AccentPreset,
   type ThemeMode,
-  useThemePreferences,
 } from "../lib/theme.ts";
+import {
+  type LayoutWidthPref,
+  resetUiPreferences,
+  setAccent,
+  setAmbient,
+  setLayoutWidth,
+  setMotion,
+  setTheme,
+  uiStore,
+} from "../lib/uiStore.ts";
 import { cn } from "../lib/utils.ts";
 import { Button } from "./ui/button.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover.tsx";
@@ -16,23 +26,22 @@ export interface ThemeCustomizerProps {
 }
 
 export function ThemeCustomizer({
-  defaultTheme,
-  defaultAccent,
+  defaultTheme: _defaultTheme,
+  defaultAccent: _defaultAccent,
   className,
 }: ThemeCustomizerProps) {
-  const {
-    theme,
-    accent,
-    motion,
-    ambient,
-    setTheme,
-    setAccent,
-    setMotion,
-    setAmbient,
-  } = useThemePreferences({
-    theme: defaultTheme,
-    accent: defaultAccent,
-  });
+  const theme = useStore(uiStore, (state) => state.theme);
+  const accent = useStore(uiStore, (state) => state.accent);
+  const layoutWidth = useStore(uiStore, (state) => state.layoutWidth);
+  const motion = useStore(uiStore, (state) => state.motion);
+  const ambient = useStore(uiStore, (state) => state.ambient);
+
+  const layoutWidthOptions: readonly { id: LayoutWidthPref; label: string }[] =
+    [
+      { id: "standard", label: "Standard" },
+      { id: "wide", label: "Wide" },
+      { id: "full", label: "Full" },
+    ];
 
   return (
     <Popover>
@@ -168,6 +177,43 @@ export function ThemeCustomizer({
                 : "Off"}
             </Button>
           </div>
+        </div>
+
+        <div className="space-y-2 border-t border-border pt-3">
+          <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            Layout Width
+          </span>
+          <div
+            className="grid grid-cols-3 gap-2"
+            role="group"
+            aria-label="Layout width"
+          >
+            {layoutWidthOptions.map((option) => (
+              <Button
+                key={option.id}
+                type="button"
+                size="sm"
+                variant={layoutWidth === option.id ? "default" : "outline"}
+                onClick={() => setLayoutWidth(option.id)}
+                aria-pressed={layoutWidth === option.id}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="border-t border-border pt-3">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="w-full justify-center gap-1.5 text-xs text-foreground-secondary"
+            onClick={() => resetUiPreferences()}
+          >
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            Reset
+          </Button>
         </div>
       </PopoverContent>
     </Popover>

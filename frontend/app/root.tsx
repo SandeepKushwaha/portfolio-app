@@ -9,7 +9,14 @@ import {
   useRouteError,
   useRouteLoaderData,
 } from "react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+import {
+  type DehydratedState,
+  HydrationBoundary,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { getQueryClient } from "./lib/queryClient.ts";
+import { hydrateUiStoreFromDom } from "./lib/uiStore.ts";
 import { getPublicSettings } from "./api/public.ts";
 import { THEME_INIT_SCRIPT } from "./lib/theme.ts";
 import {
@@ -72,6 +79,14 @@ export function Layout({ children }: { children: ReactNode }) {
   const rootData = useRouteLoaderData<typeof loader>("root");
   const defaultTheme = rootData?.defaultTheme ?? "dark";
   const defaultAccent = rootData?.defaultAccent ?? "indigo";
+  const dehydratedState =
+    (rootData as { dehydratedState?: DehydratedState } | undefined)
+      ?.dehydratedState;
+  const queryClient = getQueryClient();
+
+  useEffect(() => {
+    hydrateUiStoreFromDom();
+  }, []);
   const envScript = `window.__ENV__ = ${
     JSON.stringify({
       API_BASE_URL: rootData?.publicApiBaseUrl ?? "http://localhost:8080",
@@ -95,23 +110,31 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
-        <AppMotionProvider>
-          <ThreeBackground />
-          <a href="#main-content" className="skip-link">
-            Skip to main content
-          </a>
-          <div className="app-container relative z-0 flex min-h-screen flex-col">
-            <SiteHeader currentPath={pathname} />
+        <QueryClientProvider client={queryClient}>
+          <HydrationBoundary state={dehydratedState}>
+            <AppMotionProvider>
+              <ThreeBackground />
+              <a href="#main-content" className="skip-link">
+                Skip to main content
+              </a>
+              <div className="app-container relative z-0 flex min-h-screen flex-col">
+                <SiteHeader currentPath={pathname} />
 
-            <main id="main-content" tabIndex={-1} className="site-main flex-1">
-              <PageTransition routeKey={pathname}>
-                {children}
-              </PageTransition>
-            </main>
+                <main
+                  id="main-content"
+                  tabIndex={-1}
+                  className="site-main flex-1"
+                >
+                  <PageTransition routeKey={pathname}>
+                    {children}
+                  </PageTransition>
+                </main>
 
-            <SiteFooter />
-          </div>
-        </AppMotionProvider>
+                <SiteFooter />
+              </div>
+            </AppMotionProvider>
+          </HydrationBoundary>
+        </QueryClientProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
