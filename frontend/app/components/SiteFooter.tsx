@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
+import { checkSession } from "../auth/session.ts";
 import { isSafeExternalUrl } from "../lib/utils.ts";
 
 export interface FooterSocialLink {
@@ -18,6 +20,21 @@ export function SiteFooter({
   links = [],
 }: SiteFooterProps) {
   const safeLinks = links.filter((l) => isSafeExternalUrl(l.url));
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    checkSession(controller.signal)
+      .then((user) => {
+        if (!controller.signal.aborted && user?.authenticated) {
+          setIsAuthenticated(true);
+        }
+      })
+      .catch(() => {
+        // Ignore abort/network errors in public footer
+      });
+    return () => controller.abort();
+  }, []);
 
   return (
     <footer
@@ -48,12 +65,23 @@ export function SiteFooter({
           >
             Sitemap
           </a>
-          <a
-            href="/login"
-            className="hover:text-foreground hover:underline"
-          >
-            Owner Sign In
-          </a>
+          {isAuthenticated
+            ? (
+              <a
+                href="/admin"
+                className="hover:text-foreground hover:underline"
+              >
+                Admin CMS
+              </a>
+            )
+            : (
+              <a
+                href="/login"
+                className="hover:text-foreground hover:underline"
+              >
+                Owner Sign In
+              </a>
+            )}
           {safeLinks.map((link) => (
             <a
               key={link.url}

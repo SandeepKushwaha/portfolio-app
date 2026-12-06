@@ -123,7 +123,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <main
                   id="main-content"
                   tabIndex={-1}
-                  className="site-main flex-1"
+                  className="site-main flex-1 px-4 sm:px-8 lg:px-12 2xl:px-20"
                 >
                   <PageTransition routeKey={pathname}>
                     {children}
