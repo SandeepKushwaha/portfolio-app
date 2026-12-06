@@ -64,8 +64,8 @@
   --bg-code-header: rgba(255, 255, 255, 0.03);
 
   --text-primary: #F8FAFC;
-  --text-secondary: #9BA7BC;
-  --text-muted: #8B97AD;
+  --text-secondary: #E2E8F0;
+  --text-muted: #94A3B8;
 
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
@@ -316,7 +316,7 @@
   }
 
   [data-layout-width="full"] {
-    --container-max-width: min(1600px, 95vw);
+    --container-max-width: min(2200px, 94vw);
   }
 
   /* App container */

@@ -338,10 +338,13 @@ export default function AdminPage() {
 
         <TabsContent value="content">
           {/* Admin Main Layout */}
-          <div className="admin-layout">
+          <div className="admin-layout flex flex-col gap-6 lg:flex-row lg:items-start">
             {/* Sidebar Navigation */}
-            <aside className="admin-sidebar" aria-label="Content sections">
-              <nav className="admin-nav-list">
+            <aside
+              className="admin-sidebar w-full shrink-0 lg:w-56"
+              aria-label="Content sections"
+            >
+              <nav className="admin-nav-list flex flex-wrap gap-2 lg:flex-col">
                 {CONTENT_SECTIONS.map((sec) => (
                   <button
                     type="button"
@@ -353,8 +356,10 @@ export default function AdminPage() {
                       setStatusMessage(null);
                       setErrorMessage(null);
                     }}
-                    className={`admin-nav-item ${
-                      activeType === sec.type ? "active" : ""
+                    className={`admin-nav-item rounded-lg px-3.5 py-2 text-left text-sm font-medium transition-colors ${
+                      activeType === sec.type
+                        ? "active bg-primary text-primary-foreground shadow-sm"
+                        : "text-foreground-secondary hover:bg-muted hover:text-foreground"
                     }`}
                   >
                     {sec.label}
@@ -364,7 +369,7 @@ export default function AdminPage() {
             </aside>
 
             {/* Content Management Workspace */}
-            <main className="admin-workspace">
+            <main className="admin-workspace min-w-0 flex-1 space-y-6">
               {/* Notification Messages */}
               {statusMessage && (
                 <div
@@ -417,39 +422,54 @@ export default function AdminPage() {
                 )
                 : (
                   <>
-                    <div className="admin-workspace-header">
-                      <div>
-                        <h2>Manage {activeSectionInfo.label}</h2>
-                        <p className="admin-section-subtitle">
+                    <div className="admin-workspace-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="space-y-1">
+                        <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                          Manage {activeSectionInfo.label}
+                        </h2>
+                        <p className="admin-section-subtitle text-sm text-foreground-secondary">
                           Create, edit, publish, or soft-archive{" "}
                           {activeSectionInfo.label.toLowerCase()} entries.
                         </p>
                       </div>
 
-                      <div className="admin-workspace-actions">
-                        <button
+                      <div className="admin-workspace-actions flex flex-wrap items-center gap-3">
+                        <Button
                           type="button"
                           onClick={handleOpenCreate}
+                          size="sm"
                           className="btn-primary"
                         >
                           + New {activeSectionInfo.singular}
-                        </button>
+                        </Button>
 
-                        <div className="admin-filter-bar">
-                          <label htmlFor="status-filter" className="sr-only">
-                            Filter by Status
-                          </label>
-                          <select
-                            id="status-filter"
-                            value={filterStatus}
-                            onChange={(e) => setFilterStatus(e.target.value)}
-                            className="admin-select"
-                          >
-                            <option value="ALL">All Statuses</option>
-                            <option value="DRAFT">Drafts</option>
-                            <option value="PUBLISHED">Published</option>
-                            <option value="ARCHIVED">Archived</option>
-                          </select>
+                        <div
+                          className="admin-filter-bar flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-muted/40 p-1"
+                          role="group"
+                          aria-label="Filter by Status"
+                        >
+                          {(
+                            [
+                              { value: "ALL", label: "All" },
+                              { value: "DRAFT", label: "Drafts" },
+                              { value: "PUBLISHED", label: "Published" },
+                              { value: "ARCHIVED", label: "Archived" },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => setFilterStatus(opt.value)}
+                              aria-pressed={filterStatus === opt.value}
+                              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                                filterStatus === opt.value
+                                  ? "bg-background text-foreground shadow-sm"
+                                  : "text-foreground-secondary hover:text-foreground"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
                         </div>
                       </div>
                     </div>

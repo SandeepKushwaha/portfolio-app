@@ -51,6 +51,7 @@ function syncDomAndStorage(prefs: UiPreferences): void {
     root.dataset.layoutWidth = prefs.layoutWidth;
     root.dataset.motion = prefs.motion;
     root.dataset.ambient = prefs.ambient;
+    root.style.colorScheme = prefs.theme;
   }
 
   if (typeof localStorage !== "undefined") {
