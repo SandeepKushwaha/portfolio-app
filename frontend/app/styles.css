@@ -50,6 +50,20 @@
   --color-border: var(--border-subtle);
 }
 
+/* Layout presets must stay outside Tailwind layers so they can override the
+   unlayered default width above. */
+:root[data-layout-width="standard"] {
+  --container-max-width: 1024px;
+}
+
+:root[data-layout-width="wide"] {
+  --container-max-width: 1440px;
+}
+
+:root[data-layout-width="full"] {
+  --container-max-width: 100%;
+}
+
 /* --- Theme: Dark (Deep Space Obsidian) --- */
 :root,
 [data-theme="dark"] {
@@ -306,27 +320,14 @@
     top: 1rem;
   }
 
-  /* Layout width presets */
-  [data-layout-width="standard"] {
-    --container-max-width: 1024px;
-  }
-
-  [data-layout-width="wide"] {
-    --container-max-width: 1440px;
-  }
-
-  [data-layout-width="full"] {
-    --container-max-width: 100%;
-  }
-
   /* App container */
   .app-container {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
     width: 100%;
-    max-width: var(--container-max-width, 100%);
-    margin-inline: auto;
+    min-width: 0;
+    max-width: none;
   }
 
   .site-header-inner,
@@ -397,11 +398,16 @@
 
   .site-main {
     flex: 1;
+    min-width: 0;
     max-width: var(--container-max-width);
     margin: 0 auto;
     width: 100%;
     padding: 3rem 1.5rem;
     outline: none;
+  }
+
+  .site-main :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--text-primary);
   }
 
   .hero-section {
@@ -1987,4 +1993,66 @@
       border-bottom: 1px solid var(--color-border);
     }
   }
+}
+
+/* Keep authored Markdown headings readable after Typography utilities load. */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  color: var(--text-primary);
+}
+
+/* Keep every authored Markdown format readable when Typography utilities load. */
+.markdown-body.prose {
+  --tw-prose-body: var(--text-secondary);
+  --tw-prose-headings: var(--text-primary);
+  --tw-prose-links: var(--accent-text);
+  --tw-prose-bold: var(--text-primary);
+  --tw-prose-counters: var(--text-muted);
+  --tw-prose-bullets: var(--text-muted);
+  --tw-prose-quotes: var(--text-primary);
+  --tw-prose-code: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.markdown-body.prose a:not(.heading-anchor) {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.markdown-body.prose a:not(.heading-anchor):hover,
+.markdown-body.prose a:not(.heading-anchor):focus-visible {
+  color: var(--accent-secondary);
+  text-decoration-thickness: 2px;
+}
+
+.markdown-body.prose :is(strong, b, em, i, u, s, del, ins, mark) {
+  color: var(--text-primary);
+}
+
+.markdown-body.prose :is(u, ins) {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.15em;
+}
+
+.markdown-body.prose :is(s, del) {
+  text-decoration: line-through;
+  text-decoration-color: currentColor;
+}
+
+.markdown-body.prose .heading-anchor {
+  color: var(--text-muted);
+}
+
+.markdown-body.prose :is(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
+.markdown-body.prose .heading-anchor:focus-visible {
+  color: var(--accent-text);
+  opacity: 1;
 }
