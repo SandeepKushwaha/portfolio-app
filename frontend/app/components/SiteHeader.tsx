@@ -17,11 +17,23 @@ import {
 
 export interface SiteHeaderProps {
   ownerName?: string;
+  siteTitle?: string;
+  logoUrl?: string;
   availabilityStatus?: string;
   isAvailable?: boolean;
   defaultTheme?: ThemeMode;
   defaultAccent?: AccentPreset;
   currentPath?: string;
+}
+
+function isSafeLogoUrl(url?: string | null): url is string {
+  if (!url) return false;
+  const trimmed = url.trim().toLowerCase();
+  return (
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    (trimmed.startsWith("/") && !trimmed.startsWith("//"))
+  );
 }
 
 const NAV_ITEMS = [
@@ -35,6 +47,8 @@ const NAV_ITEMS = [
 
 export function SiteHeader({
   ownerName = "Sandeep Kushwaha",
+  siteTitle,
+  logoUrl,
   availabilityStatus = "Available for select engineering opportunities",
   isAvailable = true,
   defaultTheme,
@@ -42,6 +56,8 @@ export function SiteHeader({
   currentPath = "",
 }: SiteHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const displayBrand = siteTitle?.trim() || ownerName;
+  const hasLogo = isSafeLogoUrl(logoUrl);
 
   const isNavActive = (href: string) => {
     if (!currentPath) return false;
@@ -60,13 +76,23 @@ export function SiteHeader({
           <a
             href="/"
             className="inline-flex items-center gap-2.5 font-extrabold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[var(--radius-md)]"
-            aria-label={`${ownerName} Portfolio Home`}
+            aria-label={`${displayBrand} Portfolio Home`}
           >
-            <span className="inline-flex size-9 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-glow)] bg-[var(--accent-soft)] font-mono text-sm font-bold text-primary-text">
-              SK
-            </span>
+            {hasLogo
+              ? (
+                <img
+                  src={logoUrl}
+                  alt={`${displayBrand} logo`}
+                  className="size-9 rounded-[var(--radius-md)] border border-[var(--border-glow)] object-cover"
+                />
+              )
+              : (
+                <span className="inline-flex size-9 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-glow)] bg-[var(--accent-soft)] font-mono text-sm font-bold text-primary-text">
+                  SK
+                </span>
+              )}
             <span className="hidden text-sm font-semibold sm:inline-block">
-              {ownerName}
+              {displayBrand}
             </span>
           </a>
           <StatusBeacon
