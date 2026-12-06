@@ -194,3 +194,30 @@ flowchart LR
 | **T-05-04 (XSS in JSON-LD)** | `seo.ts` | Custom JSON serializer escaping `<` as `\u003c` inside `<script type="application/ld+json">`. |
 | **T-05-05 (Privilege Escalation)** | `/api/v1/admin/**` | Session cookie + `ROLE_OWNER` + CSRF validation enforced on all settings, inquiry, and analytics admin endpoints. |
 | **T-05-06 (Native Sort SQL Crash)** | `ContentEntryRepository` | Explicit `ORDER BY` in native JSONB SQL + `countQuery` paired with unsorted `PageRequest.of(page, size)`. |
+
+---
+
+## TanStack State Management & UI Customization Research
+
+### 1. Current Baseline Audit
+- **Runtime & Deps (`frontend/deno.json`):** Deno 2 (`"nodeModulesDir": "auto"`), React `^19.0.0`, React Router `^7.2.0`, Vite `^6.2.0`.
+- **Root & Theme (`frontend/app/root.tsx`, `frontend/app/lib/theme.ts`):** `root.tsx` injects `THEME_INIT_SCRIPT` in `<head>` for Zero-FOUC `data-theme`, `data-accent`, `data-motion`, and `data-ambient` attributes, and wraps `<body>` in `<AppMotionProvider>`. No global `QueryClientProvider` or reactive UI store exists yet.
+- **API Layer (`frontend/app/api/`):** `client.ts`, `public.ts`, `owner.ts`, and `openapi.d.ts` provide native `fetch`-based typed operations (`listPublicProjects`, `listPublicArticles`, `getPublicProfile`, etc.) with `credentials: "omit"` for public reads.
+
+### 2. Recommended Packages (Deno 2 + React 19 Compatible)
+Add to `frontend/deno.json` `imports`:
+- **`@tanstack/react-query` (`npm:@tanstack/react-query@^5.62.0`):** Server/API state, request deduplication, stale-while-revalidate caching, and optimistic mutations for CMS admin flows. v5.62+ is React 19 compatible.
+- **`@tanstack/react-store` (`npm:@tanstack/react-store@^0.7.0`):** Lightweight, framework-agnostic reactive store for client UI customization state (`theme`, `accent`, `layoutWidth`: `"standard" | "wide" | "full"`, `motion`, `ambient`). Using `useStore(uiStore, (s) => s.layoutWidth)` subscribes components to fine-grained slices without whole-tree Context re-renders.
+- **`@tanstack/react-query-devtools` (`npm:@tanstack/react-query-devtools@^5.62.0`, optional):** Lazy-loaded only in `import.meta.env.DEV`.
+
+### 3. SSR Hydration Pattern (React Router v7 + OpenAPI Client)
+1. **Per-Request Server `QueryClient` vs. Client Singleton:**
+   - **Server (SSR):** Instantiate `new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } })` **per request** inside React Router v7 `loader`s (never a module-level singleton on the server, which would leak cached data across requests). Prefetch with `await queryClient.prefetchQuery(...)` and return `{ dehydratedState: dehydrate(queryClient) }`.
+   - **Client:** Maintain a **browser singleton** `QueryClient` (via `getQueryClient()` / `useState(() => makeQueryClient())` in `root.tsx` `Layout`) so client-side navigations share a persistent cache.
+   - **Hydration:** Wrap `<Outlet />` in `<QueryClientProvider client={queryClient}>` and `<HydrationBoundary state={dehydratedState}>` (reading `dehydratedState` from route/root loader data).
+2. **OpenAPI Typed Client Integration (`frontend/app/api/`):**
+   - Define centralized `queryOptions(...)` factories (e.g., `publicQueries.projects(params)` calling `listPublicProjects(params)` from `app/api/public.ts`).
+   - Share the exact same `queryOptions` between `loader` (`queryClient.ensureQueryData(publicQueries.projects(params))`) and components (`useQuery(publicQueries.projects(params))`), preserving `openapi.d.ts` types and `credentials: "omit"`.
+3. **UI Store SSR Safety (`@tanstack/react-store`):**
+   - Initialize `uiStore` with deterministic SSR-safe defaults (`dark`, `indigo`, `standard`, `auto`, `on`).
+   - On client mount, hydrate `uiStore` from `document.documentElement` attributes (`readDomPreferences()` in `app/lib/theme.ts`) so `THEME_INIT_SCRIPT` remains the Zero-FOUC source of truth, and persist subsequent changes to both `localStorage` and `<html>` `data-*` attributes.
