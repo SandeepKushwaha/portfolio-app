@@ -48,6 +48,12 @@ export function SiteFooter({
           >
             Sitemap
           </a>
+          <a
+            href="/login"
+            className="hover:text-foreground hover:underline"
+          >
+            Owner Sign In
+          </a>
           {safeLinks.map((link) => (
             <a
               key={link.url}

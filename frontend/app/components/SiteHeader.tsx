@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Menu, ShieldCheck } from "lucide-react";
+import { Menu } from "lucide-react";
 import { type AccentPreset, type ThemeMode } from "../lib/theme.ts";
 import { cn } from "../lib/utils.ts";
 import { StatusBeacon } from "./StatusBeacon.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 import { ThemeCustomizer } from "./ThemeCustomizer.tsx";
-import { Button, buttonVariants } from "./ui/button.tsx";
+import { Button } from "./ui/button.tsx";
 import {
   Dialog,
   DialogContent,
@@ -111,17 +111,6 @@ export function SiteHeader({
             defaultAccent={defaultAccent}
             className="text-foreground-secondary hover:text-foreground"
           />
-          <a
-            href="/admin"
-            aria-label="Owner CMS Login"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "ml-1 hidden sm:inline-flex",
-            )}
-          >
-            <ShieldCheck className="size-3.5" aria-hidden="true" />
-            Admin CMS
-          </a>
 
           <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
             <DialogTrigger asChild>
@@ -139,7 +128,7 @@ export function SiteHeader({
               <DialogHeader>
                 <DialogTitle>{ownerName}</DialogTitle>
                 <DialogDescription>
-                  Navigate portfolio sections and CMS tools.
+                  Navigate portfolio sections.
                 </DialogDescription>
               </DialogHeader>
               <nav
@@ -165,17 +154,6 @@ export function SiteHeader({
                     </a>
                   );
                 })}
-                <a
-                  href="/admin"
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "md" }),
-                    "mt-3 w-full justify-center",
-                  )}
-                >
-                  <ShieldCheck className="size-4" aria-hidden="true" />
-                  Admin CMS
-                </a>
               </nav>
             </DialogContent>
           </Dialog>

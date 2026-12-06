@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Mail, RefreshCw, Trash2 } from "lucide-react";
+import { Check, Copy, Mail, RefreshCw, Trash2 } from "lucide-react";
 import {
   deleteAdminInquiry,
   listAdminInquiries,
@@ -8,7 +8,7 @@ import {
 } from "../../api/owner.ts";
 import { Alert, AlertDescription } from "../ui/alert.tsx";
 import { Badge } from "../ui/badge.tsx";
-import { Button } from "../ui/button.tsx";
+import { Button, buttonVariants } from "../ui/button.tsx";
 import {
   Card,
   CardContent,
@@ -16,6 +16,14 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card.tsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog.tsx";
 import { Skeleton } from "../ui/skeleton.tsx";
 
 const STATUS_FILTERS = ["ALL", "NEW", "READ", "REPLIED", "ARCHIVED"] as const;
@@ -36,12 +44,21 @@ function statusBadgeVariant(
   }
 }
 
-export function InquiryInbox() {
+export interface InquiryInboxProps {
+  onUnreadCountChange?: (count: number) => void;
+}
+
+export function InquiryInbox({ onUnreadCountChange }: InquiryInboxProps = {}) {
   const [filter, setFilter] = useState<StatusFilter>("ALL");
   const [inquiries, setInquiries] = useState<VisitorInquiryResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [selectedInquiry, setSelectedInquiry] = useState<
+    VisitorInquiryResponse | null
+  >(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const loadInquiries = useCallback(async () => {
     setLoading(true);
@@ -52,7 +69,11 @@ export function InquiryInbox() {
         size: 50,
         status: filter === "ALL" ? undefined : filter,
       });
-      setInquiries(page.items ?? []);
+      const items = page.items ?? [];
+      setInquiries(items);
+      if (filter === "ALL" && onUnreadCountChange) {
+        onUnreadCountChange(items.filter((i) => i.status === "NEW").length);
+      }
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "Failed to load inquiries.",
@@ -60,7 +81,7 @@ export function InquiryInbox() {
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, onUnreadCountChange]);
 
   useEffect(() => {
     void loadInquiries();
@@ -71,9 +92,14 @@ export function InquiryInbox() {
     setError(null);
     try {
       const updated = await updateAdminInquiryStatus(id, nextStatus);
-      setInquiries((prev) =>
-        prev.map((item) => (item.id === id ? updated : item))
-      );
+      setInquiries((prev) => {
+        const next = prev.map((item) => (item.id === id ? updated : item));
+        if (filter === "ALL" && onUnreadCountChange) {
+          onUnreadCountChange(next.filter((i) => i.status === "NEW").length);
+        }
+        return next;
+      });
+      setSelectedInquiry((prev) => (prev?.id === id ? updated : prev));
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "Failed to update inquiry status.",
@@ -88,7 +114,15 @@ export function InquiryInbox() {
     setError(null);
     try {
       await deleteAdminInquiry(id);
-      setInquiries((prev) => prev.filter((item) => item.id !== id));
+      setInquiries((prev) => {
+        const next = prev.filter((item) => item.id !== id);
+        if (filter === "ALL" && onUnreadCountChange) {
+          onUnreadCountChange(next.filter((i) => i.status === "NEW").length);
+        }
+        return next;
+      });
+      setConfirmDeleteId(null);
+      setSelectedInquiry((prev) => (prev?.id === id ? null : prev));
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "Failed to delete inquiry.",
@@ -96,6 +130,24 @@ export function InquiryInbox() {
     } finally {
       setBusyId(null);
     }
+  }
+
+  async function handleCopyEmail(id: string, email: string) {
+    try {
+      await navigator.clipboard?.writeText(email);
+      setCopiedId(id);
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev));
+      }, 2000);
+    } catch {
+      setError("Failed to copy email address to clipboard.");
+    }
+  }
+
+  function buildMailtoHref(inquiry: VisitorInquiryResponse): string {
+    return `mailto:${encodeURIComponent(inquiry.email)}?subject=${
+      encodeURIComponent(`Re: ${inquiry.subject || "Your portfolio inquiry"}`)
+    }`;
   }
 
   return (
@@ -159,20 +211,23 @@ export function InquiryInbox() {
           <div className="space-y-4">
             {inquiries.map((inquiry) => {
               const isBusy = busyId === inquiry.id;
-              const mailtoHref = `mailto:${
-                encodeURIComponent(inquiry.email)
-              }?subject=${
-                encodeURIComponent(
-                  `Re: ${inquiry.subject || "Your portfolio inquiry"}`,
-                )
-              }`;
+              const mailtoHref = buildMailtoHref(inquiry);
+              const isCopied = copiedId === inquiry.id;
+              const isConfirmingDelete = confirmDeleteId === inquiry.id;
 
               return (
-                <Card key={inquiry.id}>
+                <Card
+                  key={inquiry.id}
+                  className="transition-colors hover:border-[var(--border-hover)]"
+                >
                   <CardHeader className="pb-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <CardTitle className="text-base">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedInquiry(inquiry)}
+                        className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[var(--radius-sm)]"
+                      >
+                        <CardTitle className="text-base hover:text-primary transition-colors">
                           {inquiry.subject || "Portfolio Inquiry"}
                         </CardTitle>
                         <CardDescription>
@@ -181,7 +236,7 @@ export function InquiryInbox() {
                             ? ` • ${inquiry.inquiryCategory}`
                             : ""}
                         </CardDescription>
-                      </div>
+                      </button>
                       <div className="flex items-center gap-2">
                         <Badge variant={statusBadgeVariant(inquiry.status)}>
                           {inquiry.status}
@@ -235,24 +290,91 @@ export function InquiryInbox() {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <a
-                          href={mailtoHref}
-                          className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                        >
-                          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                          Reply via Email
-                        </a>
+                      <div className="flex flex-wrap items-center gap-2">
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
-                          disabled={isBusy}
-                          onClick={() => void handleDelete(inquiry.id)}
-                          aria-label={`Delete inquiry from ${inquiry.name}`}
+                          onClick={() =>
+                            void handleCopyEmail(inquiry.id, inquiry.email)}
+                          aria-label={`Copy email ${inquiry.email}`}
                         >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          {isCopied
+                            ? (
+                              <>
+                                <Check
+                                  className="h-3.5 w-3.5 mr-1 text-emerald-500"
+                                  aria-hidden="true"
+                                />
+                                Copied
+                              </>
+                            )
+                            : (
+                              <>
+                                <Copy
+                                  className="h-3.5 w-3.5 mr-1"
+                                  aria-hidden="true"
+                                />
+                                Copy Email
+                              </>
+                            )}
                         </Button>
+                        <a
+                          href={mailtoHref}
+                          onClick={() => {
+                            if (inquiry.status !== "REPLIED") {
+                              void handleStatusChange(inquiry.id, "REPLIED");
+                            }
+                          }}
+                          className={buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                          })}
+                        >
+                          <Mail
+                            className="h-3.5 w-3.5 mr-1"
+                            aria-hidden="true"
+                          />
+                          Reply via Email
+                        </a>
+                        {isConfirmingDelete
+                          ? (
+                            <div className="flex items-center gap-1.5">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="destructive"
+                                disabled={isBusy}
+                                onClick={() => void handleDelete(inquiry.id)}
+                              >
+                                Confirm Delete
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                disabled={isBusy}
+                                onClick={() => setConfirmDeleteId(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          )
+                          : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={isBusy}
+                              onClick={() => setConfirmDeleteId(inquiry.id)}
+                              aria-label={`Delete inquiry from ${inquiry.name}`}
+                            >
+                              <Trash2
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            </Button>
+                          )}
                       </div>
                     </div>
                   </CardContent>
@@ -261,6 +383,167 @@ export function InquiryInbox() {
             })}
           </div>
         )}
+      <Dialog
+        open={Boolean(selectedInquiry)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedInquiry(null);
+            setConfirmDeleteId(null);
+          }
+        }}
+      >
+        {selectedInquiry && (
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
+                <DialogTitle>
+                  {selectedInquiry.subject || "Portfolio Inquiry"}
+                </DialogTitle>
+                <Badge variant={statusBadgeVariant(selectedInquiry.status)}>
+                  {selectedInquiry.status}
+                </Badge>
+              </div>
+              <DialogDescription>
+                From {selectedInquiry.name} ({selectedInquiry.email})
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 text-sm">
+              <dl className="grid grid-cols-1 gap-3 rounded-[var(--radius-md)] border border-border bg-surface p-3 sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-medium text-foreground-secondary">
+                    Category
+                  </dt>
+                  <dd className="mt-0.5 text-foreground">
+                    {selectedInquiry.inquiryCategory || "General"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-foreground-secondary">
+                    Received
+                  </dt>
+                  <dd className="mt-0.5 text-foreground">
+                    {selectedInquiry.createdAt
+                      ? new Date(selectedInquiry.createdAt).toLocaleString()
+                      : "Unknown"}
+                  </dd>
+                </div>
+                {selectedInquiry.projectBudget && (
+                  <div>
+                    <dt className="text-xs font-medium text-foreground-secondary">
+                      Project Budget
+                    </dt>
+                    <dd className="mt-0.5 text-foreground">
+                      {selectedInquiry.projectBudget}
+                    </dd>
+                  </div>
+                )}
+                {selectedInquiry.timeline && (
+                  <div>
+                    <dt className="text-xs font-medium text-foreground-secondary">
+                      Timeline
+                    </dt>
+                    <dd className="mt-0.5 text-foreground">
+                      {selectedInquiry.timeline}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="rounded-[var(--radius-md)] border border-border bg-background p-4">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  {selectedInquiry.message}
+                </p>
+              </div>
+            </div>
+
+            <DialogFooter className="flex-wrap gap-2 sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    void handleCopyEmail(
+                      selectedInquiry.id,
+                      selectedInquiry.email,
+                    )}
+                >
+                  {copiedId === selectedInquiry.id
+                    ? (
+                      <>
+                        <Check
+                          className="h-3.5 w-3.5 mr-1 text-emerald-500"
+                          aria-hidden="true"
+                        />
+                        Copied
+                      </>
+                    )
+                    : (
+                      <>
+                        <Copy
+                          className="h-3.5 w-3.5 mr-1"
+                          aria-hidden="true"
+                        />
+                        Copy Email
+                      </>
+                    )}
+                </Button>
+                <a
+                  href={buildMailtoHref(selectedInquiry)}
+                  onClick={() => {
+                    if (selectedInquiry.status !== "REPLIED") {
+                      void handleStatusChange(selectedInquiry.id, "REPLIED");
+                    }
+                  }}
+                  className={buttonVariants({
+                    variant: "default",
+                    size: "sm",
+                  })}
+                >
+                  <Mail className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                  Reply via Email
+                </a>
+              </div>
+
+              {confirmDeleteId === selectedInquiry.id
+                ? (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      disabled={busyId === selectedInquiry.id}
+                      onClick={() => void handleDelete(selectedInquiry.id)}
+                    >
+                      Confirm Delete
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setConfirmDeleteId(null)}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                )
+                : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={busyId === selectedInquiry.id}
+                    onClick={() => setConfirmDeleteId(selectedInquiry.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                    Delete
+                  </Button>
+                )}
+            </DialogFooter>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }
