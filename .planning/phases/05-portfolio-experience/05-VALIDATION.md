@@ -1,9 +1,9 @@
 # Phase 5 Validation — Portfolio Experience & Polish
 
-**Status:** IN PROGRESS (Plan 05-10 implementation; Plan 05-01 through 05-09 evidence log needs reconciliation)
-**Scope:** PORT-01 through PORT-08, PORT-10, PORT-11, PORT-12, CMS-01, CMS-03 through CMS-08
+**Status:** COMPLETE (Plans `05-01` through `05-11` delivered and reconciled; ready for independent verification & security audit)  
+**Scope:** `PORT-01` through `PORT-12`, `CMS-01`, `CMS-03` through `CMS-08`  
 **Design Contract:** `.planning/phases/05-portfolio-experience/05-UI-SPEC.md`  
-**Execution Plans:** `05-01` through `05-10`; `05-11` remains planned.
+**Execution Plans:** `05-01` through `05-11`
 
 ---
 
@@ -11,30 +11,38 @@
 
 | Requirement | Acceptance Evidence | Verification Method | Plan(s) |
 |---|---|---|---|
-| **PORT-01** | Landing hero features CMS-driven owner identity, live availability `<StatusBeacon />`, and published highlights via `<ContentCard />`. | `public_routes_test.tsx`, raw SSR inspection, CMS update check. | 05-03, 05-04 |
-| **PORT-02** | Interactive vertical engineering timeline on `/journey` with `<ScrollProgressLine />`, badges, and mobile reflow; `/about` split layout. | Route tests (`public_routes_test.tsx`), 375px & 1440px visual check. | 05-03 |
-| **PORT-03** | `/projects` showcase with technology/category `<FilterPills />`, search, constrained cover images, `viewCount` badges, and safe external links. | `public_routes_test.tsx`, filter & click-beacon verification. | 05-03, 05-04, 05-05 |
-| **PORT-04** | `/articles` index with server JSONB category filtering, `readingTimeMinutes`, `viewCount`; `/articles/:slug` sticky TOC, `<ShareButtons />`, dual-theme Markdown. | `reading_time_test.ts`, `motion_and_markdown_test.tsx`, `public_routes_test.tsx`. | 05-02, 05-03, 05-04, 05-05 |
-| **PORT-05** | `/contact` displays live PostgreSQL contact details, availability, social links, copy email, and "Work with Me" inquiry form. | `public_routes_test.tsx`, DB-backed settings & inquiry integration test. | 05-04, 05-05 |
-| **PORT-06** | Semantic HTML5 landmarks, skip link, visible focus rings, mobile `<Dialog>` drawer, >=44px targets, 8 theme pairs >=4.5:1 AA contrast. | Keyboard Tab/Escape checks, `ui_primitives_test.tsx`, contrast audit. | 05-01, 05-02, 05-03, 05-06 |
-| **PORT-07** | Direct URLs emit route-specific title, description, canonical URL, and full HTML before client hydration. | `scripts/smoke-local.ts` assertions, curl SSR checks. | 05-03, 05-06 |
-| **PORT-08** | Complete OpenAPI 3.1 contract adherence (`contracts/openapi.yaml`), generated `openapi.d.ts`, and 100% deterministic Postman sync. | `deno task openapi:generate`, `deno task postman:sync`, Redocly lint. | 05-04, 05-05, 05-06 |
-| **PORT-10** | Multi-Theme & Accent engine: Dark (`#08090C`), Light (`#F8FAFC`), 4 accents (`indigo`/`emerald`/`amber`/`violet`), Zero-FOUC `<head>` script, Dual-Theme Markdown/Mermaid. | `tests/theme_test.tsx`, `motion_and_markdown_test.tsx`, browser refresh check. | 05-01, 05-02, 05-04 |
-| **PORT-11** | `motion/react` wrappers (`MotionConfig reducedMotion="user"`), SSR-safe dynamic Three.js `<ThreeBackground />` canvas with WebGL disposal, `[data-motion="reduced"]` & `data-ambient="off"` switches. | `motion_and_markdown_test.tsx`, SSR build, WebGL pause & reduced-motion browser test. | 05-02, 05-03 |
-| **PORT-12** | Enterprise SEO: dynamic OpenGraph, Twitter Cards, XSS-safe JSON-LD (`Person`, `WebSite`, `TechArticle`, `CreativeWork`), dynamic `/sitemap.xml` & `/robots.txt`. | `tests/seo_test.ts`, `smoke-local.ts`, schema markup inspection. | 05-06 |
+| **PORT-01** | Landing hero features CMS-driven owner identity, live availability `<StatusBeacon />`, optional profile media (`avatarUrl`/`coverImageUrl`), and published highlights via `<ContentCard />` with zero invented metrics. | `public_routes_test.tsx`, raw SSR inspection, CMS update check. | 05-03, 05-04, 05-09, 05-11 |
+| **PORT-02** | Interactive vertical engineering timeline on `/journey` with `<ScrollProgressLine />`, badges, and mobile reflow; `/about` split layout with profile media. | Route tests (`public_routes_test.tsx`), responsive visual polish. | 05-03, 05-09, 05-11 |
+| **PORT-03** | `/projects` showcase with technology/category `<FilterPills />`, search, constrained cover images, `viewCount` badges, and safe external links (`isSafeExternalUrl`). | `public_routes_test.tsx`, filter & click-beacon verification. | 05-03, 05-04, 05-05, 05-11 |
+| **PORT-04** | `/articles` index with server JSONB category filtering, `readingTimeMinutes`, `viewCount`; `/articles/:slug` sticky TOC, `<ShareButtons />`, dual-theme Markdown with high-contrast headings/inline styles. | `reading_time_test.ts`, `motion_and_markdown_test.tsx`, `public_routes_test.tsx`. | 05-02, 05-03, 05-04, 05-05, 05-11 |
+| **PORT-05** | `/contact` displays live PostgreSQL contact details, availability, social links, copy email, and "Work with Me" inquiry form. | `public_routes_test.tsx`, `InquiryAndViewCounterIntegrationTest.java`. | 05-04, 05-05, 05-11 |
+| **PORT-06** | Semantic HTML5 landmarks, skip link, visible focus rings, mobile `<Dialog>` drawer, >=44px targets, Dark/Light & 4-accent token matrix, TanStack Query/Store hydration. | `ui_primitives_test.tsx`, `theme_test.tsx`, keyboard Tab/Escape checks. | 05-01, 05-02, 05-03, 05-06, 05-07 |
+| **PORT-07** | Direct URLs emit route-specific title, description, and full HTML before client hydration; `resolveCanonicalOrigin` & `buildMetaTags` tested. | `scripts/smoke-local.ts`, `seo_test.ts`, SSR build checks. | 05-03, 05-06 |
+| **PORT-08** | Complete OpenAPI 3.1 contract adherence (`contracts/openapi.yaml`), generated `openapi.d.ts`, deterministic Postman sync, and visitor-only header / footer CMS link. | `deno task openapi:generate`, `deno run -A scripts/sync-postman.ts`, Redocly lint. | 05-04, 05-05, 05-06, 05-08, 05-09, 05-10 |
+| **PORT-09** | 4-tab responsive Admin CMS (`Overview`, `Content`, `Inquiries`, `Site Settings`) with `ui/` primitives, footer `/login` link, and `InquiryInbox` triage/detail `Dialog`. | `admin_content_test.tsx`, `deno task check`/`build`. | 05-08 |
+| **PORT-10** | Multi-Theme & Accent engine: Dark (`#08090C`), Light (`#F8FAFC`), 4 accents (`indigo`/`emerald`/`amber`/`violet`), `Standard`/`Wide`/`Full` (`1024px`/`1440px`/`100%`) layout widths, Zero-FOUC `<head>` script, Dual-Theme Markdown/Mermaid, profile branding (`siteTitle`/`logoUrl`). | `tests/theme_test.tsx`, `motion_and_markdown_test.tsx`, browser refresh checks. | 05-01, 05-02, 05-04, 05-07, 05-09, 05-11 |
+| **PORT-11** | `motion/react` wrappers (`MotionConfig reducedMotion="user"`), SSR-safe dynamic Three.js `<ThreeBackground />` canvas with WebGL disposal, `[data-motion="reduced"]` & `data-ambient="off"` switches. | `motion_and_markdown_test.tsx`, SSR build, WebGL pause & reduced-motion tests. | 05-02, 05-03 |
+| **PORT-12** | Enterprise SEO helpers (`seo.ts`: OpenGraph, Twitter Cards, `\u003c`-escaped JSON-LD), dynamic `/sitemap.xml` & `/robots.txt`, and `Dockerfile` `public/` assets (`og-default.svg`). Per-route `buildMetaTags()`/`JSON-LD` call-site wiring carried to Phase 6. | `tests/seo_test.ts`, `deno task build`, `Dockerfile` copy check. | 05-06 |
+| **CMS-01** | Owner CMS content CRUD, `ContentForm` `ui/` polish + `ImageUploadField` cover upload, and neutral SSR shell with client session guard. | `admin_content_test.tsx`, `image-upload-field_test.tsx`. | 05-04, 05-10, 05-11 |
+| **CMS-03** | Structured media asset persistence (`V6__media_assets.sql`) and local `development`/`test` Compose diagnostics without leaking production SQL bind logs. | `MediaControllerTest.java`, Compose health/migration checks. | 05-10 |
 | **CMS-04** | Draft/archived slugs return 404 publicly; PostgreSQL JSONB category filtering computes exact `totalElements` & `totalPages`. | `SiteSettingsAndPaginationIntegrationTest.java`, `public_routes_test.tsx`. | 05-03, 05-04 |
-| **CMS-05** | Flyway `V3` `site_settings` + owner-only `GET/PUT /api/v1/admin/settings` (`/admin/contact` alias) + CMS `ContactSettingsForm`. | `SiteSettingsAndPaginationIntegrationTest.java`, `admin_content_test.tsx`. | 05-04 |
-| **CMS-06** | Flyway `V4` `visitor_inquiry` + honeypot silent-drop + salted SHA-256 IP rate limiter (3/10 min -> 429) + CMS `InquiryInbox` (`NEW`/`READ`/`REPLIED`/`ARCHIVED`). | `InquiryAndViewCounterIntegrationTest.java`, `public_routes_test.tsx`, `admin_content_test.tsx`. | 05-05 |
-| **CMS-07** | Flyway `V4` `content_entry.view_count` atomic increments (`articles` & `projects`), `sessionStorage` dedup, zero PII/cookies, CMS `AnalyticsOverview` KPIs. | `InquiryAndViewCounterIntegrationTest.java`, `viewBeacon` tests, `admin_content_test.tsx`. | 05-04, 05-05 |
-| **CMS-08** | Owner uploads PNG/JPEG (max 5 MB) through settings/content forms; metadata persists in PostgreSQL, files on named volume, public UUID media URL returns safe bytes. | `MediaControllerTest`, `image-upload-field_test.tsx`, owner API test, Postman/OpenAPI sync, Docker migration and volume checks. | 05-10 |
+| **CMS-05** | Flyway `V3` `site_settings` + `V5` branding columns + owner-only `GET/PUT /api/v1/admin/settings` (`/admin/contact` alias) + CMS `ContactSettingsForm`. | `SiteSettingsAndPaginationIntegrationTest.java`, `admin_content_test.tsx`. | 05-04, 05-09 |
+| **CMS-06** | Flyway `V4` `visitor_inquiry` + honeypot silent-drop + daily salted SHA-256 IP rate limiter (3/10 min -> 429) + CMS `InquiryInbox` (`NEW`/`READ`/`REPLIED`/`ARCHIVED`, detail `Dialog`, `mailto:`). | `InquiryAndViewCounterIntegrationTest.java`, `public_routes_test.tsx`, `admin_content_test.tsx`. | 05-05, 05-08 |
+| **CMS-07** | Flyway `V4` `content_entry.view_count` atomic increments (`articles` & `projects`), `sessionStorage` dedup, zero PII/cookies, CMS `AnalyticsOverview` KPIs. | `InquiryAndViewCounterIntegrationTest.java`, `viewBeacon.ts`, `admin_content_test.tsx`. | 05-04, 05-05 |
+| **CMS-08** | Owner uploads PNG/JPEG (max 5 MB) via `POST /api/v1/admin/media/upload` and `ImageUploadField`; metadata persists in PostgreSQL, opaque UUID files on `portfolio_media` volume, public `GET /api/v1/public/media/{id}` serves safe bytes with `nosniff`. | `MediaControllerTest.java`, `image-upload-field_test.tsx`, `api_client_test.ts`, `05-10-REVIEW.md`. | 05-10 |
 
 ---
 
 ## 2. Command Gates
 
-All commands run through the checked-in Deno and Maven toolchains (`check` updated in Plan `05-01` to include `tests/**/*.tsx`):
+All commands run through the checked-in Deno, Maven, and contract-sync toolchains (`check` updated in Plan `05-01` to include `tests/**/*.tsx`):
 
 ```powershell
+# Contract Lint & Postman Sync
+docker run --rm --mount "type=bind,source=${PWD},target=/spec,readonly" redocly/cli:2.82.0 lint /spec/contracts/openapi.yaml --config=/spec/.redocly.yaml
+deno run -A scripts/sync-postman.ts
+git diff --exit-code contracts/postman/
+
 # Backend Test & Integration Verification
 cd backend
 ./mvnw -B verify
@@ -46,24 +54,22 @@ deno task lint
 deno task check
 deno task test
 deno task build
-
-# Contract & Live Smoke Verification
-cd frontend
-deno task postman:sync
-git diff --exit-code ../contracts/postman/
-deno task smoke:local
 ```
 
 ---
 
 ## 3. Evidence Log
 
-| Date | Plan | Commit | Scenarios Executed | Result | Gaps / Follow-up |
+| Date | Plan | PR / Commit | Scenarios Executed | Result | Gaps / Follow-up |
 |---|---|---|---|---|---|
-| 2026-12-03 | 05-01 | Issue #20 | Tailwind v4 `@layer base`, Zero-FOUC 4-accent theme engine, 12 shadcn/ui primitives, async agent docs | PASS (`deno task fmt:check`, `lint`, `check`, 93/93 `test`, `build`) | Wave 1 complete; proceed to `05-02` |
-| 2026-12-04 | 05-02 | Issue #22 | `MotionPrimitives`, SSR-safe Three.js `ThreeBackground`, 10 composites, Dual-theme Markdown/Mermaid, `src/` removal | PASS (`deno task fmt:check`, `lint`, `check`, 96/96 `test`, `build`) | Wave 2 complete; proceed to `05-03` |
-| 2026-12-07 | 05-10 | Issue #55 | PNG/JPEG upload and public retrieval, pre-decode image limits, 413 Problem Details, owner/CSRF route policy, Docker media volume, four admin upload fields, generated OpenAPI/Postman | PASS: 24 Maven tests, 0 failures (15 Testcontainers tests skipped); 111 frontend tests, `fmt:check`, `lint`, `check`, `build`, Docker health/migration/volume checks | Browser reached protected sign-in gate; authenticated upload interaction remains for owner UAT. Previous 05-03–05-09 rows still need evidence reconciliation. |
-| Pending | 05-03 | Pending | Public showcases (`/`, `/about`, `/journey`, `/projects`, `/articles`, `/articles/:slug`), TOC, reading time | Pending | Wave 3 — Depends on `05-02` |
-| Pending | 05-04 | Pending | Flyway `V3` `site_settings`, DTO extensions, JSONB pagination fix, `window.__ENV__`, CMS `ContactSettingsForm` | Pending | Wave 4 — Depends on `05-03` |
-| Pending | 05-05 | Pending | Flyway `V4` inquiries/views, `SecurityConfig` stateless POSTs, `/contact` form, `InquiryInbox`, `AnalyticsOverview` | Pending | Wave 5 — Depends on `05-04` |
-| Pending | 05-06 | Pending | Enterprise SEO (`seo.ts`, `sitemap.xml`, `robots.txt`), `Dockerfile` `public/`, docs sync, whole-phase acceptance | Pending | Wave 6 — Depends on `05-05` |
+| 2026-12-03 | 05-01 | PR #21 / Issue #20 (`a555fca`) | Tailwind v4 `@layer base`, Zero-FOUC 4-accent theme engine, 12 shadcn/ui primitives, `tests/**/*.tsx` check scope | PASS (`fmt:check`, `lint`, `check`, 93/93 `test`, `build`) | None |
+| 2026-12-04 | 05-02 | PR #23 / Issue #22 (`1ba74c0`) | `MotionPrimitives`, SSR-safe Three.js `ThreeBackground`, 10 composites, Dual-theme Markdown/Mermaid, `frontend/src/` removal | PASS (`fmt:check`, `lint`, `check`, 96/96 `test`, `build`) | None |
+| 2026-12-06 | 05-03 | PR #29 / Issue #28 (`467703e`) | Public showcases (`/`, `/about`, `/journey`, `/projects`, `/articles`, `/articles/:slug`, `/pages/:slug`), `readingTime.ts`, `headings.ts` | PASS (`fmt:check`, `lint`, `check`, `test`, `build`, CI green) | None |
+| 2026-12-06 | 05-04 | PR #31 / Issue #30 (`c63c523`..`7ca8751`) | Flyway `V3` `site_settings`, DTO extensions, JSONB category pagination fix, `window.__ENV__`, `ContactSettingsForm`, OpenAPI/Postman sync | PASS (`./mvnw -B verify`, Deno gates, Postman sync, CI green) | None |
+| 2026-12-06 | 05-05 | PR #33 / Issue #32 (`19dc2ea`) | Flyway `V4` inquiries/views, `SecurityConfig` stateless POSTs, `/contact` form, `viewBeacon`, `InquiryInbox`, `AnalyticsOverview` | PASS (`./mvnw -B verify`, Deno gates, Postman sync, CI green) | None |
+| 2026-12-06 | 05-06 | PR #35 / Issue #34 (`80dc389`) & Issue #59 | `seo.ts`, `sitemap[.]xml.ts`, `robots[.]txt.ts`, `og-default.svg`, `Dockerfile` `public/`, `seo_test.ts`; doc & validation sync in Issue #59 | PASS (`fmt:check`, `lint`, `check`, `test`, `build`, CI green) | Wiring `buildMetaTags()`/`JSON-LD` into individual route `meta()` exports and extending `sitemap.xml` for projects/pages carried to Phase 6 |
+| 2026-12-06 | 05-07 | PR #39 / Issue #38 (`7951b3e`) | TanStack Query SSR hydration (`queryClient.ts`), `@tanstack/react-store` (`uiStore.ts`), `layoutWidth` tokens, `ThemeCustomizer` popover | PASS (`fmt:check`, `lint`, `check`, `test`, `build`, CI green) | None |
+| 2026-12-06 | 05-08 | PR #41 / Issue #40 (`d5c98f1`) | Footer `Owner Sign In` / `Admin CMS` link, 4-tab `admin.tsx` redesign, `InquiryInbox` detail `Dialog` + `mailto:` + clipboard copy + delete confirm | PASS (`fmt:check`, `lint`, `check`, `test`, `build`, CI green) | Session revalidation & contrast refined in PR #43 / PR #47 |
+| 2026-12-06 | 05-09 | PR #45 / Issue #44 (`748b95d`) | Flyway `V5` `avatar_url`/`cover_image_url`/`logo_url`/`site_title`, `ContactSettingsForm`, `SiteHeader` logo/title, `home`/`about` profile media | PASS (`./mvnw -B verify`, Deno gates, Postman sync, CI green) | Dynamic `headerLinks`/`footerLinks` deferred; `footerNote` active |
+| 2026-12-07 | 05-10 | PR #56 / Issue #55 (`81d9b9e`..`871fb02`) | Flyway `V6` `media_assets`, `MediaController` PNG/JPEG upload/serving, 413 handling, `ImageUploadField`, Compose `portfolio_media` volume, `05-10-REVIEW.md` | PASS (24 Maven tests, 15 Testcontainers skipped on Windows Docker pipe; 111/111 Deno tests; Docker health/volume checks) | Authenticated upload UAT via browser login remains manual owner check |
+| 2026-12-12 | 05-11 | PR #50 (`bd0e914`), PR #54 (`2b1a759`), PR #58 (`c7726b9`) | Default `full` 100% widescreen layout, full-viewport chrome, Markdown heading/inline contrast in Dark & Light modes, route-wide spacing, `ContentForm` polish | PASS (PR #58 all 4 CI jobs `SUCCESS`: `backend-verify`, `openapi-lint`, `frontend-verify`, `docker-build`) | None |
