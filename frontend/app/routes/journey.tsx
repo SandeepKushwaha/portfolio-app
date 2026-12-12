@@ -64,7 +64,7 @@ export default function JourneyTimeline() {
 
   return (
     <section
-      className="page-section space-y-10"
+      className="page-section space-y-10 pt-2 pb-6"
       aria-labelledby="journey-heading"
     >
       <PageHeader

@@ -76,22 +76,22 @@ export default function Home() {
   const hasProfileMedia = Boolean(avatarUrl || coverImageUrl);
 
   return (
-    <div className="home-container space-y-16">
+    <div className="home-container space-y-20">
       {/* Hero Section */}
-      <AnimatedSection className="hero-section pt-6 pb-8">
+      <AnimatedSection className="hero-section pt-8 pb-10 lg:pt-12 lg:pb-12">
         <section aria-labelledby="hero-title">
-          <div className="hero-content max-w-3xl space-y-5">
+          <div className="hero-content max-w-4xl space-y-6">
             <StatusBeacon available={isAvailable} status={availabilityStatus} />
             <h1
               id="hero-title"
-              className="hero-title text-4xl sm:text-5xl font-bold tracking-tight"
+              className="hero-title text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08]"
             >
               {ownerName}
             </h1>
-            <p className="hero-subtitle text-xl text-[var(--text-secondary)] font-medium">
+            <p className="hero-subtitle text-xl sm:text-2xl text-[var(--text-secondary)] font-medium leading-snug max-w-3xl">
               {roleHeadline}
             </p>
-            <p className="hero-description text-base text-[var(--text-muted)] leading-relaxed">
+            <p className="hero-description text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-2xl">
               {shortBio}
             </p>
             <div className="hero-actions flex flex-wrap gap-3 pt-2">

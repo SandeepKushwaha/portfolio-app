@@ -152,7 +152,7 @@ export default function ContactRoute() {
 
   return (
     <section
-      className="page-section contact-section space-y-8"
+      className="page-section contact-section space-y-10 pt-2 pb-6"
       aria-labelledby="contact-heading"
     >
       <PageHeader

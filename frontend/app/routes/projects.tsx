@@ -89,7 +89,7 @@ export default function ProjectsIndex() {
 
   return (
     <section
-      className="page-section space-y-8"
+      className="page-section space-y-10 pt-2 pb-6"
       aria-labelledby="projects-heading"
     >
       <PageHeader

@@ -63,7 +63,7 @@ export default function AboutPage() {
 
   return (
     <article
-      className="page-section about-section space-y-10"
+      className="page-section about-section space-y-10 pt-2 pb-6"
       aria-labelledby="about-heading"
     >
       <PageHeader
