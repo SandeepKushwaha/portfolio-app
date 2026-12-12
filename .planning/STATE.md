@@ -59,4 +59,9 @@ Plan 05-10 verification: backend Maven suite passed (24 tests, 0 failures; 15 Do
 
 Current follow-up: Plan 05-10's local diagnostics/deployment refinement adds Spring `development` and `test` profiles with formatted Hibernate SQL and JDBC bind-value logging; local Compose selects `development`, while default/UAT/production remain quiet. `docs/development-setup.md` and `backend/README.md` document profile behavior and local Docker build/start/log commands. Build and run the local Compose stack, confirm health and SQL output, then continue with Plan 05-11. Treat bind values as potentially sensitive and never enable these profiles against production data.
 
+## Agent Memory & Tooling Notes
+- **Knowledge Graph (`/gsd-graphify`):** `graphifyy` (`0.9.129`) is installed and `graphify.enabled` is `true` in `.planning/config.json`. Code-only AST graph built in `graphify-out/graph.json` (**1,713 nodes, 3,862 edges, 111 communities** across 211 code files).
+- **Local & Git Workflow:** Issue-Driven Development (IDD) — create a GitHub Issue first, branch with `git switch -c codex/issue-<num>-<scope>` from `codex/phase-05-portfolio-experience`, keep `contracts/openapi.yaml` synced via `deno run -A scripts/sync-postman.ts`, and merge only via GitHub PRs with green CI (`.github/workflows/ci.yml`).
+- **Free Web/Open-Source Quality Tools (for Phase 05/06):** SonarLint / SonarQube Community (Java + TS/React SAST), Semgrep (Spring Security & React XSS rules), OWASP Dependency-Check (Maven/npm CVEs), Trivy (Docker image & config scanning), and Gitleaks (secrets detection).
+
 This file is the quick resume point for any agent (Codex, Antigravity, GSD, Claude Code). Update it when the active phase, next action, or important blocker changes.
