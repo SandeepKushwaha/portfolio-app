@@ -4,13 +4,14 @@ The frontend is a React application managed and run with Deno. It is an independ
 
 ## Current status
 
-Phase 04 is fully implemented, integrated, and verified:
+Phase 05 is implemented and verified across Plans `05-01` through `05-11`:
 - **Framework & Runtime:** **React 19 + React Router 7 (Framework Mode) + Vite 6** running under the **Deno 2** runtime with Web Streams SSR.
-- **API Boundary:** Strict, typed client consuming OpenAPI 3.1 (`contracts/openapi.yaml`) with 100% deterministic Postman sync and RFC 7807 Problem Details handling.
-- **Security:** App-managed owner session cookie (`SameSite=Lax`), in-memory CSRF tokens, strict origin allowlisting (`http://localhost:5173`), and SSR neutrality (zero credentials/session forwarded during SSR).
-- **Markdown & Content Engine:** Comprehensive GitHub Flavored Markdown (tables, checklists, footnotes, autolinks, strikethrough), KaTeX math formulas, GitHub alert callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), Prism syntax-highlighted code blocks with copy-to-clipboard, client-rendered Mermaid.js diagrams, and strict XSS sanitization via `rehype-sanitize`.
-- **Admin CMS:** Rich Markdown editor with live split preview, toolbar formatting shortcuts, and full content lifecycle (Draft, Update, Publish, Unpublish, Archive).
-- **Automated Quality:** 84 passing unit/component tests, formatting (`deno task fmt:check`), linting (`deno task lint`), type checking (`deno task check`), and end-to-end SSR smoke verification (`deno task smoke:local`).
+- **Design System & Theme Engine:** **Tailwind CSS v4** (`@tailwindcss/vite`, `@tailwindcss/typography`), **12 centralized shadcn/ui primitives** (`app/components/ui/`), **Dark/Light mode + 4 accent presets** (`indigo`, `emerald`, `amber`, `violet`), **Standard (`1024px`) / Wide (`1440px`) / Full (`100%`) layout widths**, and Zero-FOUC `<head>` initialization (`THEME_INIT_SCRIPT`).
+- **Motion & Interactive 3D:** `motion/react` accessibility-aware wrappers (`MotionPrimitives.tsx`) and SSR-safe dynamic Three.js `ThreeBackground` canvas with WebGL disposal and reduced-motion / ambient kill switches.
+- **State & API Boundary:** SSR-hydrated **TanStack Query** (`queryClient.ts`), fine-grained **TanStack Store** (`uiStore.ts`), typed OpenAPI 3.1 client (`contracts/openapi.yaml`) with deterministic Postman sync, sanitized `window.__ENV__`, and RFC 7807 Problem Details handling.
+- **Public Portfolio & Contact:** CMS-driven hero (`StatusBeacon`, profile media), interactive `/journey` timeline (`ScrollProgressLine`), filterable `/projects` & `/articles` (reading time, sticky TOC, `ShareButtons`, `sessionStorage`-deduped `viewBeacon`), `/contact` "Work with Me" inquiry form (honeypot + rate-limited), and dynamic `/sitemap.xml` & `/robots.txt` (`seo.ts`).
+- **4-Tab Owner CMS:** Footer-linked `/login` and 4-tab `/admin` workspace (`Overview` `AnalyticsOverview`, `Content` CRUD + dual-theme `MarkdownEditor` + `ImageUploadField`, `Inquiries` `InquiryInbox` triage/detail `Dialog`, and `Site Settings` `ContactSettingsForm`).
+- **Security:** App-managed owner session cookie (`SameSite=Lax`), in-memory CSRF tokens, strict origin allowlisting, SSR neutrality (zero credentials/session forwarded during SSR), and PNG/JPEG media upload validation.
 
 ## Runnable Deno tasks
 
@@ -56,12 +57,13 @@ flowchart TD
     end
 
     subgraph RouteAreas["Frontend Route Areas"]
-        PUB["Public Presentation\n- / (Landing & Profile)\n- /about (About Me)\n- /journey (Experience)\n- /projects (Work)\n- /articles (Writing)\n- /contact (Read-Only)"]
-        ADMIN["Private Owner CMS\n- /admin/login\n- /admin/dashboard\n- /admin/articles, etc."]
+        PUB["Public Presentation\n- / (Hero, StatusBeacon & Highlights)\n- /about (Profile & Bio)\n- /journey (Timeline)\n- /projects (Filterable Work)\n- /articles/* (TOC, Views, Share)\n- /contact (Settings & Inquiry Form)\n- /sitemap.xml & /robots.txt"]
+        ADMIN["Private Owner CMS (Footer Link)\n- /login (Owner Sign In)\n- /admin (Overview, Content,\n  Inquiries, Site Settings,\n  ImageUploadField)"]
     end
 
     subgraph APIClient["API Boundary"]
         CLIENT["Typed OpenAPI Fetch Client\n(contracts/openapi.yaml)"]
+        QUERY["TanStack Query + uiStore"]
         AUTH_CTX["Auth Context & CSRF Token Manager"]
     end
 
@@ -74,10 +76,10 @@ flowchart TD
     APIClient -->|HTTP with Credentials & CSRF| BackendAPI
 ```
 
-- Public routes render crawlable server HTML and consume only anonymous, published-content operations from `contracts/openapi.yaml`.
-- Owner CMS routes call the Spring API with the server-side session cookie and documented CSRF flow. UI route guards supplement, but never replace, backend authorization.
-- The frontend owns presentation, navigation, accessible interaction, and API client mapping. Spring owns authorization, content validation/publication, persistence, and API error semantics.
-- Public Markdown is rendered through the reviewed safe renderer; raw HTML stays disabled. Contact is read-only in v1.
+- Public routes render crawlable server HTML and consume only anonymous public operations from `contracts/openapi.yaml` (`credentials: "omit"`), including stateless `POST /api/v1/public/inquiries` and `sessionStorage`-deduped view beacons.
+- Owner CMS routes call the Spring API with the server-side session cookie and documented CSRF flow (including multipart image uploads to `/api/v1/admin/media/upload`). UI route guards supplement, but never replace, backend authorization.
+- The frontend owns presentation, theme/layout customization, accessible interaction, and API client mapping. Spring owns authorization, content validation/publication, inquiry rate limiting, media re-encoding, persistence, and API error semantics.
+- Public Markdown is rendered through the reviewed safe renderer (`rehype-sanitize`); raw HTML stays disabled.
 - See [frontend architecture](../docs/architecture/frontend.md), [API contract](../contracts/openapi.yaml), [backend security model](../.planning/phases/02-backend-platform/SECURITY.md), and the Phase 4/5 plans.
 
 ## Docker containerization
@@ -88,13 +90,13 @@ The frontend includes a multi-stage production Dockerfile (`frontend/Dockerfile`
 flowchart LR
     subgraph Stage1["Build Stage (builder)"]
         D1["denoland/deno:alpine"] --> D2["deno install & cache"]
-        D2 --> D3["deno task build"]
-        D3 --> D4["build/client + build/server"]
+        D2 --> D3["COPY public/ + deno task build"]
+        D3 --> D4["build/client + build/server + public/"]
     end
 
     subgraph Stage2["Runtime Stage (runner)"]
         R1["denoland/deno:alpine"] --> R2["Non-root user (deno: 1000)"]
-        R2 --> R3["COPY --from=builder build/ & /deno-dir"]
+        R2 --> R3["COPY --from=builder build/, public/ & /deno-dir"]
         R3 --> R4["EXPOSE 3000\nHEALTHCHECK: http://localhost:3000/"]
         R4 --> R5["ENTRYPOINT: deno task start"]
     end

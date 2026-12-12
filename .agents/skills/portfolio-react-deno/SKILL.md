@@ -16,18 +16,19 @@ Use this skill for the `frontend/` application in this monorepo. Read `.planning
 
 ## Data and security flow
 
-- Public routes use anonymous published-content operations only. Never fetch admin data for public SSR or expose draft/editor fields in HTML, metadata, logs, or cacheable responses.
-- Owner routes are a user interface boundary only; backend authorization remains authoritative. Use the server-side session cookie, `credentials: "include"` for the exact configured API origin, and the documented CSRF token flow for authentication and unsafe writes.
+- Public routes use anonymous published-content operations only (`credentials: "omit"`). Never fetch admin data for public SSR or expose draft/editor fields in HTML, metadata, logs, or cacheable responses.
+- Owner routes are a user interface boundary only; backend authorization remains authoritative. Use the server-side session cookie, `credentials: "include"` for the exact configured API origin, and the documented CSRF token flow for authentication and unsafe writes (including multipart uploads to `/api/v1/admin/media/upload`).
 - Never store credentials, session identifiers, or CSRF tokens in local/session storage. Do not log request bodies, cookies, secrets, contact values, or private drafts.
-- Treat API values, Markdown, paths, and URLs as untrusted. Use the approved Markdown renderer and safe URL policy; raw authored HTML remains disabled unless a reviewed plan changes that invariant.
-- Contact is read-only in v1. Do not add a form, telemetry, third-party submission service, or visitor-data storage without an approved scope change.
+- Treat API values, Markdown, paths, and URLs as untrusted. Use the approved Markdown renderer (`rehype-sanitize`), safe URL helpers (`isSafeExternalUrl`), and `<`-escaped JSON/script serialization (`serializeJsonLd`, `window.__ENV__`); raw authored HTML remains disabled unless a reviewed plan changes that invariant.
+- Visitor contact inquiries use `POST /api/v1/public/inquiries` with `credentials: "omit"`, the `websiteUrl` honeypot field, and RFC 7807 `400`/`429` error handling; view counters use `sessionStorage`-deduped `POST /api/v1/public/{articles|projects}/{slug}/view` with zero cookies or PII. Do not add third-party trackers or uncontracted telemetry.
 
 ## Rendering and interaction
 
-- Preserve the selected SSR/framework mode and Deno-compatible server entry. Public routes must return direct-loadable HTML with route-specific metadata before client hydration.
+- Preserve the selected SSR/framework mode and Deno-compatible server entry. Public routes must return direct-loadable HTML with route-specific metadata before client hydration and preserve Zero-FOUC theme/accent/layout-width initialization (`THEME_INIT_SCRIPT` + `uiStore` + `queryClient`).
+- Compose UI from centralized `app/components/ui/*` primitives (`Tailwind CSS v4` tokens), `MotionPrimitives` (respecting reduced motion), and SSR-safe dynamic Three.js (`ThreeBackground`).
 - Keep loading, empty, not-found, and recoverable error states distinct. Preserve stable slugs and API pagination semantics.
 - Use semantic landmarks, heading order, keyboard operation, visible focus, responsive layouts, and meaningful or intentionally decorative image alternatives. Do not claim WCAG conformance beyond recorded evidence.
-- Do not invent the owner's biography, dates, employers, outcomes, contact details, or imagery. Use approved source content or neutral/deferred states.
+- Do not invent the owner's biography, dates, employers, outcomes, contact details, or imagery. Use approved PostgreSQL `site_settings` / CMS content or neutral/deferred states.
 
 ## Verification and delivery
 

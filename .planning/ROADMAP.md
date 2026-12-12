@@ -59,19 +59,20 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 
 ## Phase 5 — Portfolio experience
 
-- **Status:** ACTIVE (Execution-Ready on `codex/phase-05-portfolio-experience`)
-- Establish Tailwind CSS v4 design tokens, Dark/Light mode + 4 customizable accent presets, Zero-FOUC SSR initialization, 12 centralized shadcn/ui primitives, `motion/react` wrappers, interactive Three.js 3D background canvas, and dual-theme Markdown rendering.
-- Deliver interactive visitor showcases: CMS-driven landing hero with pulsing availability beacon, interactive engineering journey timeline with scroll-progress spine, filterable projects & articles with reading time, sticky TOC, share actions, and view counters.
-- Enable direct PostgreSQL `site_settings` (`V3`) contact, presence, bio/SEO meta, and default theme editing via CMS `ContactSettingsForm`.
-- Add visitor inquiry ("Work with Me") submission (`V4`) with honeypot + salted IP-hash rate limiting, privacy-preserving article/project view counters, Admin KPI overview, and CMS Inquiry Inbox triage.
-- Deliver enterprise SEO: OpenGraph, Twitter Cards, XSS-safe Schema.org JSON-LD, dynamic `sitemap.xml`, `robots.txt`, and full architecture documentation sync.
-- **Done when:** visitors experience the responsive, theme-customizable, 3D-enhanced showcases and submit inquiries safely, while the owner manages settings, views, and inquiries via the CMS with green CI and Nyquist acceptance evidence.
-- **Requirements:** PORT-01, PORT-02, PORT-03, PORT-04, PORT-05, PORT-06, PORT-07, PORT-08, PORT-10, PORT-11, PORT-12, CMS-01, CMS-03, CMS-04, CMS-05, CMS-06, CMS-07, CMS-08
+- **Status:** COMPLETE (`codex/phase-05-portfolio-experience`, pending ship to `main`)
+- Establish Tailwind CSS v4 design tokens, Dark/Light mode + 4 customizable accent presets, Standard/Wide/Full layout widths, Zero-FOUC SSR initialization, 12 centralized shadcn/ui primitives, `motion/react` wrappers, interactive Three.js 3D background canvas, and dual-theme Markdown rendering.
+- Deliver interactive visitor showcases: CMS-driven landing hero with pulsing availability beacon and optional profile media, interactive engineering journey timeline with scroll-progress spine, filterable projects & articles with reading time, sticky TOC, share actions, and view counters.
+- Enable direct PostgreSQL `site_settings` (`V3` + `V5`) contact, presence, bio/SEO meta, branding/media, and default theme editing via CMS `ContactSettingsForm`, plus owner PNG/JPEG media upload (`V6`, `MediaController`, `ImageUploadField`) backed by a named Docker volume.
+- Add visitor inquiry ("Work with Me") submission (`V4`) with honeypot + salted IP-hash rate limiting, privacy-preserving article/project view counters, TanStack Query/Store state management, 4-tab Admin CMS (`AnalyticsOverview`, Content CRUD, `InquiryInbox` triage, `ContactSettingsForm`), and `/hallmark`-guided visual polish.
+- Deliver enterprise SEO foundation (`seo.ts`, `sitemap.xml`, `robots.txt`, `og-default.svg`) and full architecture documentation sync.
+- **Done when:** visitors experience the responsive, theme-customizable, 3D-enhanced showcases and submit inquiries safely, while the owner manages settings, media, views, and inquiries via the CMS with green CI and Nyquist acceptance evidence.
+- **Requirements:** PORT-01, PORT-02, PORT-03, PORT-04, PORT-05, PORT-06, PORT-07, PORT-08, PORT-09, PORT-10, PORT-11, PORT-12, CMS-01, CMS-03, CMS-04, CMS-05, CMS-06, CMS-07, CMS-08
 - **Design Contract:** `phases/05-portfolio-experience/05-UI-SPEC.md`
 - **Research:** `phases/05-portfolio-experience/05-RESEARCH.md`
-- **Plans:** `05-01-PLAN.md` → `05-02-PLAN.md` → `05-03-PLAN.md` → `05-04-PLAN.md` → `05-05-PLAN.md` → `05-06-PLAN.md`
+- **Plans:** `05-01-PLAN.md` → `05-02-PLAN.md` → `05-03-PLAN.md` → `05-04-PLAN.md` → `05-05-PLAN.md` → `05-06-PLAN.md` → `05-07-PLAN.md` → `05-08-PLAN.md` → `05-09-PLAN.md` → `05-10-PLAN.md` → `05-11-PLAN.md`
 - **Validation:** `phases/05-portfolio-experience/05-VALIDATION.md`
-- **Review:** `phases/05-portfolio-experience/PLAN-REVIEW.md`
+- **Review:** `phases/05-portfolio-experience/PLAN-REVIEW.md`, `phases/05-portfolio-experience/05-10-REVIEW.md`
+- **Completed in:** `05-01-SUMMARY.md` through `05-11-SUMMARY.md`
 
 ## Phase 6 — Quality and launch
 
