@@ -241,19 +241,20 @@ public class ContentService {
 
     @Transactional(readOnly = true)
     public PageResult<ContentSummaryDto> listPublicArticles(int page, int size, String category) {
-        Pageable pageable = PageRequest.of(page, size,
-                Sort.by(Sort.Order.asc("sortOrder"), Sort.Order.desc("publishedAt"), Sort.Order.asc("id")));
-
-        Page<ContentEntry> pageEntries = contentEntryRepository.findByContentTypeAndStatus(
-                ContentType.ARTICLES.databaseValue(), ContentEntry.Status.PUBLISHED, pageable
-        );
+        Page<ContentEntry> pageEntries;
+        if (category != null && !category.isBlank()) {
+            pageEntries = contentEntryRepository.findPublishedArticlesByCategory(
+                    category.trim(), PageRequest.of(page, size)
+            );
+        } else {
+            Pageable pageable = PageRequest.of(page, size,
+                    Sort.by(Sort.Order.asc("sortOrder"), Sort.Order.desc("publishedAt"), Sort.Order.asc("id")));
+            pageEntries = contentEntryRepository.findByContentTypeAndStatus(
+                    ContentType.ARTICLES.databaseValue(), ContentEntry.Status.PUBLISHED, pageable
+            );
+        }
 
         List<ContentSummaryDto> items = pageEntries.getContent().stream()
-                .filter(entry -> {
-                    if (category == null || category.isBlank()) return true;
-                    Map<String, Object> payload = readPayload(entry.getPayload());
-                    return category.equalsIgnoreCase((String) payload.get("category"));
-                })
                 .map(this::toSummaryDto)
                 .toList();
 

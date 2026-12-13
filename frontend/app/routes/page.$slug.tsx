@@ -1,9 +1,13 @@
 import { Link, useLoaderData } from "react-router";
+import { ArrowLeft } from "lucide-react";
 import {
   getPublicPageBySlug,
   type PageContentResponse,
 } from "../api/public.ts";
 import { MarkdownBody } from "../components/MarkdownBody.tsx";
+import { PageHeader } from "../components/PageHeader.tsx";
+import { Card, CardContent } from "../components/ui/card.tsx";
+import { Button } from "../components/ui/button.tsx";
 
 export async function loader({ params }: { params: { slug?: string } }) {
   const slug = params.slug;
@@ -42,22 +46,29 @@ export default function GenericPage() {
   const { page } = useLoaderData<typeof loader>();
 
   return (
-    <article className="page-section generic-page" aria-labelledby="page-title">
-      <header className="page-header">
-        <h1 id="page-title" className="page-title">
-          {page.title}
-        </h1>
-        {page.summary && <p className="page-summary">{page.summary}</p>}
-      </header>
+    <article
+      className="page-section generic-page space-y-8"
+      aria-labelledby="page-title"
+    >
+      <PageHeader
+        headingId="page-title"
+        title={page.title}
+        description={page.summary || undefined}
+      />
 
-      <div className="page-body">
-        <MarkdownBody content={page.bodyMarkdown} />
-      </div>
+      <Card>
+        <CardContent className="pt-6">
+          <MarkdownBody content={page.bodyMarkdown} />
+        </CardContent>
+      </Card>
 
       <footer className="page-footer">
-        <Link to="/" className="btn btn-outline">
-          &larr; Back to Home
-        </Link>
+        <Button asChild variant="outline">
+          <Link to="/">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Home
+          </Link>
+        </Button>
       </footer>
     </article>
   );

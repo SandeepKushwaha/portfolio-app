@@ -11,4 +11,6 @@ export default [
   route("contact", "routes/contact.tsx"),
   route("login", "routes/login.tsx"),
   route("admin", "routes/admin.tsx"),
+  route("sitemap.xml", "routes/sitemap[.]xml.ts"),
+  route("robots.txt", "routes/robots[.]txt.ts"),
 ] satisfies RouteConfig;

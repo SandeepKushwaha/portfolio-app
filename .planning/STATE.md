@@ -9,48 +9,48 @@ flowchart TD
     P1["Phase 01: Foundation\n[COMPLETE]"]:::done
     P2["Phase 02: Platform & Decisions\n[COMPLETE]"]:::done
     P3["Phase 03: Backend Service\n[COMPLETE]"]:::done
-    P4["Phase 04: Frontend Integration\n[ACTIVE WORKING TASK]"]:::current
-    P5["Phase 05: Portfolio Experience\n[FUTURE PLANNED]"]:::future
-    P6["Phase 06: Quality & Launch\n[FUTURE PLANNED]"]:::future
+    P4["Phase 04: Frontend Integration\n[COMPLETE]"]:::done
+    P5["Phase 05: Portfolio Experience\n[COMPLETE]"]:::done
+    P6["Phase 06: Quality & Launch\n[NEXT PLANNED]"]:::current
 
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-- **Current stage:** Phase 04 (Frontend Skeleton & API Integration) complete; Phase 05 (Portfolio Experience & Visual Polish) ready for kickoff.
-- **Current focus:** Phase 04 is fully validated across all 6 plans (PR #12, Issue #11). Phase 5 research and planning has been expanded (PR #14, Issue #13) to incorporate Tailwind CSS, centralized shadcn/ui component primitives (`app/components/ui/`), interactive Three.js 3D ambient canvas, and GSD specialist agent auto-delegation (PR #16, Issue #15). Next step is to open the Phase 04 integration PR to `main` with tag `phase-04-frontend-integration-complete`, then switch to `codex/phase-05-portfolio-experience` and execute Plan 05-01.
+- **Current stage:** Phase 05 (Portfolio Experience & Public UI) — **COMPLETE and shipped to `main`** via PR #61 (tag `phase-05-portfolio-experience-complete`). Independent verification (`05-VERIFICATION.md`: VERIFIED_WITH_GAPS, 14 PASS / 5 PARTIAL / 0 FAIL / 0 blockers) and security audit (`05-SECURITY.md`: OPEN_THREATS, non-blocking, no High/Critical) are complete. Phase 6 is next.
+- **Current focus:** Phase 6 research and detailed planning (`06-RESEARCH.md`, `06-01`–`06-03` plans) covering quality, hardening, recovery, hosting decision, and launch; fold in the Phase 5 carry-over items before executing Phase 6.
+- **Plan audit:** All 11 plans (`05-01`–`05-11`) implemented and shipped (PRs `#19`–`#61`), with `05-01`–`05-11-SUMMARY.md`, `05-VALIDATION.md`, `05-VERIFICATION.md`, and `05-SECURITY.md` reconciled in Issue #59. Evidence claims for the never-created `SiteSettingsAndPaginationIntegrationTest`/`InquiryAndViewCounterIntegrationTest` were corrected; Postman sync determinism was fixed by pinning the `MediaUpload` content-type example. Phase 6 inherits: missing backend integration tests, SEO meta/JSON-LD wiring + sitemap expansion, contact settings live-wiring, security Medium findings, project-view tracking, and browser/a11y UAT.
 - **Package and ID standardization:** Standardized on base package `dev.kushwaha.sandeep.portfolio.app` with classified packages (`controller`, `service.impl`, `repository`, `config`, `filter`, `dto`, `entity`, `validation`, `security`, `util`, `exception`) and UUID entity identifiers everywhere (`V2__convert_entity_ids_to_uuid.sql`). PostgreSQL 18 (`postgres:18-alpine`) is active in Compose and local environment with dedicated database `portfolio-sandeep`.
 - **Completed Milestones:**
   - **Phase 01 (`phase-01-foundation-complete` / GitHub Milestone 1):** Architecture, conventions, OpenAPI contracts, and planning documentation for Phases 1–6.
   - **Phase 02 (`phase-02-backend-platform-complete` / GitHub Milestone 2):** Content model, owner auth, CSRF, PostgreSQL schema design, and local Docker delivery specifications.
-  - **Phase 03 (`phase-03-backend-service-complete` / GitHub Milestone 3):**
-    - Plan 03-01: Spring Boot 3.4.3 + Java 21 foundation, Flyway migrations, health endpoints (`/api/v1/health`, `/api/v1/health/ready`), multi-stage Dockerfile, and Compose.
-    - Plan 03-02: Package hierarchy under `dev.kushwaha.sandeep.portfolio.app`, UUID entity keys in JPA/DB/OpenAPI, Spring Security with BCrypt, session fixation protection, CSRF cookie repository and SPA filter, one-time owner bootstrap, AuthController (`/login`, `/session`, `/logout`, `/csrf`), Redocly OpenAPI validation tooling (`.redocly.yaml`, `validate-openapi.ps1/sh`).
-    - Plan 03-03: Public read endpoints (`/api/v1/public/**`: profile, contact from YAML, journey, projects, articles, pages), admin CMS endpoints (`/api/v1/admin/{contentType}`: draft creation, get, update, publish, unpublish, archive), JSONB payload serialization and DTO projections, centralized `PUBLISHED` filtering, RFC 7807 `ProblemDetail` error responses.
-    - Plan 03-04: Local runtime hardening (multi-stage non-root image with UID 10001, loopback-bound DB port, `.dockerignore`), least-privilege GitHub Actions CI (`.github/workflows/ci.yml`), local recovery procedures with `pg_dump`/`pg_restore`, provider-neutral hosting evaluation criteria, and full acceptance testing.
-  - **Phase 04 In-Progress Foundation (GitHub Milestone 4):**
-    - Plan 04-01: React Router 7 SSR application under Deno 2 with Vite and Web Streams architecture.
-    - Plan 04-02: Typed OpenAPI client, RFC 7807 problem details parsing, CSRF cookie-to-header token handling.
-    - Containerization: Multi-stage frontend Dockerfile, unified multi-service fullstack container with supervisor and health probes.
-    - Contract Sync: 100% deterministic Postman sync script (`scripts/sync-postman.ts`), enforced in CI to eliminate contract drift.
-    - GitHub PR & Milestone Governance: Standardized GitHub Milestones 1–6, multi-dimensional labels taxonomy, automated `scripts/gh-helper.ps1` and `scripts/gh-helper.sh`, comprehensive guide `docs/agents/github-pr-mr-guide.md`. Merged via GitHub PR #1.
-- **Working Tasks (Phase 04):**
-  - Task 04-01: React 19 + Deno 2 runtime scaffolding and SSR foundation.
-  - Task 04-02: OpenAPI 3.1 type generation and type-safe API client against Spring Boot backend.
-  - Task 04-03: Public read routes (Home/Profile, About/Journey, Projects, Articles, YAML Contact).
-  - Task 04-04: Owner authentication, CSRF cookie handling, session lifecycle, and CMS management dashboard.
-  - Task 04-05: Local multi-service orchestration (Frontend + Backend + PostgreSQL 18).
-  - Task 04-06: Frontend test suite, linting, containerization, and Phase 4 acceptance.
-- **Future Tasks (Phases 05 & 06):**
-  - Phase 05: Responsive Figma variants, rich interactive animations, typography refinements, and owner-approved portfolio assets.
-  - Phase 06: Whole-application quality checks, disaster recovery drills, hosting provider evaluation & selection, staging deployment, and production launch.
+  - **Phase 03 (`phase-03-backend-service-complete` / GitHub Milestone 3):** Spring Boot 3.4.3 backend, Flyway migrations (`V1`–`V2`), authentication, public/admin API endpoints, least-privilege Docker and CI hardening.
+  - **Phase 04 (`phase-04-frontend-integration-complete` / GitHub Milestone 4):** React Router 7 SSR under Deno 2, typed OpenAPI client, public read routes, owner CMS lifecycle & split-pane Markdown/KaTeX/Mermaid editor, `smoke:local`, and CI integration (merged via PR #17).
+  - **Phase 05 (`phase-05-portfolio-experience-complete` / GitHub Milestone 5 — COMPLETE, shipped to `main` via PR #61):**
+    - `05-01`–`05-02`: Tailwind CSS v4, Dark/Light + 4-accent Zero-FOUC theme engine, 12 shadcn/ui primitives, `motion/react` wrappers, SSR-safe Three.js `ThreeBackground`, 10 shared composites, dual-theme Markdown/Mermaid, `frontend/src/` removal.
+    - `05-03`: Public route showcases (`/`, `/about`, `/journey`, `/projects`, `/articles`, `/articles/:slug`, `/pages/:slug`), reading time, and sticky TOC.
+    - `05-04`–`05-05`: Flyway `V3` (`site_settings` + JSONB category pagination fix), `V4` (`visitor_inquiry` + `content_entry.view_count`), honeypot + salted SHA-256 rate-limited inquiry API, stateless `SecurityConfig` POST exemptions, `/contact` form, `viewBeacon`, `AnalyticsOverview`, `InquiryInbox`, and `ContactSettingsForm`.
+    - `05-06`: Enterprise SEO foundation (`seo.ts`, `sitemap.xml`, `robots.txt`, `og-default.svg`, `Dockerfile` `public/`).
+    - `05-07`–`05-08`: TanStack Query SSR hydration (`queryClient.ts`), `@tanstack/react-store` (`uiStore.ts`), `Standard`/`Wide`/`Full` layout widths, footer `/login` & `/admin` session link, and 4-tab Admin CMS redesign.
+    - `05-09`–`05-11`: Flyway `V5` profile media & branding, Flyway `V6` PNG/JPEG upload/delivery (`MediaController`, `ImageUploadField`, named `portfolio_media` volume), local `development`/`test` Compose diagnostics, and `/hallmark`-guided widescreen & Markdown contrast polish (PR #58).
+    - **Closure:** `05-VERIFICATION.md` (VERIFIED_WITH_GAPS; 14 PASS / 5 PARTIAL / 0 FAIL) and `05-SECURITY.md` (OPEN_THREATS, non-blocking; no High/Critical); 5 partial requirements and security Medium findings tracked as Phase 6 carry-over.
+- **Next Tasks:**
+  - Research Phase 6 (Quality, Hardening & Launch) in detail: supported browsers/devices, accessibility, performance, SEO, security hardening, recovery drill, CI/image supply chain, hosting comparison, and launch gates.
+  - Replan and validate `06-01`–`06-03` from `.planning/phases/06-quality-launch/` with the Phase 5 carry-over items (missing integration tests, SEO wiring, contact live-wiring, security Medium findings, project-view tracking, browser/a11y/visual UAT).
+  - Execute Phase 6 only after the research/plan review; keep the hosting decision gated on explicit owner selection after quality/recovery evidence.
 - **Git & Coordination Protocol:**
   - Issue-Driven Development: Always open a GitHub Issue first before branch creation; reference `Fixes #<num>` or `Closes #<num>` in PR body.
   - Branching: Always `git switch` and `git switch -c`.
   - Rebase before review: Task branches must be rebased on `origin/<target>` before PR/MR creation.
   - PR/MR with CI: All merges into integration branches and `main` must proceed via GitHub Pull Requests / Merge Requests with green GitHub Actions CI checks (`.github/workflows/ci.yml`).
-  - Integration to `main`: Always use `git merge --no-ff`.
   - Concurrent agents: Inspect `git status` and `.planning/STATE.md` at task startup; announce file ownership; never discard another agent's work.
 
 ## Handoff
+
+Phase 5 is shipped to `main` (PR #61, tag `phase-05-portfolio-experience-complete`) with independent verification and security audit complete; Issue #59 auto-closes on merge. Next owner action: research and detailed planning for Phase 6 (`.planning/phases/06-quality-launch/`), incorporating the Phase 5 carry-over list, before executing Phase 6 and gating the hosting decision on explicit owner selection.
+
+## Agent Memory & Tooling Notes
+- **Knowledge Graph (`/gsd-graphify`):** `graphifyy` (`0.9.129`) is installed and `graphify.enabled` is `true` in `.planning/config.json`. Code-only AST graph built in `graphify-out/graph.json`.
+- **Local & Git Workflow:** Issue-Driven Development (IDD) — create a GitHub Issue first, branch with `git switch -c codex/issue-<num>-<scope>`, keep `contracts/openapi.yaml` synced via `deno run -A scripts/sync-postman.ts`, and merge only via GitHub PRs with green CI (`.github/workflows/ci.yml`).
+- **Free Web/Open-Source Quality Tools:** SonarLint / SonarQube Community, Semgrep, OWASP Dependency-Check, Trivy, and Gitleaks.
 
 This file is the quick resume point for any agent (Codex, Antigravity, GSD, Claude Code). Update it when the active phase, next action, or important blocker changes.

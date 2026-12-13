@@ -83,8 +83,8 @@ flowchart LR
 
     P1["Phase 01\nFoundation\n[COMPLETE]"]:::done --> P2["Phase 02\nPlatform & Decisions\n[COMPLETE]"]:::done
     P2 --> P3["Phase 03\nBackend Service\n[COMPLETE]"]:::done
-    P3 --> P4["Phase 04\nFrontend Integration\n[ACTIVE NEXT]"]:::current
-    P4 --> P5["Phase 05\nPortfolio Experience\n[PLANNED]"]:::future
+    P3 --> P4["Phase 04\nFrontend Integration\n[COMPLETE]"]:::done
+    P4 --> P5["Phase 05\nPortfolio Experience\n[ACTIVE]"]:::current
     P5 --> P6["Phase 06\nQuality & Launch\n[PLANNED]"]:::future
 ```
 
@@ -93,8 +93,8 @@ flowchart LR
 | **Phase 01: Foundation** | Monorepo layout, requirements, technology boundaries, GSD working agreements. | **COMPLETE** | `phase-01-foundation-complete` |
 | **Phase 02: Platform & Decisions** | Architecture decisions, OpenAPI 3.1 contract, threat model, PostgreSQL schema design. | **COMPLETE** | `phase-02-backend-platform-complete` |
 | **Phase 03: Backend Service** | Spring Boot 3.4.3 backend, PostgreSQL 18 with UUID primary keys (`dev.kushwaha.sandeep.portfolio.app`), Spring Security session/CSRF, public read APIs, admin CMS lifecycle, multi-stage non-root container (UID 10001), local recovery (`pg_dump`/`pg_restore`), and GitHub Actions CI. | **COMPLETE** | `phase-03-backend-service-complete` |
-| **Phase 04: Frontend Integration** | React 19 + Deno 2 SSR application, OpenAPI typed client, public routes, owner CMS dashboard. | **ACTIVE NEXT** | `phase-04-frontend-integration-complete` |
-| **Phase 05: Portfolio Experience** | Responsive Figma UI, journey/timeline, project showcases, markdown articles. | **PLANNED** | `phase-05-portfolio-experience-complete` |
+| **Phase 04: Frontend Integration** | React 19 + Deno 2 SSR application, OpenAPI typed client, public routes, owner CMS dashboard. | **COMPLETE** | `phase-04-frontend-integration-complete` |
+| **Phase 05: Portfolio Experience** | Responsive UI, Tailwind CSS v4, multi-theme tokens, Three.js 3D backdrop, Motion primitives, shared composites, journey/timeline, project showcases, markdown articles. | **ACTIVE** (Plans `05-01`, `05-02` Complete) | `phase-05-portfolio-experience-complete` |
 | **Phase 06: Quality & Launch** | Hosting selection (gated), automated recovery, staging verification, production release. | **PLANNED** | `phase-06-quality-launch-complete` |
 
 ---

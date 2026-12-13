@@ -43,6 +43,7 @@ No contact submission endpoint is specified. Contact details are maintained in M
 | XSS from CMS Markdown | Disable or sanitize raw HTML; render with maintained sanitizer and safe URL policy; CSP as defense in depth | Stored script/event-handler payload renders as inert text or is removed |
 | CORS mistaken for access control | Exact origins and methods; authorization remains server-side | Disallowed origin blocked by browser and direct unauthorized requests denied |
 | SQL injection or invalid state transitions | JPA parameterized queries, DTO validation, explicit state machine, slug uniqueness | Boundary and conflict cases return safe 4xx responses |
+| Malicious or mislabeled image upload | Owner+CSRF-only multipart endpoint, 5 MB bound, PNG/JPEG decode and re-encode, opaque UUID filenames, path outside web root; SVG and other active formats rejected | Verify anonymous/CSRF-denied requests, invalid signatures, oversized payloads, and safe public headers |
 | Credential/secret exposure | No secrets in Git, images, logs, or `.env.example`; runtime secret store; least privilege | Secret scan and image/config review in CI/release process |
 | Actuator or database exposure | Minimal health endpoints; network and firewall boundaries; database has no public port in deployment | External route scan sees only intended API and safe health output |
 | Supply-chain compromise | Dependency update review, vulnerability scan, pinned Actions, limited workflow permissions | CI checks and release artifact provenance review |

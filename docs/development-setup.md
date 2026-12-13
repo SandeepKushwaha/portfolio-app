@@ -150,6 +150,21 @@ cd backend
 
 ## 5. Verifying the Running Application
 
+### SQL logging profiles
+
+The default Spring profile keeps Hibernate SQL and bind values out of routine logs. The local Docker Compose backend uses the `development` profile by default, which enables formatted SQL statements and bind-value logging (`org.hibernate.SQL=DEBUG`, `org.hibernate.orm.jdbc.bind=TRACE`). Maven tests use the `test` profile, which enables the same diagnostics. For native local runs, activate development logging with `--spring.profiles.active=development` or `SPRING_PROFILES_ACTIVE=development`. Do not enable these profiles in UAT or production because bind values may contain sensitive application data.
+
+### Build and deploy the local containers
+
+After configuring `infra/.env`, build and start the full local stack:
+
+```powershell
+docker compose --env-file infra/.env -f infra/compose.yaml up --build --wait
+docker compose --env-file infra/.env -f infra/compose.yaml ps
+```
+
+The site is available at `http://localhost:3000` and the API at `http://localhost:8080`. This is a local Docker deployment; production deployment remains gated by Phase 6 planning and owner hosting selection. To stop without deleting data, run `docker compose --env-file infra/.env -f infra/compose.yaml down` (do not add `-v`).
+
 Once started, test the service endpoints using PowerShell or curl:
 
 1. **Liveness Probe (Verifies HTTP web server is alive):**

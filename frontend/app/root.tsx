@@ -5,9 +5,29 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
   useRouteError,
+  useRouteLoaderData,
 } from "react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+import {
+  type DehydratedState,
+  HydrationBoundary,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { getQueryClient } from "./lib/queryClient.ts";
+import { hydrateUiStoreFromDom } from "./lib/uiStore.ts";
+import { getPublicSettings } from "./api/public.ts";
+import { THEME_INIT_SCRIPT } from "./lib/theme.ts";
+import {
+  AppMotionProvider,
+  PageTransition,
+} from "./components/motion/MotionPrimitives.tsx";
+import { ThreeBackground } from "./components/ThreeBackground.tsx";
+import { SiteHeader } from "./components/SiteHeader.tsx";
+import { SiteFooter } from "./components/SiteFooter.tsx";
+import { ErrorBanner } from "./components/ErrorBanner.tsx";
+import { buttonVariants } from "./components/ui/button.tsx";
 import stylesheet from "./styles.css?url";
 
 export function links() {
@@ -18,82 +38,125 @@ export function links() {
       href: "https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css",
     },
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
+    {
+      rel: "preconnect",
+      href: "https://fonts.gstatic.com",
+      crossOrigin: "anonymous",
+    },
+    {
+      rel: "stylesheet",
+      href:
+        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap",
+    },
   ];
 }
 
+export async function loader() {
+  const rawBase =
+    (typeof Deno !== "undefined"
+      ? Deno.env.get("PUBLIC_API_BASE_URL") || Deno.env.get("VITE_API_BASE_URL")
+      : undefined) || "http://localhost:8080";
+  let publicApiBaseUrl = "http://localhost:8080";
+  try {
+    const parsed = new URL(rawBase);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      publicApiBaseUrl = parsed.origin;
+    }
+  } catch {
+    publicApiBaseUrl = "http://localhost:8080";
+  }
+
+  const settings = await getPublicSettings().catch(() => null);
+  return {
+    publicApiBaseUrl,
+    defaultTheme: settings?.defaultTheme === "light" ? "light" : "dark",
+    defaultAccent: settings?.defaultAccent || "indigo",
+    ownerName: settings?.ownerName ?? undefined,
+    siteTitle: settings?.siteTitle ?? undefined,
+    logoUrl: settings?.logoUrl ?? undefined,
+    footerNote: settings?.footerNote ?? undefined,
+    availabilityStatus: settings?.availabilityStatus ?? undefined,
+    isAvailable: settings?.isAvailable ?? true,
+  };
+}
+
 export function Layout({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const rootData = useRouteLoaderData<typeof loader>("root");
+  const defaultTheme = rootData?.defaultTheme ?? "dark";
+  const defaultAccent = rootData?.defaultAccent ?? "indigo";
+  const dehydratedState =
+    (rootData as { dehydratedState?: DehydratedState } | undefined)
+      ?.dehydratedState;
+  const queryClient = getQueryClient();
+
+  useEffect(() => {
+    hydrateUiStoreFromDom();
+  }, []);
+  const envScript = `window.__ENV__ = ${
+    JSON.stringify({
+      API_BASE_URL: rootData?.publicApiBaseUrl ?? "http://localhost:8080",
+    })
+      .replace(/</g, "\\u003c")
+  };`;
+
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      data-default-theme={defaultTheme}
+      data-default-accent={defaultAccent}
+      suppressHydrationWarning
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: envScript }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <Meta />
         <Links />
       </head>
       <body>
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
-        <div className="app-container">
-          <header className="site-header" role="banner">
-            <div className="header-inner">
-              <a
-                href="/"
-                className="brand-logo"
-                aria-label="Sandeep Kushwaha Portfolio Home"
-              >
-                <span className="logo-text">SK</span>
+        <QueryClientProvider client={queryClient}>
+          <HydrationBoundary state={dehydratedState}>
+            <AppMotionProvider>
+              <ThreeBackground />
+              <a href="#main-content" className="skip-link">
+                Skip to main content
               </a>
-              <nav aria-label="Primary Navigation" className="main-nav">
-                <ul className="nav-list">
-                  <li>
-                    <a href="/" className="nav-link">Home</a>
-                  </li>
-                  <li>
-                    <a href="/about" className="nav-link">About</a>
-                  </li>
-                  <li>
-                    <a href="/journey" className="nav-link">Journey</a>
-                  </li>
-                  <li>
-                    <a href="/projects" className="nav-link">Projects</a>
-                  </li>
-                  <li>
-                    <a href="/articles" className="nav-link">Articles</a>
-                  </li>
-                  <li>
-                    <a href="/contact" className="nav-link">Contact</a>
-                  </li>
-                </ul>
-              </nav>
-              <div className="header-actions">
-                <a
-                  href="/admin"
-                  className="admin-link"
-                  aria-label="Owner CMS Login"
+              <div className="app-container relative z-0 flex min-h-screen flex-col">
+                <SiteHeader
+                  currentPath={pathname}
+                  ownerName={rootData?.ownerName}
+                  siteTitle={rootData?.siteTitle}
+                  logoUrl={rootData?.logoUrl}
+                  availabilityStatus={rootData?.availabilityStatus}
+                  isAvailable={rootData?.isAvailable}
+                  defaultTheme={defaultTheme as "dark" | "light"}
+                  defaultAccent={defaultAccent as
+                    | "indigo"
+                    | "emerald"
+                    | "amber"
+                    | "violet"}
+                />
+
+                <main
+                  id="main-content"
+                  tabIndex={-1}
+                  className="site-main flex-1 px-4 sm:px-8 lg:px-12 2xl:px-20"
                 >
-                  Admin CMS
-                </a>
+                  <PageTransition routeKey={pathname}>
+                    {children}
+                  </PageTransition>
+                </main>
+
+                <SiteFooter
+                  ownerName={rootData?.ownerName}
+                  footerNote={rootData?.footerNote}
+                />
               </div>
-            </div>
-          </header>
-
-          <main id="main-content" tabIndex={-1} className="site-main">
-            {children}
-          </main>
-
-          <footer className="site-footer" role="contentinfo">
-            <div className="footer-inner">
-              <p>
-                &copy; {new Date().getFullYear()}{" "}
-                Sandeep Kushwaha. All rights reserved.
-              </p>
-              <p className="footer-note">
-                Built with React 19, Deno 2, and Spring Boot.
-              </p>
-            </div>
-          </footer>
-        </div>
+            </AppMotionProvider>
+          </HydrationBoundary>
+        </QueryClientProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -119,10 +182,13 @@ export function ErrorBoundary() {
   }
 
   return (
-    <div className="error-container" role="alert">
-      <h1>{title}</h1>
-      <p>{message}</p>
-      <a href="/" className="btn-return">Return to Home</a>
+    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-16">
+      <ErrorBanner title={title} message={message} />
+      <div>
+        <a href="/" className={buttonVariants({ variant: "outline" })}>
+          Return to Home
+        </a>
+      </div>
     </div>
   );
 }

@@ -44,6 +44,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(requestHandler)
+                        .ignoringRequestMatchers(
+                                "/api/v1/public/inquiries",
+                                "/api/v1/public/articles/*/view",
+                                "/api/v1/public/projects/*/view"
+                        )
                 )
                 .addFilterAfter(new SpaCsrfTokenFilter(), BasicAuthenticationFilter.class)
                 .sessionManagement(session -> session
@@ -70,6 +75,9 @@ public class SecurityConfig {
 
                         // Public content endpoints
                         .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/public/inquiries").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/public/articles/*/view").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/public/projects/*/view").permitAll()
 
                         // CMS Admin endpoints (Strictly owner only)
                         .requestMatchers("/api/v1/admin/**").hasRole("OWNER")

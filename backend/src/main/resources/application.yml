@@ -3,6 +3,10 @@ server:
   shutdown: graceful
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   application:
     name: portfolio-backend
   datasource:
@@ -46,3 +50,7 @@ management:
       enabled: true
     readinessstate:
       enabled: true
+
+app:
+  media:
+    storage-path: ${MEDIA_STORAGE_PATH:./data/media}

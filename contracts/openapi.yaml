@@ -85,6 +85,228 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Contact'}
         default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/settings:
+    get:
+      tags: [Public]
+      summary: Get public site settings and owner metadata
+      operationId: getPublicSettings
+      responses:
+        '200':
+          description: Public site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/media/{id}:
+    get:
+      tags: [Public]
+      summary: Retrieve an uploaded public image
+      operationId: getPublicMedia
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Public raster image
+          headers:
+            Cache-Control: {schema: {type: string, example: "public, max-age=31536000, immutable"}}
+            X-Content-Type-Options: {schema: {type: string, example: nosniff}}
+          content:
+            image/png: {schema: {type: string, format: binary}}
+            image/jpeg: {schema: {type: string, format: binary}}
+        '404':
+          description: Media asset does not exist
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/media/upload:
+    post:
+      tags: [CMS]
+      summary: Upload a site image
+      description: Owner-only session and CSRF protected. Accepts PNG/JPEG raster images up to 5 MB; image bytes are decoded and re-encoded before storage.
+      operationId: uploadAdminMedia
+      security: [{sessionCookie: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary, description: PNG or JPEG raster bytes up to 5242880 bytes}
+      responses:
+        '201':
+          description: Image stored
+          headers:
+            Location: {schema: {type: string, format: uri-reference}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MediaUpload'}
+        '400':
+          description: Unsupported or invalid image
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Missing CSRF token or OWNER role}
+        '413':
+          description: Upload exceeds 5 MB
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/inquiries:
+    post:
+      tags: [Public]
+      summary: Submit a visitor work inquiry
+      operationId: submitPublicInquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VisitorInquiryInput'}
+      responses:
+        '201':
+          description: Inquiry accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VisitorInquiry'}
+        '202':
+          description: Inquiry accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VisitorInquiry'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/articles/{slug}/view:
+    post:
+      tags: [Public]
+      summary: Increment published article view counter
+      operationId: recordArticleView
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '204':
+          description: View recorded
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/public/projects/{slug}/view:
+    post:
+      tags: [Public]
+      summary: Increment published project view counter
+      operationId: recordProjectView
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '204':
+          description: View recorded
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/inquiries:
+    get:
+      tags: [Admin]
+      summary: List visitor inquiries for owner CMS
+      operationId: listAdminInquiries
+      security: [{SessionCookie: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - name: status
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        '200':
+          description: Paginated visitor inquiries
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VisitorInquiryPage'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/inquiries/{id}/status:
+    put:
+      tags: [Admin]
+      summary: Update visitor inquiry triage status
+      operationId: updateAdminInquiryStatus
+      security: [{SessionCookie: [], CsrfHeader: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InquiryStatusUpdateInput'}
+      responses:
+        '200':
+          description: Updated inquiry
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VisitorInquiry'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/inquiries/{id}:
+    delete:
+      tags: [Admin]
+      summary: Delete a visitor inquiry
+      operationId: deleteAdminInquiry
+      security: [{SessionCookie: [], CsrfHeader: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '204':
+          description: Inquiry deleted
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/analytics/summary:
+    get:
+      tags: [Admin]
+      summary: Get CMS analytics and readership summary
+      operationId: getAdminAnalyticsSummary
+      security: [{SessionCookie: []}]
+      responses:
+        '200':
+          description: Analytics summary
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminAnalyticsSummary'}
+        default: {$ref: '#/components/responses/Problem'}
+  /api/v1/admin/settings:
+    get:
+      tags: [Admin]
+      summary: Get site settings for owner CMS
+      operationId: getAdminSettings
+      security: [{SessionCookie: []}]
+      responses:
+        '200':
+          description: Admin site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
+    put:
+      tags: [Admin]
+      summary: Update site settings in owner CMS
+      operationId: updateAdminSettings
+      security: [{SessionCookie: [], CsrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SiteSettingsInput'}
+      responses:
+        '200':
+          description: Updated site settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteSettings'}
+        default: {$ref: '#/components/responses/Problem'}
   /api/v1/public/journey:
     get:
       tags: [Public]
@@ -400,6 +622,14 @@ components:
         application/problem+json:
           schema: {$ref: '#/components/schemas/Problem'}
   schemas:
+    MediaUpload:
+      type: object
+      required: [id, url, contentType, sizeBytes]
+      properties:
+        id: {type: string, format: uuid}
+        url: {type: string, format: uri-reference}
+        contentType: {type: string, enum: [image/png, image/jpeg], example: image/png}
+        sizeBytes: {type: integer, format: int64, minimum: 1, maximum: 5242880}
     Problem:
       type: object
       required: [type, title, status, code, requestId]
@@ -534,3 +764,109 @@ components:
       properties:
         items: {type: array, items: {$ref: '#/components/schemas/AdminContent'}}
         page: {$ref: '#/components/schemas/PageMetadata'}
+    SiteSettings:
+      type: object
+      required: [id, ownerName, roleHeadline, isAvailable, socialLinks, defaultTheme, defaultAccent]
+      properties:
+        id: {type: string}
+        ownerName: {type: string}
+        roleHeadline: {type: string}
+        heroSubtitle: {type: [string, 'null']}
+        shortBio: {type: [string, 'null']}
+        seoTagline: {type: [string, 'null']}
+        email: {type: [string, 'null']}
+        location: {type: [string, 'null']}
+        isAvailable: {type: boolean}
+        availabilityStatus: {type: [string, 'null']}
+        getInTouchHeading: {type: [string, 'null']}
+        getInTouchCopy: {type: [string, 'null']}
+        resumeUrl: {type: [string, 'null']}
+        defaultOgImageUrl: {type: [string, 'null']}
+        footerNote: {type: [string, 'null']}
+        avatarUrl: {type: [string, 'null']}
+        coverImageUrl: {type: [string, 'null']}
+        logoUrl: {type: [string, 'null']}
+        siteTitle: {type: [string, 'null']}
+        socialLinks:
+          type: array
+          items: {$ref: '#/components/schemas/Link'}
+        defaultTheme: {type: string, example: dark}
+        defaultAccent: {type: string, example: indigo}
+        customMeta: {type: object}
+        updatedAt: {type: [string, 'null'], format: date-time}
+    SiteSettingsInput:
+      type: object
+      required: [ownerName, roleHeadline]
+      properties:
+        ownerName: {type: string}
+        roleHeadline: {type: string}
+        heroSubtitle: {type: [string, 'null']}
+        shortBio: {type: [string, 'null']}
+        seoTagline: {type: [string, 'null']}
+        email: {type: [string, 'null']}
+        location: {type: [string, 'null']}
+        isAvailable: {type: [boolean, 'null']}
+        availabilityStatus: {type: [string, 'null']}
+        getInTouchHeading: {type: [string, 'null']}
+        getInTouchCopy: {type: [string, 'null']}
+        resumeUrl: {type: [string, 'null']}
+        defaultOgImageUrl: {type: [string, 'null']}
+        footerNote: {type: [string, 'null']}
+        avatarUrl: {type: [string, 'null']}
+        coverImageUrl: {type: [string, 'null']}
+        logoUrl: {type: [string, 'null']}
+        siteTitle: {type: [string, 'null']}
+        socialLinks:
+          type: array
+          items: {$ref: '#/components/schemas/Link'}
+        defaultTheme: {type: [string, 'null'], example: dark}
+        defaultAccent: {type: [string, 'null'], example: indigo}
+        customMeta: {type: object}
+    VisitorInquiry:
+      type: object
+      required: [id, name, email, subject, inquiryCategory, message, status, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        email: {type: string}
+        subject: {type: string}
+        inquiryCategory: {type: string}
+        projectBudget: {type: [string, 'null']}
+        timeline: {type: [string, 'null']}
+        message: {type: string}
+        status: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: [string, 'null'], format: date-time}
+    VisitorInquiryPage:
+      type: object
+      required: [items, page]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/VisitorInquiry'}}
+        page: {$ref: '#/components/schemas/PageMetadata'}
+    VisitorInquiryInput:
+      type: object
+      required: [name, email, subject, inquiryCategory, message]
+      properties:
+        name: {type: string}
+        email: {type: string, format: email}
+        subject: {type: string}
+        inquiryCategory: {type: string}
+        projectBudget: {type: [string, 'null']}
+        timeline: {type: [string, 'null']}
+        message: {type: string}
+        websiteUrl: {type: [string, 'null']}
+    InquiryStatusUpdateInput:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string}
+    AdminAnalyticsSummary:
+      type: object
+      required: [totalPublishedArticles, totalPublishedProjects, totalArticleViews, totalProjectViews, newInquiriesCount, totalInquiriesCount]
+      properties:
+        totalPublishedArticles: {type: integer, format: int64}
+        totalPublishedProjects: {type: integer, format: int64}
+        totalArticleViews: {type: integer, format: int64}
+        totalProjectViews: {type: integer, format: int64}
+        newInquiriesCount: {type: integer, format: int64}
+        totalInquiriesCount: {type: integer, format: int64}

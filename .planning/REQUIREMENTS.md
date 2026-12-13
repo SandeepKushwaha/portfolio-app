@@ -25,6 +25,7 @@ Status: v1 scope baseline; unresolved owner content and launch decisions are tra
 - **CMS-05** Public contact details/content ("Get in Touch", email, location, availability status, social links) are directly editable by the owner via the CMS web application and served through the public API.
 - **CMS-06** Visitors can submit inquiries / "Work with Me" proposals through a validated, rate-limited form with anti-bot protection; the owner can review and triage inquiries inside the CMS.
 - **CMS-07** Articles and projects track privacy-preserving view counts without logging visitor PII or IP addresses.
+- **CMS-08** The authenticated owner can upload supported raster images through the CMS and use them for site settings and content covers; public visitors can retrieve uploaded images by stable URL.
 - **PORT-10** The application supports Dark and Light themes with customizable design tokens, seamless header toggle, persistent user choice, and zero Flash of Unstyled Content (FOUC) during SSR.
 - **PORT-11** Interactive visual polish and modern micro-animations (smooth card lifts, interactive engineering journey timeline, glowing availability indicators, animated navbar blur) with strict reduced-motion accessibility support.
 - **PORT-12** Comprehensive SEO and social sharing: dynamic OpenGraph tags, Twitter Cards, Schema.org JSON-LD structured data (`Person`, `TechArticle`, `WebSite`), automated `sitemap.xml`, and `robots.txt`.

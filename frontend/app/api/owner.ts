@@ -29,6 +29,19 @@ export interface AdminContentQueryParams {
   status?: "DRAFT" | "PUBLISHED" | "ARCHIVED" | string;
 }
 
+export type MediaUploadResponse = components["schemas"]["MediaUpload"];
+
+export async function uploadAdminMedia(
+  file: File,
+): Promise<MediaUploadResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  return await ownerRequest<MediaUploadResponse>("/api/v1/admin/media/upload", {
+    method: "POST",
+    body: form,
+  });
+}
+
 // In-memory CSRF token cache for the active owner session
 let cachedCsrfToken: CsrfTokenResponse | null = null;
 
@@ -300,4 +313,111 @@ export async function archiveAdminContent(
     method: "DELETE",
     signal,
   });
+}
+
+export type SiteSettingsResponse = components["schemas"]["SiteSettings"];
+export type SiteSettingsInput = components["schemas"]["SiteSettingsInput"];
+
+/**
+ * Fetch site settings for the authenticated owner CMS.
+ */
+export async function getAdminSettings(
+  signal?: AbortSignal,
+): Promise<SiteSettingsResponse> {
+  return await ownerRequest<SiteSettingsResponse>("/api/v1/admin/settings", {
+    method: "GET",
+    signal,
+  });
+}
+
+/**
+ * Update site settings in the owner CMS (automatically attaches CSRF token).
+ */
+export async function updateAdminSettings(
+  input: SiteSettingsInput,
+  signal?: AbortSignal,
+): Promise<SiteSettingsResponse> {
+  return await ownerRequest<SiteSettingsResponse>("/api/v1/admin/settings", {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+    signal,
+  });
+}
+
+export type VisitorInquiryPage = components["schemas"]["VisitorInquiryPage"];
+export type VisitorInquiryResponse = components["schemas"]["VisitorInquiry"];
+export type AdminAnalyticsSummary =
+  components["schemas"]["AdminAnalyticsSummary"];
+
+/**
+ * List visitor inquiries in the owner CMS.
+ */
+export async function listAdminInquiries(
+  params?: { page?: number; size?: number; status?: string },
+  signal?: AbortSignal,
+): Promise<VisitorInquiryPage> {
+  return await ownerRequest<VisitorInquiryPage>("/api/v1/admin/inquiries", {
+    method: "GET",
+    params: {
+      page: params?.page,
+      size: params?.size,
+      status: params?.status,
+    },
+    signal,
+  });
+}
+
+/**
+ * Update the status of a visitor inquiry (NEW, READ, REPLIED, ARCHIVED).
+ */
+export async function updateAdminInquiryStatus(
+  id: string,
+  status: string,
+  signal?: AbortSignal,
+): Promise<VisitorInquiryResponse> {
+  return await ownerRequest<VisitorInquiryResponse>(
+    `/api/v1/admin/inquiries/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status }),
+      signal,
+    },
+  );
+}
+
+/**
+ * Delete a visitor inquiry permanently.
+ */
+export async function deleteAdminInquiry(
+  id: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  return await ownerRequest<void>(
+    `/api/v1/admin/inquiries/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+      signal,
+    },
+  );
+}
+
+/**
+ * Fetch analytics summary KPIs for the owner dashboard.
+ */
+export async function getAdminAnalyticsSummary(
+  signal?: AbortSignal,
+): Promise<AdminAnalyticsSummary> {
+  return await ownerRequest<AdminAnalyticsSummary>(
+    "/api/v1/admin/analytics/summary",
+    {
+      method: "GET",
+      signal,
+    },
+  );
 }

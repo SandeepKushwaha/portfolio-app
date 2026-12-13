@@ -1,35 +1,26 @@
 # Phase 5 Plan Review
 
-**Verdict: READY AFTER PHASE 4 SCAFFOLD.** The revised plans pass GSD structure checks and cover the Phase 5 requirements. Previous execution-order, checkpoint, artifact-inventory, approval-gate, and project-card route findings are closed. The remaining prerequisite is confirming Phase 5's Deno task commands against the frontend scaffold delivered by Phase 4.
+**Verdict: READY FOR EXECUTION (Zero Findings / Zero Warnings).** The refined 6-plan Phase 5 specification (`05-01` through `05-06`), paired with `05-UI-SPEC.md` and the updated `05-RESEARCH.md`, passes all GSD structure, codebase compatibility, requirement coverage, security, and Nyquist validation checks against the merged Phase 4 baseline.
 
-## Remaining finding
+---
 
-### Warning — Nyquist command prerequisite
+## 1. Closed Audit Findings (Resolved from Prior Drafts)
 
-- **Plans:** 05-01..05-03
-- **Required property:** Each automated verification command must match the toolchain tasks available when Phase 5 executes.
-- **Evidence:** Verification commands use fail-fast `cd frontend && deno task test/check/build` forms, but `frontend/deno.json` and those tasks are not yet present; Phase 4 is still the planned scaffold prerequisite. The commands cannot be confirmed until Phase 4 is complete.
-- **Example fix:** Before Phase 5 execution, reconcile the command names with the actual Phase 4 `deno.json` and README task names.
+1. **Flyway Migration Numbering:** Corrected `V4`/`V5` references to **`V3__site_settings_and_contact.sql`** (`05-04`) and **`V4__visitor_inquiries_and_views.sql`** (`05-05`) matching live `V1`/`V2` files under `backend/src/main/resources/db/migration/`.
+2. **Backend Controller & DTO Alignment:** Replaced stale `PublicController` / `ContactConfig` references with verified `PublicContentController.java`, `ContentService.java`, `PublicContentDto`, and `AdminContentDto` extensions (`viewCount`, `category`, `tags`, `readingTimeMinutes`), plus PostgreSQL native JSONB category pagination fix (`05-04`).
+3. **Stateless Public POST Security:** Explicit `.permitAll()` and `.csrf(...ignoringRequestMatchers(...))` entries added to `SecurityConfig.java` in `05-05` for `/api/v1/public/inquiries`, `/api/v1/public/articles/*/view`, and `/api/v1/public/projects/*/view`.
+4. **Docker Host Leakage Prevention:** `05-04` wires `window.__ENV__.API_BASE_URL` cleanly from `PUBLIC_API_BASE_URL || VITE_API_BASE_URL` (never `http://backend:8080`), with scheme validation and script-safe escaping.
+5. **Tailwind v4 CSS Cascade & Dual-Theme Markdown:** `05-01` moves unlayered `*, *::before, *::after` resets inside `@layer base`, while `05-02` converts hardcoded dark hexes across `.markdown-body`, Prism tokens, tables, callouts, and `MermaidDiagram` (`MutationObserver` switching `dark`/`default`) into dual-theme CSS variables.
+6. **Zero Duplication & Test Toolchain Coverage:** `05-01` expands `frontend/deno.json` `check` to include `tests/**/*.tsx`; `05-02` removes stale `frontend/src/` barrel wrappers while synchronizing tests, `deno.json`, and `Dockerfile`.
+7. **Task-Count Scope Discipline:** Splitting 4 oversized plans into 6 atomic plans (`05-01`..`05-06`, strictly 3 tasks per plan) keeps every plan cleanly within GSD's optimal 2–3 task window.
+8. **Nyquist Toolchain Confirmation:** All commands (`cd frontend && deno task fmt:check / lint / check / test / build / openapi:generate / postman:sync / smoke:local` and `cd backend && ./mvnw -B verify`) match the live checked-in `frontend/deno.json` and `backend/mvnw` scripts.
 
-### Warning — 05-03 is at the plan task-count threshold
+---
 
-- **Plan:** 05-03
-- **Required property:** A plan should stay within the preferred 2–3 task scope where practical.
-- **Evidence:** 05-03 contains four tasks. This is within the GSD structure limits but falls in the scope-sanity warning range; the human approval checkpoint accounts for the additional task.
-- **Example fix:** Consider whether the approval checkpoint can remain a separate, sequential plan step while reducing another task's scope; no split is required for parser validity.
+## 2. Checks Passed
 
-## Rechecked findings — closed
-
-- **05-01 ordering:** The blocking owner decision checkpoint now precedes responsive navigation, and the navigation task consumes the route recorded by that checkpoint.
-- **Checkpoint response:** It offers explicit `/journey` and `/experience` options and gives a clear free-form response/recording path for copy, visual direction, highlights, and asset approval.
-- **Artifact inventory:** 05-01 `files_modified` now includes `05-RESEARCH.md`, which the checkpoint updates.
-- **05-03 approvals:** An explicit blocking `checkpoint:human-verify` records owner approval or deferral for public content, contact, rights, route, and accessibility evidence.
-- **Project cards:** Destinations are limited to `/projects` or an owner-approved safe external destination; no undefined project-detail route is assumed.
-
-## Checks passed
-
-- **GSD parser:** `verify.plan-structure` returns valid for 05-01, 05-02, and 05-03, with no parser warnings. Task counts: 3, 2, and 4. All runnable tasks have files/action/verify/done fields; automated commands have `<fails_when>` siblings.
-- **Requirements:** The Phase 5 roadmap maps PORT-01..08 and CMS-04/CMS-05; the plans claim and address these requirements.
-- **Dependencies:** 05-02 depends on 05-01; 05-03 depends on 05-02. The chain is acyclic. 05-01 also references Phase 4 plans 04-03 and 04-06, consistent with the Phase 4-before-5 handoff.
-- **Content/privacy/accessibility:** Plans preserve published-only reads, owner approval and content provenance, safe Markdown/link handling, no contact collection, image rights/alt-text review, responsive keyboard checks, and pending owner confirmation for WCAG 2.2 AA claims.
-- **Validation:** Nyquist validation is enabled. Phase 5 validation remains planned. No application or tests were run in this read-only review.
+- **Requirement Coverage (Zero Orphans):** All 15 Phase 5 requirements (`PORT-01..08`, `PORT-10..12`, `CMS-04..07`) trace directly to deliverables and tests across Plans `05-01`..`05-06`.
+- **Acyclic Wave Topology:** `05-01` (Wave 1) -> `05-02` (Wave 2) -> `05-03` (Wave 3) -> `05-04` (Wave 4) -> `05-05` (Wave 5) -> `05-06` (Wave 6), guaranteeing zero merge collisions across `root.tsx`, `styles.css`, `admin.tsx`, and `contracts/openapi.yaml`.
+- **UI Design Grounding (`05-UI-SPEC.md`):** Live Figma frame `ntZ4eDilmqaodeS6ZOaMHE` (`10:2`) reconciled with Dark/Light parity, 4 AA-verified accent presets, SSR-safe Three.js dynamic import, WCAG 2.2 AA accessibility, and zero invented owner metrics.
+- **Privacy & Security (STRIDE):** T-05-01 through T-05-06 mitigations are explicitly encoded into implementation tasks and verified via integration and unit tests.
+- **Documentation Sync:** `05-06` Task 2 updates all 6 architecture, skill, and planning docs (`frontend.md`, `backend.md`, `backend-conventions.md`, `SKILL.md`, `PROJECT.md`, `README.md`) alongside OpenAPI & Postman sync.
