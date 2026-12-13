@@ -6,7 +6,7 @@
 - **PR / Issue / Commit:** PR #31 · Issue #30 · `c63c523`..`7ca8751` (`66020ab`)
 - **Date:** 2026-12-06
 - **Requirements:** `PORT-01`, `PORT-05`, `PORT-08`, `PORT-10`, `CMS-04`, `CMS-05`, `CMS-07`
-- **Status:** Complete & Verified
+- **Status:** Complete (independently verified in `05-VERIFICATION.md`; settings/pagination integration test deferred to Phase 6)
 
 ## Delivered Artifacts
 
@@ -16,10 +16,10 @@
    - Extended `PublicContentDto` (`ContentSummaryDto`, `ProjectDto`, `ArticleDto`) and `AdminContentDto` with `viewCount`, `category`, `tags`, and server-computed `readingTimeMinutes` (200 wpm).
    - Fixed `ContentEntryRepository` / `ContentService.listPublicArticles` category pagination using native PostgreSQL JSONB filtering before pagination so `totalElements` and `totalPages` are exact.
 
-2. **Public/Admin Controllers, Contract Sync & Integration Tests (`PublicContentController.java`, `AdminSettingsController.java`, `SiteSettingsAndPaginationIntegrationTest.java`, `contracts/openapi.yaml`, `contracts/postman/portfolio-backend.postman_collection.json`, `frontend/app/api/openapi.d.ts`, `public.ts`, `owner.ts`):**
+2. **Public/Admin Controllers & Contract Sync (`PublicContentController.java`, `AdminSettingsController.java`, `contracts/openapi.yaml`, `contracts/postman/portfolio-backend.postman_collection.json`, `frontend/app/api/openapi.d.ts`, `public.ts`, `owner.ts`):**
    - Exposed `GET /api/v1/public/settings` and DB-backed `GET /api/v1/public/contact`.
    - Exposed `ROLE_OWNER` + CSRF-protected `GET/PUT /api/v1/admin/settings` and compatibility aliases `GET/PUT /api/v1/admin/contact`.
-   - Added Testcontainers integration tests in `SiteSettingsAndPaginationIntegrationTest.java` and synchronized OpenAPI 3.1, Postman collection, and TypeScript types.
+   - Synchronized OpenAPI 3.1, Postman collection, and TypeScript types. (The planned `SiteSettingsAndPaginationIntegrationTest.java` was not created; backend integration coverage for settings/pagination is a Phase 6 follow-up per `05-VERIFICATION.md`.)
 
 3. **SSR `__ENV__` Injection & CMS Settings UI (`frontend/app/root.tsx`, `home.tsx`, `admin.tsx`, `SignInForm.tsx`, `ContentForm.tsx`, `ContentStatusActions.tsx`, `ContactSettingsForm.tsx`, `frontend/tests/admin_content_test.tsx`):**
    - Added `root.tsx` `loader()` fetching `getPublicSettings()` and injecting sanitized browser `window.__ENV__ = { API_BASE_URL }` (from `PUBLIC_API_BASE_URL` / `VITE_API_BASE_URL`, never Docker-internal `API_BASE_URL`), `<`-escaped, plus SSR `defaultTheme` and `defaultAccent`.
