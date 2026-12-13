@@ -1,8 +1,10 @@
 # Phase 6: Quality and Launch — Research
 
-**Researched:** 2026-11-24  
-**Domain:** Production readiness, security verification, deployment, operations, recovery  
-**Confidence:** HIGH for framework and platform behaviors cited from official documentation; MEDIUM for provider-neutral recommendations because the hosting platform and account plan are intentionally undecided.
+**Researched:** 2026-12-13 (re-research; supersedes the 2026-11-24 draft)  
+**Domain:** Production readiness — quality evidence, accessibility, SEO/metadata, security hardening, recovery, deployment and launch for a single-owner CMS-backed portfolio  
+**Confidence:** HIGH for in-repo state, commands, versions and framework behaviours verified in this session; MEDIUM for provider-neutral launch recommendations because hosting, region, budget and RPO/RTO are still owner decisions.
+
+> **Why this file was rewritten.** The previous research was written when Phase 3 local acceptance was still pending, so it spent most of its budget on "should we accept the app yet?" questions. Phase 3, 4 and 5 are now **COMPLETE and verified** (Phase 5: `05-VERIFICATION.md` — 14 PASS / 5 PARTIAL / 0 FAIL, commit `7993803`, PR #60, CI run `48971025210`). Phase 6 is therefore no longer a gate-approval phase; it is a **close-the-gaps, harden, prove-recovery, then launch** phase. This version reflects the shipped code as of `4aaa6d2` and records only carry-overs that actually still exist.
 
 <user_constraints>
 ## User Constraints
@@ -34,267 +36,522 @@
 - Kubernetes, high-availability architecture, or complex observability infrastructure without demonstrated scale or platform need.
 </user_constraints>
 
+### Gate status at 2026-12-13 (does not change any locked decision)
+
+| Locked gate | State | Consequence for Phase 6 |
+|---|---|---|
+| "Successful local validation before choosing a hosting provider" | **SATISFIED** — Phase 3 local acceptance closed; Phase 5 verified with 0 FAIL (`05-VERIFICATION.md`) | The hosting *checkpoint* is now reachable. Provider selection is still an OWNER decision and is still out of scope for the researcher. |
+| "Hosting-specific deployment work deferred until that gate" | **GATE OPEN, DECISION PENDING** | Plans may prepare provider-neutral artifacts (runbooks, probe checks, restore drill) but must not create provider resources before the owner's selection. |
+| Deferred: OIDC/JWT/registration/analytics/K8s | unchanged | Remain out of scope. Nothing in this research recommends them. |
+
+<phase_requirements>
+## Phase Requirements
+
+| ID | Description | Research Support |
+|----|-------------|------------------|
+| PORT-06 | Pages work on mobile and desktop, support keyboard navigation, and use semantic accessible markup. | No automated a11y gate exists today. Verified baseline: `deno task test` = 111 passed / 43s, `deno lint` and `deno fmt:check` clean. Gap: no `axe-core`/`pa11y` runner, no viewport/keyboard/screen-reader evidence file (`docs/runbooks/` does not exist). |
+| PORT-07 | Public pages have page titles, descriptions, share metadata, and crawlable URLs. | Verified: `buildMetaTags()` and `serializeJsonLd()` in `frontend/app/lib/seo.ts` have **zero call sites**; routes emit only title+description (+`og:title` on articles). No canonical, no `og:image`, no Twitter card, no JSON-LD, and `sitemap[.]xml.ts` omits project URLs (no project detail route exists). |
+| PORT-08 | The frontend and backend can be developed independently and share an explicit API contract. | Verified: `contracts/openapi.yaml` + `.redocly.yaml` + `infra/scripts/validate-openapi.ps1` exist and CI runs Redocly `2.82.0` plus `scripts/sync-postman.ts` drift check. Gap: `deno audit` currently reports 15 advisories in the frontend tree, and CI has no SCA job. |
+| PORT-09 | Local development can run through documented commands and Docker where appropriate. | Verified: `infra/compose.yaml`, `infra/compose.unified.yaml`, `infra/Dockerfile.unified`, `infra/scripts/initialize-local-database.ps1`, `bootstrap-owner.ps1/.sh`, `docs/development/local-run-guide.md`. Gap: unified Compose sets a browser-visible API origin of `http://localhost:8080` (see Pitfall 1). |
+| CMS-01 | The owner can authenticate to a private content-management area; public visitors cannot register or access administration functions. | Verified: `SecurityConfig` uses BCrypt(12), cookie-backed CSRF via `CookieCsrfTokenRepository` + `SpaCsrfTokenFilter`, CORS from `app.cors.allowed-origins`. Gap: session cookie `Secure`/`SameSite` are **not set anywhere** (see Pitfall 3), and `OwnerAuthenticationTest` exists but no cookie-attribute assertion. |
+| CMS-02 | An authenticated owner can create, edit, publish/unpublish, and remove blogs, projects/work, experience/journey entries, and general pages. | Verified: `AdminContentController` + `ContactSettingsForm.tsx` + `AdminContentApiTest`. Gap: no `AdminSettingsControllerTest` or `AdminAnalyticsControllerTest`, so those surfaces have no automated regression net. |
+| CMS-03 | CMS content is persisted in PostgreSQL with documented migration and backup expectations. | Verified: Flyway `validate-on-migrate: true`, `postgres:18-alpine`, named volume `portfolio_postgres_data`, `DatabaseMigrationTest`. Gap: `infra/scripts/verify-backup-restore.ps1` is **referenced by `06-VALIDATION.md` but does not exist**; no measured restore has ever been recorded. |
+| CMS-04 | Public API responses expose published content only; draft and unpublished content remain private. | Verified: `PublicContentApiTest`, public-only loaders, 404-on-hidden behaviour. Residual risk: project-view tracking (`/api/v1/public/projects/{slug}/view`) has no frontend caller, so project-view counters are structurally dead. |
+| CMS-05 | Public contact details/content ("Get in Touch", email, location, availability status, social links) are directly editable by the owner via the CMS web application and served through the public API. | Verified: contract `SiteSettings` exposes `location`, `socialLinks`, `availabilityStatus`; admin form edits them. Gap: `contact.tsx` still hard-codes Bengaluru/GitHub/LinkedIn fallbacks instead of rendering the live values. |
+</phase_requirements>
+
 ## Summary
 
-Phase 6 should turn completed local validation into a production decision and release process. First verify the complete app against the already agreed route, session, CSRF, content privacy, OpenAPI, browser, accessibility, performance, and SEO criteria. Only after Phase 3’s local acceptance gate has passed should the owner compare actual hosting options and choose a platform. Keep production deployment provider-neutral until that decision. The existing delivery plan already calls for immutable commit-identified images, protected deployment environments, and promoting the same image that passed staging checks.
+Phase 6 is now a **closing phase, not an approval phase**. The application builds, lints, and tests cleanly (verified this session: `deno fmt:check` 91 files exit 0, `deno lint` 87 files exit 0, `deno task test` **111 passed / 0 failed in 43s**, Java 21.0.13.1, Deno 2.9.7, Docker 29.10.1, `gh` 2.106.0). What remains is a set of *known, enumerable* gaps that Phase 5 explicitly deferred, plus the launch decision that the user deliberately reserved for themselves.
 
-For a small CMS-backed portfolio, compare a managed container runtime with managed PostgreSQL against a self-managed Docker VPS. Prefer the lowest-operations option that meets the owner’s cost and recovery goals; do not select a vendor from this research. At the gate, verify the provider’s current service limits, supported Java/container deployment path, PostgreSQL version/maintenance, private networking/TLS, backups and restore, secret integration, deployment rollback, account-plan restrictions, region, data location, and total recurring cost using the provider’s primary documentation. A platform choice must include a documented restore drill and a recovery plan, not just a successful deploy.
+Three gaps dominate the phase, and all three are cheap to fix but expensive to leave open:
 
-**Primary recommendation:** Keep Phase 6 as a sequence of quality evidence → local acceptance confirmation → hosting decision → production readiness configuration → staged deployment → public launch/rollback rehearsal. Make every gate evidence-based, use exact immutable image identity, maintain backward-compatible database changes through rollout, and document unresolved owner decisions such as RPO/RTO before accepting production risk.
+1. **Metadata and crawlability are built but unwired.** `frontend/app/lib/seo.ts` already exports a correct `buildMetaTags()` (canonical origin resolution, OG image, `twitter:card summary_large_image`, JSON-LD serialization) and a unit test covers it — yet **nothing calls it**. Public pages therefore ship the minimum crawler surface: a title and description. This is a one-file-per-route wiring job, not a research problem.
+2. **Security posture has three verified holes, not hypothetical ones.** `X-Forwarded-For` is trusted verbatim for inquiry rate limiting; the session cookie's `Secure`/`SameSite` attributes are not configured anywhere (`APP_SESSION_SECURE_COOKIE`, which `docs/deployment/uat-prod-deployment-guide.md` presents as a supported knob, **is not read by any code**); and Actuator reports `show-details: always` with `metrics` exposed.
+3. **Recovery is documented but never demonstrated.** `CMS-03`'s evidence chain points at `infra/scripts/verify-backup-restore.ps1`, which does not exist. Until a disposable-target restore is actually run and timed, "recoverable" is a claim, not evidence.
+
+A fourth, quieter gap emerged from verification and should shape Plan 06-03: **the repository has no reverse-proxy configuration**. `vite.config.ts` has no `proxy` block, `react-router.config.ts` only sets `ssr: true`, and `infra/compose.unified.yaml` hands the *browser* `VITE_API_BASE_URL: http://localhost:8080`. The documented single-origin/Nginx topology — the thing that makes the cookie+CSRF design work at all — exists only as a diagram in `docs/deployment/uat-prod-deployment-guide.md`. Launching without that artifact is the single most likely way to ship a broken login page.
+
+**Primary recommendation:** Treat Phase 6 as five evidenced gates, in order: **(A) close the Phase 5 carry-overs in code**, **(B) add the missing automated gates** (a11y, dependency scan, restore drill, the three absent integration tests), **(C) collect owner-signable manual evidence** (keyboard, screen reader, mobile, content/privacy review), **(D) run the owner's hosting decision checkpoint**, **(E) execute provider-neutral staging → promote-by-digest → rollback rehearsal**. Never let (D) start before (A)–(C) are attached to the phase as artifacts; that ordering is the user's explicit decision and is the only thing standing between "we have a nice repo" and "a stranger can load this on a phone".
+
+## Phase 5 Closure Reality and Carry-Overs
+
+This section is the delta the planner needs. Everything below was re-verified against the working tree at `4aaa6d2`, not copied from the Phase 5 summary.
+
+### What Phase 5 actually closed
+
+- Verification: `VERIFIED_WITH_GAPS`, 0 FAIL, 0 blockers, 14/19 requirements PASS.
+- Frontend test suite green: **111 tests, 43s** (`deno task test`), lint and format clean.
+- Contract/CI integrity: Redocly lint + generated-Postman drift check already wired in CI.
+
+### What remains open, with the exact code location
+
+| # | Carry-over | Verified evidence | Nature | Owning plan |
+|---|-----------|-------------------|--------|-------------|
+| C1 | `buildMetaTags()` / `serializeJsonLd()` never called | `frontend/app/lib/seo.ts` exports both; recursive search over `frontend/app/**` finds **no** call site; `article.$slug.tsx` hand-writes `title`, `description`, `og:title` only | Code (wiring) | 06-01 |
+| C2 | No canonical/OG-image/Twitter/JSON-LD output | Same as C1; `seo.ts` already resolves `APP_CANONICAL_ORIGIN` with request-origin fallback and `og-default.svg` | Code (wiring) | 06-01 |
+| C3 | Sitemap omits projects | `frontend/app/routes/sitemap[.]xml.ts` fetches articles and `_projectsPage` but emits only static + article URLs | Code + design decision: add project detail route or drop the unused fetch | 06-01 |
+| C4 | Project view tracking is dead | `frontend/app/lib/viewBeacon.ts` supports `kind: "projects"`; only `article.$slug.tsx` calls it; `routes.ts` has **no** project detail route; contract already has `/api/v1/public/projects/{slug}/view` | Code + route decision | 06-01 |
+| C5 | Contact page ignores live settings | `contact.tsx` uses settings for email/availability, falls back to hard-coded Bengaluru/GitHub/LinkedIn for location/links; contract `SiteSettings` has `location` + `socialLinks`; admin form edits them | Code (wiring) | 06-01 |
+| C6 | `X-Forwarded-For` trusted blindly | `PublicInquiryController.resolveClientIp()` takes the first comma-separated XFF value, else `getRemoteAddr()`; no trusted-proxy allowlist | Code (security) | 06-01 |
+| C7 | Session cookie `Secure`/`SameSite` unset | No match for `secure-cookie`, `setSecure`, `SameSite`, `session.cookie` under `backend/src/main/**`; `application.yml` `app:` block contains only `media.storage-path` | Code (security) + doc fix | 06-01 |
+| C8 | Actuator over-exposes | `application.yml`: `exposure.include: health,info,metrics`, `endpoint.health.show-details: always`, probes enabled | Config (security) | 06-01 |
+| C9 | Missing integration tests | Present: `AdminContentApiTest`, `DatabaseMigrationTest`, `HealthControllerTest`, `MediaControllerTest`, `OwnerAuthenticationTest`, `PublicContentApiTest`, `DotenvEnvironmentPostProcessorTest`. Absent: visitor-inquiry (honeypot/429), admin settings, admin analytics | Test authoring | 06-01 |
+| C10 | Restore never demonstrated | `infra/scripts/verify-backup-restore.ps1` **missing**; `06-VALIDATION.md` cites it as the CMS-03 command | Script + measured drill | 06-02 |
+| C11 | No release-readiness runbook | `docs/runbooks/` does not exist; `06-VALIDATION.md` cites `docs/runbooks/release-readiness.md` | Docs | 06-01/06-02 |
+| C12 | No a11y automation | No `axe`/`pa11y`/`playwright` dependency in `frontend/deno.json`; no a11y CI job | Tooling | 06-01 |
+| C13 | No dependency/SBOM scan in CI | `backend/pom.xml` has **no** `jacoco`, `dependency-check`, `failsafe`, or formatting plugin; CI has no Trivy/Gitleaks/CodeQL job | CI | 06-01/06-03 |
+| C14 | Supply-chain pinning inconsistency | `.github/workflows/ci.yml` pins `actions/checkout` and `setup-java` to SHAs but uses `denoland/setup-deno@v2` as a mutable tag; base images (`postgres:18-alpine`, `eclipse-temurin:21-*`, `denoland/deno:alpine`) are tag- not digest-pinned | CI/config | 06-01 |
+| C15 | No single-origin proxy artifact | `vite.config.ts` (`server.port: 3000` only), `react-router.config.ts` (`ssr: true`), and the app tree contain no proxy; the Nginx routing lives only in a Mermaid/text diagram | Code/config (launch blocker) | 06-03 |
+| C16 | Browser API origin is wrong in unified Compose | `infra/compose.unified.yaml` sets `API_BASE_URL: http://127.0.0.1:8080` (server-side) **and** `VITE_API_BASE_URL: http://localhost:8080` (browser-side) | Config (launch blocker) | 06-03 |
+| C17 | Env var name drift | `root.tsx` reads `PUBLIC_API_BASE_URL`; `app/api/client.ts` reads `PORTFOLIO_API_BASE_URL` → `API_BASE_URL` → `VITE_API_BASE_URL`. Only `VITE_API_BASE_URL` is common to both | Code (config) | 06-03 |
+| C18 | Frontend dependency advisories | `deno audit` (2.9.7): **15 advisories — 1 low, 9 moderate, 5 high, 0 critical**. High: `@faker-js/faker` ≤10.4.0, `js-yaml` <4.3.2 (3 GHSAs), `lodash` ≤4.17.23. All are **transitive** — none appear in `deno.json` imports | Dependency triage | 06-01 |
+| C19 | Duplicate test filenames | `frontend/tests/` contains both snake_case and kebab-case pairs (`admin_content_test.tsx` + `admin-content.test.tsx`, `api_client_test.ts` + `api-client.test.ts`, `auth_client_test.ts` + `auth-client.test.ts`, `local_integration_test.ts` + `local-integration.test.ts`) | Hygiene (dedupe before adding more) | 06-01 |
+| C20 | Owner bootstrap password in argv | `infra/entrypoint-unified.sh:73` posts the bootstrap form with `wget --post-data "email=…&password=${OWNER_PASSWORD}"`, visible in the container process list while it runs | Security (launch) | 06-03 |
+
+### Explicitly *not* a Phase 6 gap (do not plan work here)
+
+- `frontend/Dockerfile` exists and is a correct two-stage `denoland/deno:alpine` build running as UID 1000 with a `HEALTHCHECK`; `docs/deployment/application-delivery.md` line 15 still says the frontend image is "planned in Phase 6" — that sentence is stale documentation, not missing work.
+- `infra/scripts/validate-openapi.ps1` **does** exist (also `.sh`), alongside `bootstrap-owner.ps1/.sh` and `initialize-local-database.ps1`.
+- Playwright was deliberately deferred in Phase 4/5 ("do not treat API tests alone as evidence of browser cookie/CORS behaviour"); Phase 6 is where that deferral comes due.
 
 ## Architectural Responsibility Map
 
 | Capability | Primary Tier | Secondary Tier | Rationale |
 |---|---|---|---|
-| Session, CSRF, authorization and HTTP security behavior | API / Backend | Browser / Client | Spring Security enforces the existing cookie-auth model; React must send credentials and CSRF tokens correctly. |
-| TLS termination, domain routing, public frontend/API origin policy | Hosting / Edge | API / Backend | Platform ingress terminates or forwards TLS; app must trust proxy headers only from the selected ingress and keep exact CORS origins. |
-| PostgreSQL migrations, backup and recovery | Database / Storage | API / Backend | PostgreSQL/provider owns durable state and recovery primitives; migration scripts and backward-compatible release sequencing remain application responsibilities. |
-| Image creation and release provenance | GitHub Actions / Build | Container Registry | CI builds the artifact from reviewed source; registry stores the immutable image identity and build metadata. |
-| Availability probes, logs, alerts and operational response | Hosting / Operations | API / Backend | Platform consumes health signals; application emits minimal useful health and safe structured operational logs. |
-| Public site content quality, SEO, keyboard/mobile behavior | Browser / Client | API / Backend | Frontend owns rendering and metadata; backend contract and published content must supply stable, correct content. |
+| Metadata, canonical URLs, JSON-LD, sitemap | Frontend Server (SSR) | Browser / Client | React Router SSR produces crawler-visible HTML; `seo.ts` runs where the request origin is known, so the route loaders/modules own it — not a client effect. |
+| Session, CSRF, authorization, rate limiting | API / Backend | Browser / Client | Spring Security is the enforcement point; the frontend can only send credentials and tokens correctly. The `X-Forwarded-For` trust decision must also live in the API tier, driven by ingress configuration. |
+| Single public origin, TLS, `/api` routing | Hosting / Edge (reverse proxy) | API / Backend | One origin is what makes `SameSite` + CSRF work. Neither the Deno SSR server nor Vite proxies today, so this is an edge-tier artifact that must exist before launch. |
+| Image build, SBOM, scan, immutable identity | GitHub Actions / Build | Container Registry | CI is already the artifact producer; scanning and pinning belong in the same workflow so provenance is a by-product, not a separate claim. |
+| Database migration, backup, restore evidence | Database / Storage | API / Backend | Flyway owns schema convergence; the restore drill is an operational script producing evidence, measured on a disposable target. |
+| Availability probes, log hygiene, alerting | Hosting / Operations | API / Backend | The app exposes `/api/v1/health`, `/api/v1/health/ready`; Actuator detail level is an app-side config decision, alert destinations are owner-side. |
+| Accessibility, keyboard, mobile, visual QA | Browser / Client | — | Automated axe/pa11y coverage is partial by construction; human evidence is the only acceptable proof for the remainder. |
+| Dependency vulnerability triage | Build / CI | Both apps | `deno audit` covers the frontend tree; `dependency-check-maven` or Trivy covers the backend/image. |
 
 ## Standard Stack
 
-### Core
+### Core (quality + launch gates)
 
-| Component | Version guidance | Purpose | Why standard |
+| Tool | Verified version | Purpose | Why this one |
 |---|---|---|---|
-| Existing Spring Boot application and Spring Security | Keep the Phase 3 selected supported release; recheck that release’s docs at execution. | Health, graceful lifecycle, secure session and route policy | The project already selected this stack; Actuator exposes availability state and health groups. [CITED: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html] |
-| PostgreSQL | Keep the Phase 3 selected supported major and current minor, subject to chosen provider support. | CMS persistence and migration target | User-selected store; use logical export/restore for portable recovery and provider backups/PITR where supported and justified. [CITED: https://www.postgresql.org/docs/current/app-pgdump.html] [CITED: https://www.postgresql.org/docs/current/continuous-archiving.html] |
-| Docker OCI image and selected container platform | Exact supported base-image tag/digest policy to be decided at execution; do not use floating `latest` as production identity. | Deploy backend artifact | Multi-stage image, minimal runtime, non-root user, and build attestations improve artifact separation and traceability. [CITED: https://docs.docker.com/build/building/best-practices/] [CITED: https://docs.docker.com/build/metadata/attestations/] |
-| GitHub Actions | Pin third-party actions to reviewed full commit SHAs; exact action revisions must be checked immediately before implementation. | PR validation, release build, gated deployment | GitHub documents SHA pinning, least-privilege token permissions, and environment protection. [CITED: https://docs.github.com/en/actions/reference/security/secure-use] [CITED: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments] |
-| OWASP ASVS | Use versioned ASVS 5.0.0 references at research time; verify current stable version when Phase 6 executes. | Security verification checklist | ASVS gives a versioned way to express and test application security controls. [CITED: https://asvs.owasp.org/] |
+| Deno task suite (existing) | **2.9.7** `[VERIFIED: deno --version]` | `fmt:check`, `lint`, `check`, `test`, `build` | Already the project's gate; adding tools outside `deno.json` tasks would fragment evidence. |
+| `deno audit` | Built in since 2.6; `--fix` since 2.8 `[CITED: https://docs.deno.com/runtime/reference/cli/audit/]` | Frontend dependency CVE scan from `deno.lock` | Native, no npm shim, works offline-ish against the lockfile, and is the only scanner that understands this project's `npm:` specifiers. |
+| `@axe-core/playwright` | **4.14.1** `[VERIFIED: npm registry]` | WCAG A/AA automated checks inside Playwright | Deque's official binding; assertable in a normal test; axe-core 4.14.1 is the current engine `[CITED: https://github.com/dequelabs/axe-core/releases]`. |
+| `@playwright/test` | **1.66.0** `[VERIFIED: npm registry]` | Browser E2E, keyboard, viewport, cookie/CSRF assertions | The deferred Phase 4/5 browser evidence lands here; Playwright is the only tool in this list that can prove cookie attributes and CORS behaviour in a real browser. |
+| `pa11y-ci` | **5.0.0** `[VERIFIED: npm registry]` | URL-list accessibility fallback | Only worth adding if Playwright is rejected for cost/complexity; do not run both as gates. |
+| `@lhci/cli` | **0.17.0** `[VERIFIED: npm registry]` (note: secondary blogs still cite 0.16.1) | Performance/SEO budgets | Use `budgetsFile` for explicit numeric budgets `[CITED: https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md]`. |
+| Trivy | **v0.77.0** (2026-12-01) `[CITED: https://github.com/aquasecurity/trivy/releases]` | Image + filesystem + IaC scan, SBOM | Single binary, covers both images plus the repo; produces CycloneDX for release evidence. |
+| Gitleaks | **v8.30.1**; `gitleaks-action` **v3.0.0** `[CITED: https://github.com/gitleaks/gitleaks/releases]` | Secret scanning | v3 is required: v2 runs on Node 20, which GitHub removed from hosted runners in September 2026 `[CITED: https://github.com/gitleaks/gitleaks-action]`. |
+| OWASP dependency-check-maven | **13.0.0** (published 2026-08-03) `[CITED: https://dependency-check.github.io/DependencyCheck/dependency-check-maven/plugin-info.html]` | Backend SCA bound to `verify` | Standard Maven-native SCA. **Needs an NVD API key** or the first run takes 20+ minutes and CI will 403 under parallel builds `[CITED: https://github.com/dependency-check/DependencyCheck]`. |
+| ZAP baseline action | **v0.15.0** `[CITED: https://github.com/zaproxy/action-baseline/releases]` | Passive DAST against the staging URL | Cheap, non-attacking, safe to run against staging; complements Trivy (which cannot see runtime headers). |
+| OWASP ASVS | **5.0.0** stable `[CITED: https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release]` | Security checklist framing | Versioned, auditable wording for the CMS-01/CMS-04 controls. |
 
 ### Supporting
 
-| Component | Version guidance | Purpose | When to use |
+| Tool | Version | Purpose | When to use |
 |---|---|---|---|
-| GitHub Actions OIDC federation | Depends on selected cloud provider trust configuration | Short-lived deploy credentials | Prefer when the selected provider supports OIDC; scope trust to the protected repo, branch/environment, audience and required claims. [CITED: https://docs.github.com/en/actions/reference/security/oidc] |
-| Provider-managed PostgreSQL backup/PITR | Verify current retention, restore granularity, encryption, regions, export and pricing at the decision gate | Automated database recovery | Use managed backup as routine operational protection if selected provider offers it; still run restore drills. |
-| `pg_dump` / `pg_restore` | Match client tools to chosen PostgreSQL major; verify cross-version and restore behavior before the runbook is finalized | Portable logical export and restore | Use for a portable logical backup/export or migration. Logical dumps alone do not provide WAL-based point-in-time recovery. [CITED: https://www.postgresql.org/docs/current/app-pgdump.html] [CITED: https://www.postgresql.org/docs/current/continuous-archiving.html] |
-| Docker BuildKit attestations | Verify selected builder/registry preserves attestations | SBOM and provenance | Enable when CI build/export path supports it; confirm registry can expose and retain SBOM/provenance metadata. [CITED: https://docs.docker.com/build/metadata/attestations/] |
+| `git` + `gh` CLI | `gh` **2.106.0** `[VERIFIED: gh --version]` | Protected-environment promotion, PR checks | Already the repo's merge path; use for release PRs and environment approvals. |
+| Docker | **29.10.1** `[VERIFIED: docker --version]` | Reproducing the two images locally before staging | Mandatory before promoting a digest. |
+| CycloneDX SBOM | emitted by Trivy | Release evidence for both digests | Attach to the release record, not to the image. |
 
 ### Alternatives Considered
 
 | Instead of | Could use | Tradeoff |
 |---|---|---|
-| Managed container + managed PostgreSQL | Dockerized backend + PostgreSQL on one VPS | VPS may have a lower entry price and simple Docker workflow, but the owner takes on OS patching, database hardening, backup storage, restore testing, monitoring, and availability responsibilities. Compare total operating effort and cost. |
-| Managed PostgreSQL backups | Self-managed `pg_dump` jobs and encrypted object storage | More provider portability and direct control, but the owner must schedule, encrypt, retain, monitor, and restore-test the exports. |
-| OIDC short-lived deployment identity | Protected GitHub Environment secrets for a long-lived token | OIDC reduces long-lived credential handling if supported; otherwise a narrowly scoped, rotated secret is the fallback, with explicit owner and expiration/rotation procedures. [CITED: https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers] |
-| Kubernetes | A simpler container app platform or VPS | Kubernetes adds operational and configuration work not justified for this single-service portfolio unless the selected environment or future scale requires it. This is a planning recommendation, not a claim about any provider’s capabilities. |
+| `@axe-core/playwright` inside Playwright | `pa11y-ci` URL list | pa11y-ci needs no browser-test code but cannot click into dialogs/tabs or assert cookie attributes; choosing it alone reintroduces the Phase 4 "API tests are not browser evidence" problem. |
+| `deno audit` | `npm audit` via `npm:` shim | `npm audit` would require a parallel `node_modules`-centric workflow and cannot see Deno's resolver. Rejected — and note audit *counts* differ between the two tools because npm counts packages while `deno audit` counts advisories, so never compare the numbers directly `[CITED: https://docs.deno.com/runtime/reference/cli/audit/]`. |
+| `dependency-check-maven` | Trivy on the fat JAR | Trivy needs no NVD key and no 20-minute cold start; dependency-check understands Maven coordinates better. Trivy alone is an acceptable v1 if the NVD key is a blocker — record the choice. |
+| ZAP baseline | Full ZAP active scan | Active scanning is out of proportion for a single-owner portfolio and needs a disposable target; keep baseline passive only. |
+| Composing our own a11y/SEO/CI glue | Hosted scanners (axe DevTools, a11yFlow, Socket) | Hosted services add an account, a secret and a data-sharing decision; the local tools are sufficient and keep the "no unapproved data collection" constraint intact. |
 
-**Version verification:** At execution, record provider docs and price/plan dates, current Spring/Java/PostgreSQL compatibility, exact GitHub Action SHAs, Docker builder/registry attestation behavior, and selected platform’s database backup/restore semantics. Current docs are evidence for planning; platform capabilities, plan entitlements, and prices can change.
+### Package Legitimacy Audit
 
-## Project Constraints (from AGENTS.md)
+Method: `npm view <pkg> version` for every npm package (2026-12-13) plus official release pages for GitHub Actions/Maven artefacts. No package was installed by this research.
 
-- Keep Spring Boot in `backend/` and React/Deno in `frontend/`.
-- Keep API changes reflected in `contracts/` and document compatibility implications.
-- Do not implement endpoints until the architecture, API conventions, OpenAPI contract, and security model have been reviewed.
-- Keep the initial product a focused portfolio; later publishing possibilities are not v1 commitments.
-- Record durable decisions in `.planning/decisions/`.
-- Inspect Git status, work on a task-appropriate branch, review the diff, and use small reviewable commits for major milestones; never discard another contributor’s work.
-- Update `.planning/STATE.md` when the phase or next step changes.
-- Keep credentials and machine-specific settings out of Git and committed agent/MCP configuration.
-- Explain assumptions when personal content or behavior has not been specified.
+| Package | Registry | Latest | Source repo | Verdict | Disposition |
+|---|---|---|---|---|---|
+| `axe-core` | npm | 4.14.1 | github.com/dequelabs/axe-core | OK | Approved (dev-only) |
+| `@axe-core/playwright` | npm | 4.14.1 | github.com/dequelabs/axe-core-npm | OK — MPL-2.0, Deque-maintained, ~26M weekly downloads `[CITED: https://www.npmjs.com/package/@axe-core/playwright]` | Approved (dev-only) |
+| `@playwright/test` | npm | 1.66.0 | github.com/microsoft/playwright | OK | Approved (dev-only) |
+| `pa11y-ci` | npm | 5.0.0 | github.com/pa11y/pa11y-ci | OK — fallback only | Approved, not planned |
+| `@lhci/cli` | npm | 0.17.0 | github.com/GoogleChrome/lighthouse-ci | OK | Approved (dev-only) |
+| `dependency-check-maven` | Maven Central | 13.0.0 | github.com/dependency-check/DependencyCheck | OK | Approved |
+| `gitleaks` | Docker/GH Action | v8.30.1 / v3.0.0 | github.com/gitleaks/gitleaks | OK | Approved |
+| `trivy` | Docker/GH Action | v0.77.0 | github.com/aquasecurity/trivy | OK | Approved |
+| `zaproxy/action-baseline` | GitHub Action | v0.15.0 | github.com/zaproxy/action-baseline | OK | Approved |
+
+**Packages removed ([SLOP]):** none.  
+**Packages flagged [SUS]:** none.  
+**Unrequested installs:** a11y tooling is dev-time only; it must **not** enter the runtime import graph in `frontend/deno.json`. Pin exact versions and keep them out of `deno.lock`'s runtime set if the task split allows.
 
 ## Architecture Patterns
 
-### System Architecture Diagram
+### System Architecture Diagram — launch pipeline (target state)
 
 ```text
-Reviewed source + contract
-    -> PR validation (tests, migration/security/contract checks, scans)
-    -> build one OCI image from reviewed commit + SBOM/provenance where supported
-    -> registry by immutable digest
-    -> [Phase 3 local acceptance passed?] -- no --> stop at checkpoint
-                                  `-- yes --> owner compares hosts and selects target
-                                                -> configure secrets, network, TLS, DB, backups
-                                                -> deploy exact image to staging
-                                                -> smoke/security/data checks + restore/rollback evidence
-                                                -> promote same digest to production
-                                                -> monitor / rollback to prior digest if gate fails
-
-Visitor/owner browser -> HTTPS edge -> React frontend -> exact-origin API
-                                            -> Spring Security session/CSRF -> Spring service -> PostgreSQL
-PostgreSQL backup/PITR -> isolated restore target -> verify content/migration -> documented recovery
+                 ┌──────────────────────────────────────────────┐
+ Reviewed source │  PR: fmt:check · lint · check · test · build │
+ + contract      │      · deno audit · mvnw verify             │
+                 │      · Redocly · Postman drift · a11y (PW)  │
+                 └───────────────────┬──────────────────────────┘
+                                     │ merge to main
+                                     ▼
+                 ┌──────────────────────────────────────────────┐
+                 │ Build backend image + frontend image         │
+                 │ tag = git SHA · Trivy SBOM + scan            │
+                 │ publish by immutable DIGEST                  │
+                 └───────────────────┬──────────────────────────┘
+                                     ▼
+                 ┌──────────────────────────────────────────────┐
+                 │ UAT / staging (single origin, Nginx)         │
+                 │ Flyway migrate → health/ready → ZAP baseline │
+                 │ restore drill on disposable DB → smoke       │
+                 └───────────────────┬──────────────────────────┘
+                                     ▼
+                        ┌────────────────────────────┐
+                        │ OWNER GATE (hosting + go)  │
+                        └────────────┬───────────────┘
+                                     │ approved
+                                     ▼
+                 ┌──────────────────────────────────────────────┐
+                 │ Promote the SAME digests to production       │
+                 │ rolling replace → /ready → traffic shift     │
+                 │ automated prod smoke → release record        │
+                 └───────────────────┬──────────────────────────┘
+                                     ▼
+                 ┌──────────────────────────────────────────────┐
+                 │ Observe: probes, logs, alert route           │
+                 │ Rollback rehearsed: previous digest + PITR   │
+                 └──────────────────────────────────────────────┘
 ```
 
-### Recommended Project Structure
+Two decision points matter: **"promotable?"** (everything in the PR/CI box is green) and **"owner approved?"** (hosting selected, RPO/RTO stated, content/privacy reviewed). A failure at either point must stop the pipeline, not downgrade it.
 
-Keep Phase 6 artifacts in existing shared operational docs and planning records; add provider-specific workflow/config only after the gate:
+### Single-origin topology (the artifact that does not exist yet)
 
 ```text
-.planning/phases/06-quality-launch/
-├── 06-RESEARCH.md
-├── 06-01-PLAN.md                 # quality and release gate
-└── 06-02-PLAN.md                 # hosting decision, deployment and recovery (after gate)
-docs/deployment/backend-delivery.md  # provider-neutral until choice; then chosen flow
-docs/deployment/production-runbook.md # selected deployment/backup/restore/rollback
-infra/README.md                     # local infra remains separate from production settings
-.github/workflows/ci.yml            # PR/build checks; deployment additions gated
+Browser ──HTTPS──▶ Edge (TLS) ──▶ Reverse proxy (single origin)
+                                     ├── /api/*  ──▶ Spring :8080
+                                     └── /*      ──▶ Deno SSR :3000
+                                                     │ server-side fetch
+                                                     └──▶ http://backend:8080
 ```
 
-### Pattern 1: One immutable artifact through promotion
+Consequences the planner must encode:
 
-**What:** Build the application image once from the reviewed commit, identify it by immutable digest and commit metadata, validate it in a non-production environment, and promote the same image to production. Never rebuild a second “production” image after staging validation. Attach SBOM/provenance if the selected builder and registry support it. Docker documents SBOM/provenance as metadata describing image contents and its build origin; verify the actual registry/builder retains it. [CITED: https://docs.docker.com/build/metadata/attestations/]
+- The **browser** must be told an origin it can actually reach. `VITE_API_BASE_URL: http://localhost:8080` in `infra/compose.unified.yaml` satisfies a developer's laptop, never a browser.
+- The **SSR process** should use an internal address (`API_BASE_URL`/`PORTFOLIO_API_BASE_URL`), which is already how `app/api/client.ts` resolves it.
+- Cookie attributes (`Secure`, `SameSite=Lax`) only become coherent once one origin serves both.
 
-**When to use:** Every release after the provider decision. CI can run earlier without deployment credentials or a production host.
+### Recommended Project Structure (additions only)
 
-### Pattern 2: Gated deployment identity
+```text
+docs/
+└── runbooks/
+    ├── release-readiness.md        # owner-signable evidence index (missing today)
+    ├── rollback.md                 # digest rollback + PITR steps
+    └── incident-response.md        # who is paged, what they check
+infra/
+├── nginx/portfolio.conf            # /api → backend, / → frontend (missing today)
+└── scripts/
+    ├── verify-backup-restore.ps1   # missing; cited by 06-VALIDATION.md
+    └── verify-backup-restore.sh
+frontend/
+└── tests/
+    ├── accessibility.spec.ts       # axe + playwright, wcag2a/2aa/21a/21aa/22aa
+    └── launch-smoke.spec.ts        # cookie attrs, CSRF, direct-slug 404
+```
 
-**What:** A deployment job references a protected GitHub Environment with allowed branches/tags and required approval if the repository/account plan provides it. Grant only permissions needed for image access/deployment. Prefer GitHub OIDC to exchange a short-lived workflow token for narrowly scoped provider credentials. GitHub requires `id-token: write` to request an OIDC JWT; that permission alone does not grant write access to cloud resources. [CITED: https://docs.github.com/en/actions/reference/security/oidc] [CITED: https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers]
+### Pattern 1: Wire metadata at the route, not in a component effect
 
-**When to use:** Only after platform selection. Validate repository visibility/account plan before relying on a required-reviewer gate because GitHub environment protection availability varies by plan/repository visibility. [CITED: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments]
+**What:** Each public route module calls the existing `buildMetaTags()` and adds JSON-LD via `serializeJsonLd()`; the sitemap enumerates the same route set the router actually serves.
+**When to use:** Every route under `frontend/app/routes/` that is publicly addressable.
+**Why:** `seo.ts` already resolves the canonical origin from `APP_CANONICAL_ORIGIN` with a request-origin fallback, so it must run server-side where that request exists. A client-side `useEffect` would emit nothing to crawlers — exactly the failure PORT-07 exists to prevent.
 
-### Pattern 3: Expand/contract database rollout
+```ts
+// Shape only — verify the real signature before coding.
+// Source: frontend/app/lib/seo.ts (exports buildMetaTags, serializeJsonLd, resolveCanonicalOrigin)
+import { buildMetaTags, serializeJsonLd } from "~/lib/seo";
 
-**What:** Deploy schema changes that remain compatible with the previous and new app version: additive schema first, deploy app that can operate with both forms, backfill if needed, then remove obsolete schema only in a later release after old code is no longer running. For this small app, if a migration is not safely reversible, prefer a documented forward fix or recovery plan over an untested destructive reverse migration. [ASSUMED: recommended rollout pattern; validate against actual Phase 3 schema and chosen provider before use.]
+export function meta({ data, location }: Route.MetaArgs) {
+  return buildMetaTags({
+    title: data.article.title,
+    description: data.article.summary,
+    path: location.pathname,
+    image: data.article.coverImageUrl,
+  });
+}
+```
 
-**When to use:** Any production database migration, especially a release expected to be rolled back at the application layer.
+### Pattern 2: One published-route inventory drives sitemap, robots, and tests
 
-### Pattern 4: Restore-tested recovery
+**What:** A single list of public paths (static + published slugs) feeds `sitemap[.]xml.ts` and the launch smoke test.
+**Why:** Today the sitemap fetches projects and discards them (`_projectsPage`), because no project detail route exists. One inventory prevents that class of drift and gives the a11y/E2E suite a canonical URL list.
 
-**What:** Pick recovery objectives with the owner, enable encrypted provider-managed backups and/or logical exports, and restore into an isolated target on a schedule. Verify row/content counts, owner login/bootstrap access, migration history, public reads, and draft privacy after restore. PostgreSQL `pg_dump` archives are portable logical backups, while WAL archiving with base backups provides point-in-time recovery; the two methods have different capabilities. [CITED: https://www.postgresql.org/docs/current/app-pgdump.html] [CITED: https://www.postgresql.org/docs/current/continuous-archiving.html]
+### Pattern 3: Restore drill on a disposable target, measured
 
-**When to use:** Before production data is accepted and periodically thereafter; record evidence and restore duration.
+**What:** `verify-backup-restore.ps1` must assert its target is disposable/isolated, restore into it, compare a checksum/fixture, and print elapsed time.
+**Why:** The failure mode is a "successful" restore into the production database. The script must refuse to run without an explicit disposable-target name (see Pitfall 5).
+
+### Pattern 4: SCA where the lockfile lives
+
+**What:** `deno audit` in the frontend job, Trivy (or dependency-check) in the backend job, both non-blocking on first introduction with a recorded baseline, then ratcheted.
+**Why:** 15 advisories exist today (0 critical). A gate that fails immediately will be disabled within a week; a ratcheting gate with a committed baseline and an expiry date survives.
 
 ### Anti-Patterns to Avoid
 
-- **Choosing the host before Phase 3 local acceptance:** breaks the user's explicit decision order and makes deployment assumptions precede verified runtime behavior.
-- **Treating `pg_dump` as PITR:** PostgreSQL documents logical dumps as distinct from file-system base backups plus archived WAL needed for point-in-time recovery. Select the recovery strategy the target actually provides. [CITED: https://www.postgresql.org/docs/current/continuous-archiving.html]
-- **Rollback means redeploy old image only:** that may fail if the new migration removed/renamed data the old app expects. Use compatible migration sequencing, tested restore, or a documented forward fix.
-- **Leaking credentials in image build inputs:** Docker warns that build args/environment variables persist in image metadata/layers; use secret mounts for build-time secrets and runtime secret injection for application secrets. [CITED: https://docs.docker.com/build/building/secrets/]
-- **Using CORS as API authorization or allowing wildcard credentialed origins:** CORS does not authorize non-browser requests; preserve server-side authorization and exact frontend origins from the security model. [CITED: https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html]
-- **Publishing Actuator internals:** expose only the minimum health endpoints; Spring Boot documents endpoint exposure/configuration and availability groups. [CITED: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html]
-- **Promoting mutable `latest` or rebuilding between staging and production:** the deployment evidence would no longer identify the artifact that was accepted. Keep digest/commit traceability. [CITED: https://docs.docker.com/build/metadata/attestations/]
-- **Long-lived broad cloud keys in repository-wide secrets:** prefer OIDC with narrowly scoped claims; otherwise use a minimal protected environment secret with owner, rotation date, and revocation procedure. [CITED: https://docs.github.com/en/actions/reference/security/oidc]
+- **Calling the phase done when CI is green.** Green CI proves the tests we have pass; it says nothing about the 20 carry-overs above.
+- **Adding a11y tooling to the runtime import graph.** Dev-only means dev-only; a scanner in `deno.json` imports ships to production.
+- **Using `deno audit --ignore` for these specific findings.** Verified this session: `--ignore` takes CVE IDs, and all five high findings are GHSA-only (no CVE), so the flag does not suppress them. Use `--level` thresholds plus a recorded baseline instead (Pitfall 2).
+- **Trusting `X-Forwarded-For` "because the proxy sets it".** Any client can send that header directly unless the app is unreachable except through the proxy.
+- **Documenting a knob that does not exist.** `APP_SESSION_SECURE_COOKIE` appears in `docs/deployment/uat-prod-deployment-guide.md` but is read by no code; either implement it or delete it.
+- **Promoting a rebuilt image.** Rebuilding at deploy time destroys the "same digest" guarantee that `docs/deployment/application-delivery.md` already promises.
+- **Floating tags in CI.** `denoland/setup-deno@v2` and `postgres:18-alpine` are movable; the repo already SHA-pins two actions, so the inconsistency is a maintenance bug, not a philosophy.
 
 ## Don't Hand-Roll
 
-| Problem | Don't Build | Use Instead | Why |
+| Problem | Don't build | Use instead | Why |
 |---|---|---|---|
-| Cloud credential exchange from GitHub | Custom static-key issuance service | GitHub OIDC federation and provider-supported exchange, if available | OIDC issues a token for short-lived credentials and can be constrained by provider trust claims. [CITED: https://docs.github.com/en/actions/reference/security/oidc] |
-| Image build provenance and component inventory | Hand-maintained claims about what the image contains | BuildKit/GitHub-supported SBOM and provenance attestations where supported | Standardized metadata describes image contents/build origin and can be inspected by policy tooling. [CITED: https://docs.docker.com/build/metadata/attestations/] |
-| Database backup primitives | Copy a live PostgreSQL data directory or assume a volume snapshot is consistent | Provider-supported backup/PITR or documented PostgreSQL `pg_dump`/base backup and WAL procedures | PostgreSQL documents distinct backup modes and recovery prerequisites; a live directory copy is not an adequate generic procedure. [CITED: https://www.postgresql.org/docs/current/backup.html] |
-| Password/session/CSRF/security header behavior | Custom filters, tokens, or cookie lifecycle | Spring Security-supported behavior already selected for the app | Avoid custom auth machinery; validate the already selected framework controls during release verification. [CITED: https://docs.spring.io/spring-security/reference/servlet/architecture.html] |
-| Availability decisions | A custom “is everything alive” endpoint coupled to every dependency | Spring Boot availability/liveness/readiness semantics plus platform health integration | Spring Boot cautions liveness should not depend on external checks; readiness is the traffic acceptance signal. [CITED: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html] |
+| SQL/schema migration | Ad-hoc DDL scripts | Flyway (already present, `validate-on-migrate: true`) | Checksums, ordering, and failed-migration recovery are already solved. |
+| Accessibility rules engine | Custom DOM checks | axe-core via `@axe-core/playwright` | 100+ maintained rules mapped to WCAG criteria; hand-rolled checks drift from the spec. |
+| Session/CSRF plumbing | Custom token header scheme | Spring Security `CookieCsrfTokenRepository` + `SpaCsrfTokenFilter` (already present) | The hard part is the SPA double-submit dance, which is already implemented. |
+| Image scanning | Grepping `pom.xml` for versions | Trivy / dependency-check | CPE matching against NVD is not a thing to reimplement. |
+| Secret scanning | Regex over the diff | Gitleaks | Rule maintenance + `--redact` + baselines. |
+| Frame-ancestor/XSS header policy | Per-controller header writes | Ingress/edge config + a single Spring filter | One place to audit; ZAP baseline will flag the gaps if you miss them. |
+| Reverse proxy | Writing a Node/Deno proxy route | Nginx (or the selected host's ingress) | TLS, timeouts, body limits, header hygiene, and WebSocket/SSE handling are not worth re-owning. |
 
-**Key insight:** Launch readiness is not a green deployment alone. It is a traceable artifact, a verified security boundary, a known data recovery procedure, an observable service, and an owner-approved operational risk level.
+**Key insight:** almost every "build it ourselves" option here is already solved *inside this repo* — `seo.ts`, `viewBeacon.ts`, `SpaCsrfTokenFilter`, `validate-openapi.ps1`. Phase 6 is predominantly a **wiring and evidence** phase, which is why it should be cheap and is instead at risk of being skipped.
 
 ## Common Pitfalls
 
-### Pitfall 1: Provider-specific work begins before the acceptance checkpoint
-**What goes wrong:** Secrets, networking, CORS, session cookies, or DB assumptions are encoded for a platform while the local service is not yet proven. **How to avoid:** Gate all provider-specific plans and code on recorded Phase 3 local acceptance results. **Warning signs:** deployment YAML references a provider before there is a successful clean local bring-up, auth/CSRF flow, and backup/export procedure.
+### Pitfall 1: The container runs, the browser cannot reach the API
+**What goes wrong:** `infra/compose.unified.yaml` exposes `3000` and `8080` and sets `VITE_API_BASE_URL: http://localhost:8080`, which `root.tsx` injects into the page as `__ENV__.API_BASE_URL`. On a real host, the browser resolves `localhost` to the *visitor's* machine. Public pages (server-rendered) look fine; every hydrated fetch, login, and CMS call fails.
+**Why it happens:** there is no `/api` reverse proxy anywhere (verified: `vite.config.ts` has only `server.port: 3000`; `react-router.config.ts` has only `ssr: true`), so the SSR path works while the browser path does not.
+**How to avoid:** ship the proxy artifact (Nginx config or host ingress) *with* the launch, set the browser-visible API base to the same origin (`/api`), and add a Playwright assertion that a public page's hydrated fetch succeeds against the staging origin.
+**Warning signs:** "works locally", "SSR is fine", CORS errors only at the deployed origin, login form posts to `localhost:8080`.
 
-### Pitfall 2: Health path and reverse proxy disagree
-**What goes wrong:** The platform reports the service unhealthy or forwards traffic before Spring is ready. **How to avoid:** Test the actual selected ingress path and readiness semantics; verify trusted forwarding headers and graceful termination against the provider’s current docs. Keep liveness independent of PostgreSQL. Spring Boot says liveness generally should not rely on external checks to avoid restart cascades. [CITED: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html]
+### Pitfall 2: `deno audit` fails the build and cannot be silenced the obvious way
+**What goes wrong:** a naive `deno audit` gate turns CI red immediately (15 advisories today) and the team reaches for `--ignore` — which does not work here.
+**Why it happens:** verified by probe on Deno 2.9.7 this session: `deno audit --level=critical` exits **0** (exit code follows the filtered set), `deno audit --level=high` exits **1**, and passing all five high **GHSA** ids to `--ignore` **still exits 1**. `--ignore` is documented for CVE ids; these advisories are GHSA-only.
+**How to avoid:** gate on a severity threshold plus a committed, dated baseline (e.g. fail only on `critical`, or on `high` after the five known transitive findings are resolved or explicitly accepted in a runbook). Re-run after any `deno install` so the lockfile and the audit describe the same tree.
+**Warning signs:** someone "fixing" CI by deleting the audit step; a suppression list that silently matches nothing.
 
-### Pitfall 3: Browser session works locally but fails after production origins are separated
-**What goes wrong:** The owner gets a loop of 401/403 due to cookie `Secure`/`SameSite`, credentialed CORS, CSRF token refresh, or proxy scheme mismatch. **How to avoid:** Verify actual frontend/API origins, TLS, forwarded scheme, cookie attributes, preflight behavior, and login → fresh CSRF token → write → logout from a real browser against the selected staging topology. Do not weaken CSRF or broaden CORS to “fix” deployment.
+### Pitfall 3: Session cookie is functionally insecure in production
+**What goes wrong:** the owner logs in over HTTPS and the `JSESSIONID`/session cookie is issued **without `Secure` and without an explicit `SameSite`**.
+**Why it happens:** nothing in `backend/src/main/**` sets `server.servlet.session.cookie.secure`, `same-site`, or a programmatic equivalent (verified: no match for `secure-cookie`, `setSecure`, `SameSite`, `session.cookie`), while `docs/deployment/uat-prod-deployment-guide.md` advertises `APP_SESSION_SECURE_COOKIE` as if it existed.
+**How to avoid:** set `server.servlet.session.cookie.secure=true`, `http-only=true`, `same-site=lax` (single-origin topology makes `Lax` safe and keeps the CSRF dance working), and add a browser test that asserts the `Set-Cookie` attributes at the staging origin. Then fix the deployment doc to name the property that actually exists.
+**Warning signs:** a `Set-Cookie` header with no `Secure` in staging; admin login "works" over plain HTTP; `SameSite` missing entirely.
 
-### Pitfall 4: Backup job is green but restore fails
-**What goes wrong:** Encryption keys, database roles, extension/version compatibility, WAL, or application migration history were omitted. **How to avoid:** Restore to an isolated database/runtime and run schema, content, login, public visibility, and API smoke checks. Record restore date, duration, and outcome. PostgreSQL's PITR needs a base backup and the required WAL archive sequence; a logical dump is not a PITR archive. [CITED: https://www.postgresql.org/docs/current/continuous-archiving.html]
+### Pitfall 4: `X-Forwarded-For` is attacker-controlled, so the inquiry rate limit is decorative
+**What goes wrong:** an anonymous visitor sends `X-Forwarded-For: 1.2.3.4` (varying it per request) and bypasses the per-IP inquiry throttle; or floods from one IP behind a proxy and gets everyone else throttled.
+**Why it happens:** `PublicInquiryController.resolveClientIp()` takes the first XFF value with no notion of a trusted proxy (verified in source).
+**How to avoid:** decide the trust boundary explicitly — prefer the proxied-header support (`server.forward-headers-strategy=framework` or `native`, per the selected ingress) and stop parsing the header by hand; or accept a configured list of trusted proxy hops and refuse XFF from anywhere else. Whichever is chosen, add a test that sends a forged XFF and asserts the throttle still applies to the real peer.
+**Warning signs:** rate limiting "works" in tests that never set XFF; honeypot/429 tests that only use `getRemoteAddr()`.
 
-### Pitfall 5: Application rollback conflicts with a database migration
-**What goes wrong:** Old code no longer works against a newly changed schema. **How to avoid:** Treat schema compatibility as a release gate; use additive/expand-contract changes and only remove old fields after prior versions are no longer in service. For irreversible operations, take a tested backup and plan forward repair/recovery explicitly.
+### Pitfall 5: The backup job is green and the restore has never run
+**What goes wrong:** the phase claims recoverability from a scheduled dump, but `infra/scripts/verify-backup-restore.ps1` — the script `06-VALIDATION.md` names as the CMS-03 command — **does not exist**. Any restore attempt is therefore improvised, possibly against the live database.
+**Why it happens:** backup is easy to observe; restore requires a second target.
+**How to avoid:** write the script so it refuses to run unless given an explicitly disposable target name, restores into it, compares a known fixture/checksum, and prints elapsed seconds. Record the measured duration against the owner's (still unstated) RTO. Never put production data in the fixture.
+**Warning signs:** a `pg_dump` cron with no counterpart `pg_restore` job; "we'll test restore after launch".
 
-### Pitfall 6: GitHub deployment approval is assumed to be available
-**What goes wrong:** A private repository or plan tier does not provide a required reviewer/environment protection rule expected by the workflow. **How to avoid:** Confirm repository visibility and current account plan at hosting selection; use a documented owner-run promotion step if the desired gate is unavailable. GitHub documents plan and visibility caveats for environment protections. [CITED: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments]
+### Pitfall 6: Actuator tells the internet more than the owner knows
+**What goes wrong:** `/actuator/health` returns component detail and `/actuator/metrics` is exposed publicly, revealing datasource state, library versions, and traffic shape.
+**Why it happens:** `application.yml` sets `exposure.include: health,info,metrics` and `endpoint.health.show-details: always` for every profile; `application-development.yml` and `application-test.yml` only add SQL logging.
+**How to avoid:** keep `health` and `info` public but scoped (`show-details: when-authorized`, or `never` with a separate authenticated detail view), and gate `metrics`/`env`/`configprops` behind the owner role or an internal-only port. ZAP baseline will flag what is still reachable.
+**Warning signs:** `/actuator/metrics` returns 200 anonymously; readiness payload leaks a JDBC URL.
 
-### Pitfall 7: OIDC trust is broader than intended
-**What goes wrong:** Any branch or workflow in the repo can request production credentials. **How to avoid:** Restrict provider trust to repository identity and the production Environment or protected branch/tag claims; keep `id-token: write` only in the deploy job and add no other write scopes unless necessary. [CITED: https://docs.github.com/en/actions/reference/security/oidc]
+### Pitfall 7: The bootstrap password is visible in the process list
+**What goes wrong:** `infra/entrypoint-unified.sh` line 73 invokes `wget --post-data "email=…&password=${OWNER_PASSWORD}"` — while that command runs, `ps` inside the container shows the owner password.
+**Why it happens:** convenience during container init.
+**How to avoid:** bootstrap through a mechanism that does not put the secret in argv (a short-lived file read by the app, an app-side one-time command, or an explicit operator-run step), and disable the bootstrap path once the owner exists. Treat `OWNER_PASSWORD` as one-time and rotate after first login.
+**Warning signs:** bootstrap enabled in the production env file; the same password reused after launch.
 
-### Pitfall 8: Logs expose content or identity data
-**What goes wrong:** owner email, session identifiers, auth data, draft content, or contact values leak into hosted logs. **How to avoid:** Review structured logs and traces with representative login/content flows; log request IDs and safe event metadata, never secrets/session IDs/passwords or full CMS bodies by default. Keep access to logs restricted and define retention at the provider checkpoint.
+### Pitfall 8: Sitemap, routes, and tracking drift apart
+**What goes wrong:** the sitemap advertises URLs the router does not serve, or omits real content. Today `sitemap[.]xml.ts` fetches projects and discards them (`_projectsPage`) while emitting only static + article URLs, and `viewBeacon.ts` supports `"projects"` with no caller because there is no project detail route.
+**Why it happens:** routes and sitemap were built in different phases against different assumptions.
+**How to avoid:** decide the project-detail question once (add the route and fire the beacon, or delete the unused fetch and document the omission), then drive sitemap + smoke test from one published-route inventory.
+**Warning signs:** search console reports 404s from the sitemap; project view counters stay at zero.
 
-### Pitfall 9: “No alerts” is mistaken for observability
-**What goes wrong:** A process can fail, disk/backups can run out, or certificates expire without an owner noticing. **How to avoid:** Before launch, select at least service availability/health monitoring, database backup failure visibility, error-rate/log review, and a human response path. Set thresholds and notification channel only after the owner’s availability expectations and privacy preference are known.
+### Pitfall 9: Supply-chain pinning is inconsistent
+**What goes wrong:** `actions/checkout` and `setup-java` are SHA-pinned, `denoland/setup-deno@v2` is not; base images use floating tags (`postgres:18-alpine`, `eclipse-temurin:21-jdk-alpine`, `denoland/deno:alpine`). A compromised tag can change what runs in CI or in production without any commit.
+**Why it happens:** the repo adopted pinning incrementally.
+**How to avoid:** finish the job — SHA-pin every action (including a Gitleaks/Trivy action), and digest-pin production base images (tags may stay for readability with the digest alongside). Do the upgrade to `gitleaks-action@v3` at the same time: v2 runs on Node 20, which GitHub removed from hosted runners.
+**Warning signs:** a `uses:` line ending in `@v2`; an image reference with no `@sha256:`.
 
-### Pitfall 10: Build secret appears in image provenance or layer
-**What goes wrong:** Credential passed as Docker `ARG`/`ENV` becomes inspectable from the image. **How to avoid:** Do not pass secrets as build args/environment; use BuildKit secret mounts only for build-time access and runtime secret injection after deployment. [CITED: https://docs.docker.com/build/building/secrets/]
+### Pitfall 10: A green axe run is mistaken for accessibility
+**What goes wrong:** axe finds zero violations, so the phase declares WCAG conformance.
+**Why it happens:** automation is genuinely partial — Deque's own study puts axe coverage at ~57% of issues, spanning 16 of 50 success criteria; in axe-core 4.14.1 the *only* rule tagged for a WCAG 2.2 A/AA criterion is `target-size` (2.5.8), and it runs only when `wcag22aa` is in `withTags` `[CITED: https://www.a11yflow.dev/blog/accessibility-testing-github-actions]`.
+**How to avoid:** gate on `withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'])`, and pair it with owner-signed manual evidence (keyboard traversal, focus order, screen-reader pass on article + admin login, 400% zoom reflow). Put both in `docs/runbooks/release-readiness.md`.
+**Warning signs:** a11y checkbox ticked by a single CI job; no manual evidence line in the runbook.
+
+### Pitfall 11: dependency-check's first CI run is a 20-minute timeout
+**What goes wrong:** the SCA job blows the CI budget, then gets 403s when parallel builds share one NVD key.
+**Why it happens:** NVD API cold start (`nvdApiDelay` defaults to 3500 ms with a key, 8000 ms without) plus shared-key rate limits `[CITED: https://dependency-check.github.io/DependencyCheck/dependency-check-maven/configuration.html]`.
+**How to avoid:** pass the key via `nvdApiKeyEnvironmentVariable` (not `nvdApiKey`, which Maven debug logging can print — see GHSA-qqhq-8r2c-c3f5), cache the data directory between runs, or use Trivy on the built JAR instead and record that decision.
+**Warning signs:** SCA job duration creeping past 10 minutes; intermittent 403s only on busy days.
+
+### Pitfall 12: Playwright under Deno is a version-sensitive detour
+**What goes wrong:** the a11y/E2E suite is written against Deno running Playwright and breaks on a Deno or Playwright bump.
+**Why it happens:** Playwright's Node-oriented assumptions (`node:` internals, browser downloads) interact with Deno's npm compatibility, which is good but not seamless.
+**How to avoid:** run the browser suite with the real `@playwright/test` runner under Node 24 (installed: 24.22.3) as a CI-only toolchain, keeping Deno as the app runtime. If Deno-hosted execution is chosen, pin Playwright exactly and smoke it in the same PR that bumps anything.
+**Warning signs:** browser download failures in CI; flaky browser launches after a Deno minor upgrade.
 
 ## Code Examples
 
-Examples are guidance for plan tasks; exact workflow syntax and provider steps must be checked at implementation time.
+All commands below were executed in this working tree on 2026-12-13 unless marked otherwise.
 
-### Minimal GitHub permissions split
+### Baseline quality evidence (works today)
 
-```yaml
-permissions:
-  contents: read
-
-jobs:
-  validate:
-    permissions:
-      contents: read
-    # no production secrets or OIDC permission in PR validation
-  deploy:
-    environment: production
-    permissions:
-      contents: read
-      id-token: write # only if the selected platform uses GitHub OIDC
+```bash
+# Frontend — verified: 91 files checked, exit 0
+cd frontend && deno task fmt:check
+# Frontend — verified: 87 files checked, exit 0
+cd frontend && deno task lint
+# Frontend — verified: 111 passed | 0 failed (43s)
+cd frontend && deno task test
+# Frontend — verified: 15 advisories (1 low, 9 moderate, 5 high, 0 critical)
+cd frontend && deno audit
 ```
 
-GitHub documents `id-token: write` as permission to request an OIDC token; the cloud provider trust policy still decides which token can receive credentials. [CITED: https://docs.github.com/en/actions/reference/security/oidc]
+### Ratcheting SCA gate (shape)
 
-### Logical PostgreSQL export and restore shape
+```bash
+# Block only on criticals until the five known transitive findings are resolved.
+cd frontend && deno audit --level=critical          # exit 0 today
+
+# Then tighten to high once the baseline is clean:
+cd frontend && deno audit --level=high              # exit 1 today (documented baseline)
+```
+
+```xml
+<!-- backend/pom.xml — verify the version against the plugin page before adding. -->
+<plugin>
+  <groupId>org.owasp</groupId>
+  <artifactId>dependency-check-maven</artifactId>
+  <version>13.0.0</version>
+  <configuration>
+    <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+    <failBuildOnCVSS>7</failBuildOnCVSS>
+  </configuration>
+  <executions><execution><goals><goal>check</goal></goals></execution></executions>
+</plugin>
+```
+
+### Accessibility gate (shape)
+
+```ts
+// Source pattern: https://github.com/microsoft/playwright/blob/main/docs/src/accessibility-testing-js.md
+// and https://github.com/dequelabs/axe-core-npm (packages/playwright)
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+for (const path of ["/", "/about", "/projects", "/articles", "/contact", "/login"]) {
+  test(`no automated WCAG A/AA violations on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
+```
+
+### Session-cookie assertion (the test that would have caught Pitfall 3)
+
+```ts
+// Assert attributes, not just success. Exact API surface must be verified at execution.
+const res = await request.post("/api/v1/auth/login", { data: { email, password } });
+const setCookie = res.headers()["set-cookie"] ?? "";
+expect(setCookie.toLowerCase()).toContain("secure");
+expect(setCookie.toLowerCase()).toMatch(/samesite=(lax|strict)/);
+```
+
+### Restore drill (contract for the missing script)
 
 ```powershell
-# Example only: load credentials from an approved local secret mechanism, not command text.
-pg_dump --format=custom --file=portfolio.dump --dbname="$env:PORTFOLIO_DATABASE_URL"
-pg_restore --clean --if-exists --dbname="$env:RESTORE_DATABASE_URL" portfolio.dump
+# infra/scripts/verify-backup-restore.ps1  (DOES NOT EXIST — to be written)
+# 1) require an explicit disposable target name; refuse '%' / production names
+# 2) pg_dump the source -> timestamped artifact
+# 3) createdb on the disposable target; pg_restore
+# 4) compare row counts / fixture checksum against expectations
+# 5) print elapsed seconds for the owner's RTO comparison
+# 6) drop the disposable database
 ```
 
-The custom archive format is supported by `pg_dump` and restored by `pg_restore`; select target options deliberately and never run destructive restore commands against production as an unreviewed smoke test. [CITED: https://www.postgresql.org/docs/current/app-pgdump.html]
+### Launch smoke (single origin)
+
+```bash
+curl -fsS https://<staging>/api/v1/health
+curl -fsS https://<staging>/api/v1/health/ready
+curl -fsS https://<staging>/ | grep -qi 'og:image'          # metadata actually emitted
+curl -fsS https://<staging>/sitemap.xml | grep -c '<loc>'   # includes published projects
+curl -sI https://<staging>/login | grep -i 'content-security-policy'
+```
 
 ## State of the Art
 
-| Old approach | Current guidance | Planning impact |
-|---|---|---|
-| Use a broad, long-lived cloud key for every GitHub workflow | Prefer OIDC short-lived credential exchange and restrictive trust claims when provider support exists | Keep deploy identity isolated in its job/environment; verify provider-specific claims and role scope. [CITED: https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers] |
-| Treat image tag as sufficient identity | Track immutable image digest and attach build provenance/SBOM where supported | Staging and production must use the same exact artifact. [CITED: https://docs.docker.com/build/metadata/attestations/] |
-| Treat a database export as point-in-time recovery | Select between portable logical dump and base backup + WAL archive/PITR based on agreed RPO/RTO | Do not promise a recovery point that the selected backup mode cannot provide. [CITED: https://www.postgresql.org/docs/current/continuous-archiving.html] |
-| Make the health endpoint expose operational internals | Expose the smallest health contract required by platform probes; keep diagnostic details private | Recheck Spring Boot endpoint exposure and selected hosting probe behavior. [CITED: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html] |
+| Old approach | Current approach | When changed | Impact here |
+|---|---|---|---|
+| `npm audit` for JS dependency CVEs | `deno audit` (built into the runtime, `--fix` in 2.8) `[CITED: https://deno.com/blog/v2.6] [CITED: https://deno.com/blog/v2.8]` | Deno 2.6 / 2.8 (2025–2026) | No npm shim needed; works directly on `deno.lock`. Counting semantics differ from npm (advisories vs packages). |
+| Node 20 GitHub Actions | Node 24 runtime; `gitleaks-action@v3` required | Node 20 removed from hosted runners Sept 2026 `[CITED: https://github.com/gitleaks/gitleaks-action]` | Any new action must be v3-era; don't copy old snippets. |
+| "WCAG 2.1 AA" a11y tooling | `wcag22aa` tag exists for exactly one criterion (`target-size`) | axe-core 4.13+ `[CITED: https://www.a11yflow.dev/blog/accessibility-testing-github-actions]` | Claiming "WCAG 2.2 automated" overstates coverage. |
+| ASVS v4 checklists | **ASVS 5.0.0** stable `[CITED: https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release]` | v5.0.0 release | Cite v5 numbering; requirement IDs differ from v4. |
+| Ad-hoc `X-Forwarded-For` parsing | `server.forward-headers-strategy` (`FRAMEWORK`/`NATIVE`/`NONE`) `[CITED: https://docs.spring.io/spring-boot/3.4/api/java/org/springframework/boot/autoconfigure/web/ServerProperties.ForwardHeadersStrategy.html]` | Spring Boot 3.x | Built-in support makes hand-parsing unnecessary and hard to justify. |
+| Implicit actuator defaults | Explicit exposure + `show-details` policy per profile | Spring Boot 2.6+/3.x | Default here is already too permissive for production. |
 
-**Deprecated/outdated:** No provider-specific platform or legacy security mechanism is selected here. Recheck the precise Java, Spring Boot, GitHub Actions, Docker builder, PostgreSQL, and provider versions when Phase 6 plans execute.
-
-### Frontend SSR container requirement
-
-The production site includes a long-running Deno SSR process because public article/page routes require direct dynamic URLs and metadata in initial HTML. Phase 6 must therefore build and verify a separate frontend image in addition to the Spring API image. The official Deno Docker guide documents Deno-published base images and container deployment patterns; the official Docker guide describes multi-stage builds for keeping build tooling out of the final runtime image. At the hosting checkpoint, verify the candidate supports a long-running Deno process, configured port/health checks, runtime public API origin, dynamic SSR routes, and paired immutable-image promotion. This planning addition does not select a host or image tag. [CITED: https://docs.deno.com/runtime/reference/docker/; https://docs.docker.com/build/building/multi-stage/]
+**Deprecated / outdated in this repo:**
+- `docs/deployment/application-delivery.md:15` still says the frontend image is "planned in Phase 6" — it exists.
+- `docs/deployment/uat-prod-deployment-guide.md` advertises `APP_SESSION_SECURE_COOKIE` and `APP_CORS_ALLOWED_ORIGINS`; only the latter is real (via `@Value` default in `SecurityConfig`).
+- `@lhci/cli` 0.16.1 appears in secondary write-ups; the registry says 0.17.0.
 
 ## Assumptions Log
 
 | # | Claim | Section | Risk if wrong |
+|---|-------|---------|---------------|
+| A1 | Launch will use **one public origin** with a reverse proxy routing `/api/*` to the backend, matching `docs/deployment/uat-prod-deployment-guide.md`. No such artifact exists in the repo. | Architecture Patterns | If the owner picks a two-origin host (separate frontend/API domains), `SameSite=Lax` breaks cross-site and the CSRF/credentials design must be redesigned. This is the highest-leverage assumption in the phase. |
+| A2 | RPO, RTO, backup retention, acceptable downtime, budget ceiling, and region/data-location are **owner inputs still unstated**. The deployment guide's "7-day / 30-day / PagerDuty" values are illustrative placeholders, not decisions. | Recovery, Observability | Any plan that hard-codes these invents a policy the owner never approved. |
+| A3 | The five high `deno audit` findings are transitive and not reachable in the SSR request path (`@faker-js/faker`, `js-yaml`, `lodash`, and their parents are not in `deno.json` imports). Exploitability is presumed low until triaged. | C18 / SCA | If a vulnerable transitive package is reachable at runtime, the severity and the release gate both change. |
+| A4 | Running Playwright under Node 24 in CI (rather than under Deno) is acceptable for browser evidence. | Pitfall 12 | If the owner requires a single-runtime toolchain, the a11y/E2E plan costs more and gets flakier. |
+| A5 | The frontend container honours `PORT` (Dockerfile sets `PORT=3000`, `CMD ["task","start"]` → `react-router-serve ./build/server/index.js`). Not exercised in this session. | Environment | If `PORT` is ignored, the container binds the wrong port and healthchecks fail only in deployment. |
+| A6 | "Project detail route + view tracking + sitemap entries" is in scope for v1, per the ROADMAP carry-over line. | C3/C4 | If the owner declines project detail pages, three carry-overs collapse into one sitemap edit. |
+| A7 | ZAP baseline against the staging origin is permitted by the selected host's terms and will not trip rate-limit/WAF blocking. | Security Domain | If the host blocks scanners, DAST moves to a self-hosted staging target. |
+| A8 | Automated accessibility evidence is accepted as *partial*, with owner-signed manual checks required for the remainder. | Pitfall 10 | If "automated only" is expected, the phase will overclaim conformance. |
+
+**None of A1–A8 may be promoted to a locked decision without the owner's confirmation.** A2 in particular must stay unresolved until the hosting checkpoint.
+
+## Open Questions (RESOLVED — each mapped to a named gate)
+
+| # | Question | Resolution | Named gate |
 |---|---|---|---|
-| A1 | A managed container platform plus managed PostgreSQL will likely reduce operations burden for a single-owner portfolio compared with a VPS. | Alternatives | Actual price, limits, locality, and experience could make a VPS preferable; owner must compare total cost and support obligations after gate. |
-| A2 | The selected service can expose a probe path or an equivalent health check without exposing other Actuator endpoints. | Architecture Patterns | Hosting path may need platform-specific adaptation; confirm exact probes/ports and network visibility. |
-| A3 | BuildKit/registry attestation support will be available or practical in the eventual CI builder. | Standard Stack | If unsupported, record an explicit manual alternative and artifact provenance evidence rather than silently dropping traceability. |
-| A4 | The application data remains low volume and single-owner for first release. | Summary | If multi-user or high availability becomes necessary, revisit identity, role lifecycle, platform tier, and recovery strategy. |
-
-## Decision Checkpoint After Phase 3 Local Acceptance
-
-These are resolved planning actions, not blockers for creating the Phase 6 plan. At the checkpoint, collect evidence and ask the owner to choose only the still-open production decisions:
-
-1. Confirm Phase 3 local acceptance: clean Compose start, migration, owner bootstrap/login/logout, CSRF-protected writes, public-vs-draft privacy, contract checks, restart persistence, CI, and documented backup/export/reset.
-2. Compare at least (a) managed container + managed PostgreSQL and (b) a Docker VPS. Capture monthly baseline and variable costs, required maintenance, TLS/domain, database upgrade policy, backup retention/restore, regions/data location, private networking, secrets, logging/alerts, deployment/rollback, plan limits, and exit/export path.
-3. Ask owner to set first-release RPO/RTO, backup retention, downtime tolerance, and whether staging/protected manual approval is required. Do not invent those values or expose internal drafts/data to a third-party preview system without approval.
-4. Record selected vendor, region, database topology, secrets strategy, runtime identity, domain/origins, retention and recovery targets, and reason in a durable `.planning/decisions/` ADR. If the owner defers the choice, stop provider-specific work and keep local/CI quality tasks moving.
-5. Only then create provider-specific infrastructure and deployment tasks.
-
-**Recommendation at checkpoint:** choose the smallest managed container + managed PostgreSQL arrangement that satisfies owner-approved backup, privacy, TLS, recovery and cost requirements. Choose a VPS only if its savings justify taking on patching, database and backup operations. Do not choose Kubernetes for this v1 without a demonstrated operational need.
+| Q1 | Which hosting provider, region, registry, and cost envelope? | **Not answered here by design.** Research supplies the decision criteria only: single origin + TLS, both images, managed private PostgreSQL, secrets injection, rollback, restore granularity, and current price at the owner's chosen plan. | `GATE-HOSTING-DECISION` (owner; blocks 06-03) |
+| Q2 | What RPO/RTO/retention/downtime tolerance is acceptable? | **Owner input.** The restore drill produces the *measured* restore duration so the owner can compare against their RTO; the plan must not pre-fill the number. | `GATE-RECOVERY-DRILL` (evidence) → owner sign-off |
+| Q3 | Who is paged, and through what channel? | **Owner input.** Plan defines the *hook* (health endpoint + alert rule) and keeps the destination value out of Git; it does not assume PagerDuty/Slack. | `GATE-OBSERVABILITY-CONFIG` |
+| Q4 | Is the content and privacy review complete enough to publish? | **Owner input.** Runbook records the review; research supplies the checklist (personal data in settings, inquiry retention, no analytics, no submission endpoint). | `GATE-CONTENT-PRIVACY` |
+| Q5 | Project detail pages in v1 — build or drop? | **Recommendation: build.** The contract already ships `/api/v1/public/projects/{slug}/view`, `viewBeacon` already supports `"projects"`, and the roadmap carry-over asks for it. Dropping it means deleting the unused sitemap fetch and documenting the omission. | `GATE-SEO-SCOPE` (06-01 Task 1 decision) |
+| Q6 | What browser/AT matrix counts as accessibility evidence? | **Recommendation:** Chromium + Firefox + WebKit via Playwright for automated; one desktop browser + one mobile viewport + one screen reader spot-check for manual. Record exact versions and date. | `GATE-A11Y-EVIDENCE` |
+| Q7 | Does the SCA gate block on `critical` or `high`? | **Recommendation:** block on `critical` now (`deno audit --level=critical` exits 0 today); ratchet to `high` after the baseline clearing/acceptance is recorded. | `GATE-SCA-RATCHET` |
+| Q8 | Which cookie policy — `Lax` or `Strict`? | **Recommendation: `Lax`** with the single-origin topology; `Strict` breaks navigation-from-external-link into the admin area and provides no meaningful gain for a single owner. | `GATE-SESSION-POLICY` (06-01) |
 
 ## Environment Availability
 
-| Dependency | Required by | Available in research environment | Version/observation | Fallback |
-|---|---|---|---|---|
-| Git | Source history and release evidence | Yes | `git version 2.56.1.windows.1` | None |
-| Docker CLI / Compose | Local acceptance and image workflow | Yes | Docker 29.9.3; Compose 5.7.1 | Use documented local equivalent only if CI runner can provide Docker; validate before relying on it. |
-| Java | Phase 3 backend build and later launch checks | No observation | `java --version` did not return in the bounded shell probe; do not infer absent/present. | Use Maven Wrapper with configured CI JDK; verify machine/runner at execution. |
-| Maven Wrapper | Reproducible backend build | Not established | Prior Phase 3 plan is expected to create it; verify repository state before Phase 6 plan. | Install/repair wrapper as a Phase 3 prerequisite, not a Phase 6 workaround. |
-| GitHub repository/account | CI, registry, environment, OIDC | Not inspected | No GitHub remote/account-plan capability verified in this research. | Plan CI locally; configure deployment only after owner confirms repository, visibility and account plan. |
-| Hosting provider / registry | Production deployment | Intentionally not selected | Decision is gated on Phase 3 local acceptance. | Stop after quality evidence and ask at the planned decision checkpoint. |
+Probed in this working tree on 2026-12-13.
 
-**Missing dependencies with no fallback:** None for research/planning. Production host and GitHub account capability are intentionally unverified decision inputs, not current execution blockers.
+| Dependency | Required by | Available | Version | Fallback |
+|---|---|---|---|---|
+| Deno | All frontend tasks, `deno audit` | ✓ | 2.9.7 | — |
+| Java (JDK) | `./mvnw verify`, backend image | ✓ | 21.0.13.1 LTS | — |
+| Maven wrapper | Backend build | ✓ | `backend/mvnw` + `mvnw.cmd` present | — |
+| Node.js | Playwright/a11y runner, optional | ✓ | 24.22.3 | Run Playwright inside a container |
+| Docker engine | Image build, Compose | ✓ | 29.10.1 (daemon up) | — |
+| Docker Compose | `infra/compose*.yaml` | ✓ | v5.8.1 | — |
+| `gh` CLI | PR/release workflow, environment approvals | ✓ | 2.106.0 | Web UI |
+| PowerShell 7 | `infra/scripts/*.ps1` | ✓ | `pwsh` on PATH | `.sh` equivalents exist for validate-openapi/bootstrap; restore script needs both |
+| Trivy | Image/fs scan | ✗ | — | Run via `aquasec/trivy` container or the official action in CI (preferred) |
+| Gitleaks | Secret scan | ✗ | — | Run via action in CI or `ghcr.io/gitleaks/gitleaks:v8.30.1` container |
+| NVD API key | dependency-check first run | ✗ (not present) | — | Use Trivy on the built JAR for v1, or provision the key as a CI secret |
+
+**Missing with no fallback (blocks execution):** none.
+**Missing with fallback (planner should choose):** Trivy, Gitleaks (run in CI/containers rather than installing locally); NVD key (Trivy alternative or obtain the key).
 
 ## Validation Architecture
 
@@ -302,108 +559,135 @@ These are resolved planning actions, not blockers for creating the Phase 6 plan.
 
 | Property | Value |
 |---|---|
-| Framework | Reuse selected Phase 3 JUnit/Spring Boot tests and React/Deno frontend tests; exact versions must be read from implementation when this phase runs. |
-| Quick run command | Phase 6 plan must reference the actual `backend/mvnw` and Deno tasks present after Phases 3–5; do not guess command names now. |
-| Full suite command | Backend full Maven verification, contract validation, frontend Deno checks, and integrated browser smoke checks as recorded by those implementation phases. |
-| Phase gate | Security/contract/integration checks green; restore drill and release rollback evidence captured; quality gates meet agreed criteria. |
+| Frontend framework | `deno test -A tests/` (Deno 2.9.7), 111 tests, ~43s `[VERIFIED: this session]` |
+| Frontend static gates | `deno task fmt:check` (91 files), `deno task lint` (87 files), `deno task check` (type-check), `deno task build` |
+| Backend framework | JUnit 5 + `spring-boot-starter-test` + Testcontainers PostgreSQL, run via `./mvnw -B verify` |
+| Config files | `frontend/deno.json` (tasks), `backend/pom.xml`, `.redocly.yaml`, `.github/workflows/ci.yml` |
+| Quick run command | `cd frontend && deno task fmt:check && deno task lint && deno task test` |
+| Full suite command | `cd backend && ./mvnw -B verify` + the frontend quick command + `cd frontend && deno task build` |
 
-### Quality evidence map
+### Phase Requirements → Test Map
 
-| Area | Evidence to capture | Automation/manual method | File exists? |
-|---|---|---|---|
-| API contract | OpenAPI validates; frontend is compatible; public/private response fields match contract | CI validator and tests | Contract exists as draft; validator must be checked at execution. |
-| Session and CSRF | Anonymous denial, OWNER access, cookie flags, session rotation/logout, token refresh, exact CORS origin | Backend security integration tests plus browser staging flow | Planned by Phase 3, not verified executed. |
-| Database | Clean migration, prior schema migration, compatibility review, backup and isolated restore | PostgreSQL integration tests plus manual/provider restore drill | Planned in Phase 3; future DB/host configuration unknown. |
-| Container/release | Separate non-root Spring API and Deno SSR frontend images; no secrets in either image; scan, immutable digest, and provenance for each | CI build/scan and image inspect | Planned; verify actual workflows/builders and Deno SSR image at Phase 6. |
-| Web experience | Mobile/desktop, keyboard/screen-reader basics, metadata, crawlable routes, error/empty states | Automated checks plus manual browser/device review | Planned in Phase 4/5; tests not yet present at research time. |
-| Operations | Health/readiness, logs without secrets, alert delivery, backup failure signal, rollback procedure | Staging smoke and alert/restore rehearsal | Provider-specific. |
-| Launch content/privacy | Public content reviewed; no drafts/private data; contact values are intentional and public | Owner checklist and route/browser review | Personal content not yet supplied. |
+| Req ID | Behaviour | Test type | Automated command | Exists? |
+|---|---|---|---|---|
+| PORT-06 | Semantic markup, keyboard, responsive | automated (new) + manual | `cd frontend && npx playwright test tests/accessibility.spec.ts` | ❌ Wave 0 |
+| PORT-07 | Title/description/OG/Twitter/canonical/JSON-LD in SSR HTML | unit (new) + curl smoke | `cd frontend && deno test -A tests/seo_test.ts`; then `curl \| grep og:image` | ⚠️ `seo_test.ts` covers `buildMetaTags` only, no route-level assertion |
+| PORT-07 | Sitemap includes every published route | unit | `cd frontend && deno test -A tests/sitemap_test.ts` (new) | ❌ Wave 0 |
+| PORT-08 | Contract valid + client types compatible | lint + build | `pwsh -File infra/scripts/validate-openapi.ps1`; `cd frontend && deno task openapi:generate` | ✅ |
+| PORT-08 | Postman collection not stale | CI diff | `deno run -A scripts/sync-postman.ts && git diff --exit-code contracts/postman/` | ✅ (CI) |
+| PORT-09 | Fresh checkout starts via Compose | integration | `docker compose --env-file infra/.env -f infra/compose.yaml up --build --wait` | ⚠️ manual today; no CI job |
+| CMS-01 | Login/session/CSRF/logout, cookie attributes | integration (new) + browser | `./mvnw -B verify` + `npx playwright test tests/launch-smoke.spec.ts` | ⚠️ backend test exists; cookie attributes unasserted |
+| CMS-02 | CRUD/publish/unpublish/archive per type | integration | `./mvnw -B verify` | ✅ `AdminContentApiTest` |
+| CMS-02 | Settings/analytics surfaces | integration (new) | `./mvnw -B verify` | ❌ Wave 0 |
+| CMS-03 | Migrations apply; restore measured | integration + script | `./mvnw -B verify`; `pwsh -File infra/scripts/verify-backup-restore.ps1 -TargetName recovery_test_staging` | ❌ script missing |
+| CMS-04 | Drafts/archives invisible publicly | integration | `./mvnw -B verify` | ✅ `PublicContentApiTest` |
+| CMS-05 | Live contact values render; no submission endpoint | unit + review | `cd frontend && deno task test`; `pwsh -File infra/scripts/validate-openapi.ps1` | ⚠️ falls back to hard-coded values today |
+| — | Inquiry honeypot/429 + XFF spoof rejection | integration (new) | `./mvnw -B verify` | ❌ Wave 0 |
 
-### Wave 0 gaps
+### Sampling Rate
 
-- The exact backend/frontend test task names and tool versions cannot be fixed until implementation files exist; Phase 6 planner should use the commands written by Phases 3–5, not invent parallel commands.
-- Hosting, repository visibility/plan, account permissions, domain, notification channel, backup retention, RPO/RTO, and content readiness remain owner-specific decision inputs.
-- Add a restore-and-rollback rehearsal record template before the production release task.
+- **Per task commit:** `cd frontend && deno task fmt:check && deno task lint && deno task test` (fast, ~50s) and `cd backend && ./mvnw -q -DskipTests compile` for backend-only edits.
+- **Per wave merge:** backend `./mvnw -B verify` + frontend `fmt:check`/`lint`/`check`/`test`/`build` + `deno audit --level=critical`.
+- **Phase gate:** full suite green + accessibility spec green + restore drill recorded + `/gsd-verify-work` UAT before the hosting checkpoint is exercised.
+
+### Wave 0 Gaps (must be created before dependent work)
+
+- [ ] `frontend/tests/accessibility.spec.ts` — axe + Playwright, WCAG 2.0/2.1/2.2 A+AA tags.
+- [ ] `frontend/tests/launch-smoke.spec.ts` — cookie attributes, CSRF rejection, direct-slug 404, hydrated fetch against one origin.
+- [ ] `frontend/tests/sitemap_test.ts` — sitemap ⊇ published route inventory.
+- [ ] `backend/src/test/java/.../PublicInquiryApiTest.java` — honeypot, 429, forged `X-Forwarded-For`.
+- [ ] `backend/src/test/java/.../AdminSettingsApiTest.java` and `AdminAnalyticsApiTest.java`.
+- [ ] `infra/scripts/verify-backup-restore.ps1` (+ `.sh`) with disposable-target guard.
+- [ ] `docs/runbooks/release-readiness.md`, `rollback.md`, `incident-response.md`.
+- [ ] `infra/nginx/portfolio.conf` (or the selected host's ingress equivalent).
+- [ ] CI: a11y job, SCA job (Trivy or dependency-check), Gitleaks job, SHA-pin `setup-deno`.
+- [ ] De-duplicate the snake_case/kebab-case test pairs so the suite does not silently double-run.
 
 ## Security Domain
 
-### Applicable ASVS categories
+`security_enforcement` is enabled (no override found in `.planning/config.json`), so this section is required. Framework reference: **OWASP ASVS 5.0.0** `[CITED: https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release]`. Chapter numbering below is v5-era; confirm exact requirement IDs against the published document at execution.
 
-ASVS 5.0.0 was the stable version shown by OWASP on this research date; use versioned identifiers and check the latest stable release again at execution. The project config sets ASVS Level 1 for automated security enforcement. [CITED: https://asvs.owasp.org/]
+### Applicable ASVS Categories
 
-| ASVS category | Applies | Phase 6 verification |
-|---|---|---|
-| V1 Architecture, Design and Threat Modeling | Yes | Reconcile deployed topology and trust boundaries with the Phase 2 threat model; document exceptions. |
-| V2 Authentication | Yes | Owner bootstrap, adaptive password storage, generic failure, login throttling, no registration. |
-| V3 Session Management | Yes | TLS-only session cookie, `Secure`, `HttpOnly`, `SameSite` appropriate to origins, rotation, expiry and logout invalidation. |
-| V4 Access Control | Yes | Public routes show published-only data; admin routes and drafts require OWNER; unlisted paths denied. |
-| V5 Validation, Sanitization and Encoding | Yes | DTO/body/query bounds, safe Markdown/link policy and frontend rendering; no stored-XSS regression. |
-| V6 Stored Cryptography | Yes | Password hashes and encryption-at-rest responsibility documented; no reversible passwords. |
-| V7 Error Handling and Logging | Yes | No secrets, session IDs, credentials, full content or private draft payloads in logs; safe public errors. |
-| V8 Data Protection | Yes | Minimize data, protect backups, define access/retention, verify restore and deletion implications. |
-| V9 Communication | Yes | HTTPS, TLS termination, trusted proxy header handling, exact credentialed CORS origin. |
-| V10 Malicious Code | Yes | Dependency/image checks and reviewed actions; no untrusted PR deployment credentials. |
-| V11 Business Logic | Yes | Valid publishing transitions, owner-only operations and conflict behavior. |
-| V13 API and Web Service | Yes | OpenAPI compatibility, rate/body/query bounds, Problem Details, auth matrix, safe caching. |
-| V14 Configuration | Yes | No default secrets, private database networking, minimal actuator exposure and production profile validation. |
+| ASVS category | Applies | Current control (verified) | Gap to close in Phase 6 |
+|---|---|---|---|
+| V2 Authentication | Yes | App-managed email/password, `BCryptPasswordEncoder(12)`, one-time owner bootstrap, no registration endpoint | Bootstrap secret currently travels in `wget --post-data` argv (Pitfall 7); no lockout/backoff evidence |
+| V3 Session Management | **Yes — highest risk** | Spring Security session + `SpaCsrfTokenFilter`; `SessionCreationPolicy` set in `SecurityConfig` | `Secure`/`SameSite` unset (Pitfall 3); no browser assertion of cookie attributes |
+| V4 Access Control | Yes | `AdminContentController`/`AdminSettingsController`/`AdminAnalyticsController` behind owner auth; anonymous `/public/**` only | Missing integration tests for settings/analytics surfaces |
+| V5 Input Validation | Yes | Bean Validation on DTOs; inquiry honeypot; contract-typed client | `X-Forwarded-For` spoofing defeats the IP throttle (Pitfall 4) |
+| V6 Cryptography | Yes (indirect) | BCrypt for passwords; no custom crypto | Do not hand-roll; keep BCrypt and TLS-only transport |
+| V7 Error Handling & Logging | Yes | Structured-ish Spring logs; no log-scrubbing verification | Not verified that inquiries/session ids are not logged (Pitfall 8 in prior research) |
+| V8 Data Protection | Yes | Published-only reads; private DB; `.env` git-ignored | Backup artifacts must be encrypted at rest and never contain production data in fixtures |
+| V9 Communications | Yes | TLS terminated at the edge (per deployment doc) | No HSTS/CSP verification; ZAP baseline should assert headers |
+| V12 Files & Resources | Yes | `MediaController` upload, 5 MB/6 MB multipart limits, `ImageUploadField` | No scan on uploaded media; confirm content-type allowlist |
+| V13 API & Web Services | Yes | `/api/v1`, Redocly lint, Postman drift gate, exact-origin CORS | Actuator `metrics` exposure (Pitfall 6) |
+| V14 Configuration | **Yes** | `application.yml` exposes `health,info,metrics`; `show-details: always` | Tighten per profile; digest-pin base images; finish SHA pinning |
 
-### Known launch threat patterns
+### Known Threat Patterns for this stack (Spring Boot 3.4 + React Router SSR + Deno)
 
-| Pattern | STRIDE | Standard mitigation |
-|---|---|---|
-| Stolen owner session through HTTP/misconfigured cookie/proxy | Spoofing / Information disclosure | Enforce HTTPS, correct forwarded scheme trust, secure cookie flags and short/defined session lifetime; test actual browser topology. |
-| Forged cross-site CMS write | Tampering | Retain Spring CSRF for all state changes; exact origin CORS is additional browser policy, not a replacement. |
-| Draft/profile/private data leaks through caching or logs | Information disclosure | No shared caching for auth/admin/drafts; review response/cache headers and hosted logs. |
-| Production DB exposed directly or broad runtime role | Information disclosure / Tampering | Private network access; separate limited app credential from migration/admin access when supported; no public DB port. |
-| Destructive/failed schema deploy | Denial of service / Tampering | Backward-compatible migration sequence, immutable app rollback identity, tested backup/restore and forward-fix decision. |
-| Compromised action or exposed deploy credential | Elevation of privilege | Full SHA pins, least permissions, protected environment, narrow OIDC trust or narrowly scoped rotated secret. |
-| Backup silently incomplete/unrestorable | Denial of service | Monitor backup result/age; retain required keys/WAL as appropriate; rehearse isolated restore and record duration. |
+| Pattern | STRIDE | Standard mitigation | Phase 6 action |
+|---|---|---|---|
+| Spoofed `X-Forwarded-For` bypasses IP-based throttling | Spoofing | Trust only configured proxies; use `server.forward-headers-strategy` | Pitfall 4 + test |
+| Session cookie without `Secure`/`SameSite` (MITM / cross-site send) | Information disclosure / Tampering | Set attributes explicitly; single-origin topology | Pitfall 3 + browser assertion |
+| Actuator information leak (`/metrics`, health details) | Information disclosure | Scope exposure; `show-details: when-authorized` | Pitfall 6 |
+| CSRF on state-changing CMS calls | Tampering | Cookie→header double-submit (already implemented) | Assert rejection in browser test |
+| Stored XSS via Markdown/HTML in CMS content | Tampering / Elevation | Sanitize on render; `isSafeExternalUrl` exists for links | Hostile-HTML fixture test (already partly covered) |
+| Secret in image layer, argv, or CI log | Information disclosure | No build secrets; env/secret-manager injection; `--redact` | Pitfall 7 + Gitleaks |
+| Vulnerable transitive dependency shipped to prod | Tampering | `deno audit` baseline + ratchet; Trivy on images | C18 + SCA gate |
+| Mutable CI action / floating base image | Supply chain | SHA pins, digest pins | C14 |
+| Backup restored into the wrong database | Tampering / DoS | Disposable-target guard in the restore script | Pitfall 5 |
+| Open S3-like exposure of backups | Information disclosure | Private bucket, encrypted, no public ACL | Hosting gate criteria |
 
-## Assumptions Log
+## Decision Checkpoint at the End of Phase 6 Evidence
 
-The four assumptions above are the complete `[ASSUMED]` claim list. No production provider capability, pricing, account-plan entitlement, or backup retention is presented as verified.
+This replaces the old "Decision Checkpoint After Phase 3 Local Acceptance" section — that gate is now satisfied. The remaining checkpoint is the owner's **hosting and launch go/no-go**.
 
-## Open Questions (RESOLVED)
+The owner is asked to decide only after these artifacts exist:
 
-No research question blocks planning. The owner-specific values below are deliberately not guessed; each is resolved for planning by a named gate and must be supplied before the affected production work proceeds.
+1. `docs/runbooks/release-readiness.md` with dated automated + manual evidence for PORT-06/PORT-07/CMS-05.
+2. A recorded, measured restore drill against a disposable target (`verify-backup-restore.ps1` output).
+3. Green CI including the new a11y, SCA (and optional Gitleaks) jobs.
+4. The Phase 5 security Medium findings closed or explicitly accepted in writing: XFF trust, cookie `Secure`/`SameSite`, actuator detail exposure.
+5. A single-origin proxy artifact that has been exercised locally against both images.
 
-1. **Provider and region (RESOLVED FOR PLANNING):** `06-02-PLAN.md` Task 1 builds a dated comparison of a managed container/managed PostgreSQL model and a Docker VPS from current official service/pricing documentation. Task 2 is a blocking owner decision after Phase 3 local acceptance and Phase 6 quality evidence. The owner may choose either model or defer; no vendor or region is selected by research.
-2. **Recovery objectives (RESOLVED FOR PLANNING):** `06-02-PLAN.md` Task 2 requires the owner to supply RPO, RTO, retention, and downtime tolerance before production configuration. `06-03-PLAN.md` (conditional post-choice deployment and release sequence) cannot pass its recovery gate without these values; until then, record measured restore results without claiming service-level targets.
-3. **GitHub protection capability (RESOLVED FOR PLANNING):** `06-02-PLAN.md` Task 1 verifies repository visibility, account-plan limits, and protected-environment capabilities from current GitHub documentation. The post-choice plan uses required reviewers only where supported; otherwise it records the approved operator control and retains least-privilege workflow permissions.
-4. **Operational notification (RESOLVED FOR PLANNING):** `06-02-PLAN.md` Task 2 records the accountable notification owner and references any private channel through an external secret/configuration system. Never store an address, channel URL, token, or other private channel identifier in the repository ADR/runbooks. `06-03-PLAN.md` requires an alert-delivery rehearsal before public launch.
-5. **Launch content/privacy (RESOLVED FOR PLANNING):** `06-03-PLAN.md` requires a human release review of public profile/contact values, images, article/page routes, and draft privacy before public exposure. If approval is not given, the deployment remains in staging and the release gate stays closed.
+Then, and only then, the owner supplies: provider/region, budget ceiling, RPO/RTO/retention, downtime tolerance, alert destination and owner, domain, and content/privacy approval. **Research does not choose these.** The plan must treat their absence as a stop condition, not a default.
 
 ## Sources
 
-### Primary (HIGH confidence)
-- [Spring Boot Actuator endpoints and health probes](https://docs.spring.io/spring-boot/reference/actuator/endpoints.html) — endpoint exposure, liveness/readiness, health groups.
-- [Spring Security servlet architecture](https://docs.spring.io/spring-security/reference/servlet/architecture.html) — framework filter-chain model already selected by project.
-- [Spring Security CORS integration](https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html) — CORS integration considerations.
-- [PostgreSQL `pg_dump`](https://www.postgresql.org/docs/current/app-pgdump.html) — logical archive formats and restore tooling.
-- [PostgreSQL continuous archiving and PITR](https://www.postgresql.org/docs/current/continuous-archiving.html) — base backup/WAL recovery and distinction from logical dumps.
-- [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use) — permissions, action pinning and workflow hardening.
-- [GitHub Actions OIDC reference](https://docs.github.com/en/actions/reference/security/oidc) — token permission and trust claims.
-- [GitHub deployment environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) — environment protection, secrets, and account-plan caveats.
-- [Docker Build secrets](https://docs.docker.com/build/building/secrets/) — secret mounts and why build args/env vars are unsuitable for secrets.
-- [Docker Build attestations](https://docs.docker.com/build/metadata/attestations/) — SBOM and provenance behavior.
-- [Docker build best practices](https://docs.docker.com/build/building/best-practices/) — multi-stage and minimal runtime guidance.
-- [Deno and Docker](https://docs.deno.com/runtime/reference/docker/) — official Deno base images and container guidance for Deno SSR runtime deployment.
-- [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/) — separate build and runtime stages.
-- [OWASP ASVS](https://asvs.owasp.org/) — versioned application security verification standard.
+### Primary (HIGH confidence — official docs / registries checked this session)
 
-### Project sources read
-- `AGENTS.md`, `.planning/PROJECT.md`, `.planning/STATE.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`
-- `.planning/phases/02-backend-platform/CONTEXT.md`, `.planning/phases/02-backend-platform/SECURITY.md`
-- `.planning/phases/03-backend-service/CONTEXT.md`, `.planning/phases/03-backend-service/03-RESEARCH.md`, `03-01-PLAN.md`, `03-02-PLAN.md`, `03-03-PLAN.md`
-- `docs/architecture/backend.md`, `docs/development-setup.md`, `docs/deployment/backend-delivery.md`, `infra/README.md`
+- `npm view` registry results, 2026-12-13: `axe-core` 4.14.1, `@axe-core/playwright` 4.14.1, `pa11y-ci` 5.0.0, `@lhci/cli` 0.17.0, `playwright` 1.66.0, `@playwright/test` 1.66.0.
+- Local environment probes, 2026-12-13: Deno 2.9.7, Java 21.0.13.1, Node 24.22.3, Docker 29.10.1, Docker Compose v5.8.1, `gh` 2.106.0, `pwsh` present, Trivy/Gitleaks absent.
+- Local quality probes, 2026-12-13: `deno task fmt:check` → 91 files, exit 0; `deno task lint` → 87 files, exit 0; `deno task test` → 111 passed, 0 failed, 43s; `deno audit` → 15 advisories (1 low / 9 moderate / 5 high / 0 critical); `deno audit --level=critical` exit 0; `--level=high` exit 1; `--ignore` with GHSA ids still exit 1.
+- Repository files read this session: `backend/src/main/resources/application.yml` (lines 40–56), `frontend/deno.json`, `frontend/deno.lock`, `frontend/app/lib/seo.ts`, `frontend/app/lib/viewBeacon.ts`, `frontend/app/routes.ts`, `frontend/app/routes/article.$slug.tsx`, `frontend/app/routes/projects.tsx`, `frontend/app/routes/contact.tsx`, `frontend/app/routes/sitemap[.]xml.ts`, `frontend/app/root.tsx`, `frontend/app/api/client.ts`, `frontend/vite.config.ts`, `frontend/react-router.config.ts`, `frontend/Dockerfile`, `backend/Dockerfile`, `backend/pom.xml`, `infra/compose.yaml`, `infra/compose.unified.yaml`, `infra/entrypoint-unified.sh`, `infra/scripts/*`, `.github/workflows/ci.yml`, `docs/deployment/application-delivery.md`, `docs/deployment/uat-prod-deployment-guide.md`, `.planning/ROADMAP.md`, `.planning/REQUIREMENTS.md`, `.planning/phases/05-portfolio-experience/05-VERIFICATION.md`, `05-SECURITY.md`, `06-VALIDATION.md`, `PLAN-REVIEW.md`.
+- https://docs.deno.com/runtime/reference/cli/audit/ — `deno audit` flags, `--ignore` = CVE ids, `--fix` from 2.8, CI guidance (`deno ci` then audit).
+- https://docs.spring.io/spring-boot/3.4/api/java/org/springframework/boot/autoconfigure/web/ServerProperties.ForwardHeadersStrategy.html — `FRAMEWORK`/`NATIVE`/`NONE`.
+- https://dependency-check.github.io/DependencyCheck/dependency-check-maven/plugin-info.html and `/configuration.html` — 13.0.0, `nvdApiDelay` defaults (3500 ms with key / 8000 ms without), `nvdApiKeyEnvironmentVariable` recommendation.
+- https://github.com/gitleaks/gitleaks/releases and https://github.com/gitleaks/gitleaks-action — v8.30.1 tool, action v3.0.0 (Node 24; v2 EOL).
+- https://github.com/aquasecurity/trivy/releases — v0.77.0 (2026-12-01).
+- https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release — ASVS 5.0.0 stable.
+- https://github.com/zaproxy/action-baseline/releases — v0.15.0.
+
+### Secondary (MEDIUM confidence)
+
+- https://www.a11yflow.dev/blog/accessibility-testing-github-actions — axe-core 4.14.1 ships exactly one WCAG 2.2 A/AA rule (`target-size`), `wcag22aa` tag required; pa11y-ci 5.0.0 / `@lhci/cli` 0.16.1 cited there (registry says 0.17.0).
+- https://accessibility.build/guides/accessibility-testing-ci-cd — Deque's 57% coverage figure and the "16 of 50 criteria" framing.
+- https://github.com/dequelabs/axe-core — rule counts and the 57% figure from the project README.
+- https://docs.deno.com/runtime/packages/ and https://docs.deno.com/runtime/packages/supply_chain — `deno audit`, `deno approve-scripts`, minimum dependency age (default 24 h from Deno 2.9).
+- https://www.npmjs.com/package/@axe-core/playwright — package metadata and weekly downloads.
+- https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md — `budgetsFile` / `autorun`.
+
+### Tertiary (LOW confidence — flagged, not load-bearing)
+
+- Community reports that `deno audit --fix` / `--frozen-lockfile` misbehaved on 2.9.7. Our own probe confirms only the `--ignore`/GHSA limitation; treat the rest as unverified.
 
 ## Metadata
 
 **Confidence breakdown:**
-- Framework/security behaviors: HIGH — checked against official current framework documentation.
-- PostgreSQL recovery behavior: HIGH — checked against official PostgreSQL documentation.
-- GitHub/Docker workflow features: HIGH — checked against current official documentation, though plan availability and builder details must be rechecked at execution.
-- Hosting recommendation: MEDIUM — provider-neutral judgment; owner goals and vendor capabilities are not yet known.
+- Standard stack: **HIGH** — every version was read from a registry or an official release page this session, and the local toolchain was probed directly.
+- Architecture & carry-overs: **HIGH** — each carry-over names a file and symbol verified in the working tree at `4aaa6d2`; the git SHA pins the exact state.
+- Pitfalls: **HIGH** for in-repo pitfalls (verified by source read + probe), **MEDIUM** for provider-dependent pitfalls (host behaviour unknown until Q1 is answered).
+- Security domain: **MEDIUM–HIGH** — ASVS mapping is v5-correct but requirement IDs need confirmation against the published document at execution; provider-side controls are unverified by design.
 
-**Research date:** 2026-11-25  
-**Valid until:** Recheck fast-moving GitHub, Docker, Java/Spring, PostgreSQL, provider pricing and plan capabilities when the Phase 6 execution plan is created; stable recovery principles can be reviewed at that time.
+**Research date:** 2026-12-13  
+**Valid until:** ~2027-01-12 for in-repo facts (any commit invalidates the SHAs in the carry-over table); **re-verify at the gate** for tool versions, GitHub Actions runtimes, hosting prices, and provider PostgreSQL offerings. Treat anything past 30 days as needing a fresh `deno audit` + version check before the plan is executed.

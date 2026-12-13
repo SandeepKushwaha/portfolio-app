@@ -21,3 +21,6 @@ Thumbs.db
 # Local agent state / temporary files
 .agents/local/
 .planning/tmp/
+graphify-out/
+.gsd-graph/
+.gsd-path/
