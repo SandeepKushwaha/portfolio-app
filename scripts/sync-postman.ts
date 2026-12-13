@@ -172,6 +172,9 @@ function normalizeJsonBody(rawBody?: string): string | undefined {
           record[key] = "<slug>";
         } else if (key === "status" && typeof value === "string") {
           record[key] = "DRAFT";
+        } else if (key === "contentType" && typeof value === "string" && value.startsWith("image/")) {
+          // The converter fakes enum values non-deterministically; pin the MediaUpload example.
+          record[key] = "image/png";
         } else if (key === "metadata" && typeof value === "object" && value !== null) {
           record[key] = {};
         } else if (typeof value === "object") {
