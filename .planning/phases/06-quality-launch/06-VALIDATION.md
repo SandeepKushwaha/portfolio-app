@@ -1,56 +1,69 @@
 # Phase 6 — Quality and Launch Validation
 
-**Status:** Planning baseline; no Phase 6 implementation or release checks have run.  
-**Scope:** Final backend, contract, browser, recovery, release-supply-chain, and launch gates for Phases 3–5.  
-**Gate:** Hosting comparison/selection is blocked until Phase 3 local acceptance and the Phase 6 quality evidence below are complete.
+**Status:** Replanned 2026-12-13 from refreshed `06-RESEARCH.md` (SHA `4aaa6d2`). Phase 5 shipped `VERIFIED_WITH_GAPS` — 14 PASS / 5 PARTIAL (PORT-07, PORT-12, CMS-05, CMS-06, CMS-07) / 0 FAIL (`05-VERIFICATION.md`), security Mediums carried here (`05-SECURITY.md`).
+**Ordering (locked):** 06-01 carry-overs in code → 06-02 automated gates/supply chain → 06-03 recovery drill + runbooks + owner hosting checkpoint → 06-04 conditional staging/deploy (no-op if deferred).
 
-## Execution preconditions
+## Carry-over ownership (C1–C20, exactly one owner each)
 
-- Phase 3 acceptance summary exists and reports fresh PostgreSQL migrations, owner bootstrap/login/logout, CSRF-protected writes, published-vs-draft isolation, contract validation, CI checks, Compose restart/persistence, and local export/restore.
-- Phase 4 and Phase 5 validation artifacts and README files identify the exact Deno/browser commands chosen for their implementations. This document deliberately does not invent those task names.
-- The exact Spring Boot/JDK/PostgreSQL/Docker/Action/tool versions used by the implementation are captured in project files and are still supported at validation time.
-- All checks run on one reviewed commit. Record that commit SHA plus separate immutable backend and frontend image digests; do not substitute rebuilt images during promotion.
+| ID | Item | Owner |
+|---|---|---|
+| C1, C2 | `buildMetaTags()`/`serializeJsonLd()` unwired; no canonical/OG/Twitter/JSON-LD | 06-01 Task 1 |
+| C3 | Sitemap omits projects | 06-01 Task 1 (guard test 06-02 Task 2) |
+| C4 | Project view tracking dead / no detail route (Q5=BUILD) | 06-01 Task 1 |
+| C5 | Contact ignores live `location`/`socialLinks` | 06-01 Task 3 |
+| C6 | `X-Forwarded-For` trusted blindly | 06-01 Task 2 |
+| C7 | Session cookie Secure/SameSite unset + `APP_SESSION_SECURE_COOKIE` doc drift (Q8=Lax) | 06-01 Task 2 |
+| C8 | Actuator over-exposure (`metrics`, `show-details: always`) | 06-01 Task 2 |
+| C9 | Missing inquiry/settings/analytics integration tests (+ pagination/JSONB counts) | 06-01 Tasks 2–3 |
+| C10 | Restore never demonstrated; `verify-backup-restore.ps1` missing | 06-03 Task 1 |
+| C11 | No runbooks (`docs/runbooks/` absent) | 06-03 Task 2 (skeleton 06-02 Task 2) |
+| C12 | No a11y automation | 06-02 Tasks 1–2 |
+| C13 | No dependency/SBOM scan in CI | 06-02 Task 3 |
+| C14 | Pinning inconsistency (`setup-deno@v2`, floating base images) | 06-02 Task 3 |
+| C15 | No single-origin proxy artifact | 06-04 Task 2 |
+| C16 | Unified compose browser origin `localhost:8080` | 06-04 Task 2 |
+| C17 | Env-var drift (`PUBLIC_API_BASE_URL`/`PORTFOLIO_API_BASE_URL`/`API_BASE_URL`/`VITE_API_BASE_URL`) | 06-04 Task 2 |
+| C18 | 15 `deno audit` advisories (Q7 block-critical + baseline) | 06-02 Task 3 |
+| C19 | Duplicate snake/kebab frontend test files | 06-01 Task 3 |
+| C20 | Bootstrap password in argv (`entrypoint-unified.sh:73`) | 06-04 Task 2 |
 
-## Requirement-to-evidence matrix
+**Explicit non-gaps (do not plan work):** `frontend/Dockerfile` exists (two-stage, non-root, HEALTHCHECK) — only the "planned in Phase 6" sentence in `docs/deployment/application-delivery.md` is stale (fixed 06-01 Task 3). `infra/scripts/validate-openapi.ps1`/`.sh` exist. `seo.ts`/`viewBeacon.ts` implementations exist — wiring only.
 
-The command column contains executable commands only. Human judgment, workflow-artifact review, and release approvals are kept in separate columns and are never reported as automated tests.
+## Requirement → evidence matrix
 
-| Requirement / gate | Observable acceptance | Runnable automated command(s) | Failing direction | Manual/owner evidence | Status before Phase 6 execution |
-|---|---|---|---|---|---|
-| PORT-06 responsive and accessible experience | Mobile and desktop routes remain usable; keyboard focus, skip/navigation flow, semantic controls, and contrast issues have been reviewed. | `cd frontend && deno task check && deno task test && deno task build` | Any Deno task exits non-zero. | Dated keyboard, viewport, semantic landmark, and screen-reader spot review in `docs/runbooks/release-readiness.md`. | Pending Phase 4/5 implementation |
-| PORT-07 metadata and crawlable routes | Public profile, work, experience, article, and page routes return stable URLs and usable title/description/share metadata to crawlers. | `cd frontend && deno task build` | Production build exits non-zero or SSR/direct-route checks in the build task fail. | Inspect representative initial HTML/direct routes and record route-specific metadata; no JS-only rendered page is accepted as crawlable evidence. | Pending Phase 4/5 implementation |
-| PORT-08 API contract | Contract validates; server response fields and generated/maintained client types are compatible; breaking differences have a deliberate version/compatibility decision. | `powershell -NoProfile -ExecutionPolicy Bypass -File infra/scripts/validate-openapi.ps1`; `cd backend && .\mvnw.cmd verify`; `cd frontend && deno task check && deno task test` | Any command exits non-zero or compatibility tests report an unmapped operation/field. | Retain linter output, generated/maintained-type check result, and compatibility review. | Pending Phase 3/4 implementation |
-| PORT-09 local development | Fresh local checkout can start the required services using documented Compose and Deno commands with no committed secret. | `docker compose --env-file infra/.env -f infra/compose.yaml up --build --wait`; `cd frontend && deno task check` | Compose or Deno command exits non-zero or services fail declared health checks. | Record restart/persistence observation and redacted command result; never include resolved environment values. | Pending Phase 3–4 implementation |
-| CMS-01 owner authentication | Owner can login, keep a server-side session, refresh CSRF state, and logout; no public registration exists. | `cd backend && .\mvnw.cmd verify`; `cd frontend && deno task test` | Any command exits non-zero or session/CSRF assertions fail. | Browser review of cookie attribute names, session refresh/logout, CSRF rejection, and anonymous admin denial; never record token or cookie values. | Pending Phase 3–4 implementation |
-| CMS-02 owner content operations | Owner can create, update, publish/unpublish, and archive/remove supported portfolio types; invalid transitions are rejected. | `cd backend && .\mvnw.cmd verify`; `cd frontend && deno task test` | Any command exits non-zero or content lifecycle/type mapping assertions fail. | Browser walkthrough for each content type, validation/conflict state, and archive confirmation. | Pending Phase 3–4 implementation |
-| CMS-03 PostgreSQL persistence and recovery | Migrations apply cleanly; backup restores to an isolated target; recovery steps are measured; production recovery targets are owner-approved. | `cd backend && .\mvnw.cmd verify`; `powershell -NoProfile -ExecutionPolicy Bypass -File infra/scripts/verify-backup-restore.ps1 -TargetName recovery_test_staging` | Any command exits non-zero, the restore checksum/fixture differs, or the script cannot prove its database target is disposable and isolated. | Retain migration logs, fixture size, measured restore duration, scratch DB result, and owner RPO/RTO/retention decision; no production data in the fixture. | Pending Phase 3 and Phase 6 execution |
-| CMS-04 published-only public content | Anonymous list and direct detail routes never reveal drafts, archived items, editorial metadata, or owner data; unpublish removes public access. | `cd backend && .\mvnw.cmd verify`; `cd frontend && deno task test` | Any command exits non-zero or public loader/API assertions expose an unpublished fixture. | Browser direct-slug and cache-header review; record fixture type/status and path only, never a private body. | Pending Phase 3–4 implementation |
-| CMS-05 Markdown/YAML contact content | Approved public contact values render safely; no submission storage/endpoint or unapproved personal data collection is introduced. | `cd frontend && deno task test`; `powershell -NoProfile -ExecutionPolicy Bypass -File infra/scripts/validate-openapi.ps1` | Any command exits non-zero or Markdown safety/route inventory checks fail. | Review exact public contact values and hostile HTML/link fixture DOM outcome before launch. | Pending Phase 4/5 implementation |
-| Production security / ASVS L1 | HTTPS/proxy and session-cookie behavior matches chosen topology; exact credentialed CORS, CSRF, authorization, minimal health exposure, safe logs, and secret boundaries are verified. | `cd backend && .\mvnw.cmd verify`; `powershell -NoProfile -ExecutionPolicy Bypass -File infra/production/verify-environment.ps1 -Environment staging` | Any command exits non-zero or health/API/expected-origin checks fail. | Browser cookie/CSRF/CORS verification, log/health exposure review, and dated ASVS checklist. | Pending host selection and Phase 6 execution |
-| CI and image supply chain | PR jobs have least privilege and no deployment secrets; Actions are pinned to reviewed immutable SHAs; backend and frontend candidate images each have scan, SBOM, provenance, source commit, and digest evidence. | `gh run list --workflow ci.yml --commit $env:RELEASE_SHA --json conclusion,headSha --jq '.[0].conclusion'` | No run matches the release SHA, the result is not `success`, or either image lacks verified evidence. | Inspect workflow URL/ID, source SHA, both image digests, SBOM/provenance references, scans, permissions, and absence of PR deployment credentials. | Pending Phase 3/6 execution |
-| Operational health and recovery | Both app runtimes have health/readiness checks; alerts, backup failure signal, restore owner, migration compatibility, and paired-image rollback are documented and rehearsed. | `powershell -NoProfile -ExecutionPolicy Bypass -File infra/production/verify-environment.ps1 -Environment staging`; `powershell -NoProfile -ExecutionPolicy Bypass -File infra/scripts/verify-backup-restore.ps1 -TargetName recovery_test_staging` | Either script exits non-zero, either app health transition fails, restore differs, or rollback cannot restore the prior backend/frontend image pair and dataset. | Confirm alert delivery to the named owner through the external channel reference; record no private address, URL, or token in Git. | Pending owner targets and host selection |
-| Public release/privacy | Owner-approved public content and contact details are intentional; no drafts/private content are exposed; final site and domain are reviewed. | `powershell -NoProfile -ExecutionPolicy Bypass -File infra/production/verify-environment.ps1 -Environment production` | Script exits non-zero or TLS, health, public API, or content privacy check fails. | Owner approves public profile/contact content, domain, and direct public routes before release; capture date and reviewer only. | Pending owner content and hosting decision |
+Commands are PowerShell-7 compatible and reuse repo-verified entry points (`frontend/deno.json` tasks, `backend/mvnw.cmd`). Manual evidence is recorded as **human evidence, never labelled a test**. "Status at Phase 5 ship" = state in `05-VERIFICATION.md` at `4aaa6d2`, before Phase 6 execution.
 
-## Validation command policy
+| Req / gate | Observable acceptance | Runnable command(s) | Failing direction | Manual / owner evidence | Status at Phase 5 ship | Owning plan |
+|---|---|---|---|---|---|---|
+| PORT-06 accessible/responsive | Axe zero violations (Chromium+Firefox+WebKit, wcag2a/2aa/21a/21aa/22aa) on all public routes incl. project detail | `cd frontend/e2e && npx playwright test accessibility.spec.ts` (Node 24 CI) | Non-zero exit / any violation | Q6 manual: 1 desktop browser (exact version+date) keyboard traversal, 1 mobile viewport, 1 screen-reader spot-check (SR+version+date) — `docs/runbooks/release-readiness.md` | PARTIAL (no a11y automation, no evidence file) | 06-02 T1–T2; manual 06-03 T2 |
+| PORT-07 metadata/crawlable (C1–C4) | SSR HTML has canonical, og:image, twitter:card, JSON-LD; sitemap ⊇ published inventory incl. projects; project detail 200, draft 404 | `cd frontend && deno task test` (seo/sitemap tests) `&& deno task build`; smoke grep on served HTML | Build/test non-zero; sitemap missing fixture; meta absent in initial HTML | Direct-URL crawler-style inspection recorded (fixture slug only) | PARTIAL (seo.ts built, zero call sites; no project route) | 06-01 T1; guard 06-02 T2 |
+| PORT-08 contract/independent dev (C13, C14, C18) | Redocly lint clean; Postman sync no diff; `deno audit --level=critical` exit 0; Trivy+SBOM+gitleaks green; all actions SHA-pinned | `pwsh -File infra/scripts/validate-openapi.ps1`; `deno run -A scripts/sync-postman.ts && git diff --exit-code contracts/postman/`; `cd frontend && deno audit --level=critical` | Any non-zero; mutable `@v` action remains (grep gate) | CI run URL + digest/SBOM refs in release-readiness (no secrets) | PASS for contract; SCA/pinning absent | 06-02 T3 (contract checks 06-01 T2) |
+| PORT-09 local dev/Docker (C15–C17) | Compose unified starts; browser origin same-origin via nginx; hydrated fetch hits one origin | `docker compose --env-file infra/.env -f infra/compose.unified.yaml config --quiet`; `cd frontend/e2e && npx playwright test launch-smoke.spec.ts` | Config invalid; cross-origin browser API call observed | Local login+CMS write through nginx proof (06-04 T2) | PASS locally; browser-origin defect latent | 06-04 T2 |
+| CMS-01 auth/session (C6–C8) | Login Set-Cookie Secure+HttpOnly+SameSite=Lax; CSRF rejected without token; anonymous admin denied; actuator health details hidden, metrics unreachable | `cd backend && .\mvnw.cmd verify` (OwnerAuthentication/PublicInquiry/Health tests); Playwright launch-smoke | Any test non-zero; cookie attr missing; forged XFF resets throttle | Browser cookie-attr inspection (names only, never values) | PASS auth flow; PARTIAL? — verification PASS, security Mediums open (cookie/XFF/actuator) | 06-01 T2; browser proof 06-02 T2 / 06-04 T2 |
+| CMS-02 content ops (C9) | CRUD/publish/unpublish/archive per type; settings + analytics owner-only, CSRF-enforced | `cd backend && .\mvnw.cmd verify` (AdminContent + new AdminSettings/AdminAnalytics tests) | Non-zero; anonymous/wrong-CSRF request succeeds | CMS walkthrough per type (06-01, recorded in summary) | PASS content; settings/analytics untested | 06-01 T3 |
+| CMS-03 persistence/recovery (C10) | Flyway clean; restore into disposable target matches checksum/counts; duration measured | `cd backend && .\mvnw.cmd verify`; `pwsh -File infra/scripts/verify-backup-restore.ps1 -TargetName recovery_test_staging` | Non-zero; checksum mismatch; guard accepts production-like target (negative test) | Dated drill record in `docs/runbooks/backup-restore.md`; owner RPO/RTO later (A2, 06-03 checkpoint) | PASS migrations; restore script missing — unproven | 06-03 T1 |
+| CMS-04 published-only (C4) | Draft/archive invisible on list+direct routes; project/article view increments recorded once/session | `cd backend && .\mvnw.cmd verify`; `cd frontend && deno task test` | Draft fixture visible; view count unchanged after beacon | Direct-slug checks with fixture slugs/status only | PASS privacy; project counters structurally dead | 06-01 T1/T3 |
+| CMS-05 contact content (C5) | /contact renders live `location`/`socialLinks`/`availabilityStatus`; no hard-coded city/profile fallbacks; no submission endpoint added | `cd frontend && deno task test`; `git grep Bengaluru -- frontend/app/routes/contact.tsx` (expect 0 matches) | Non-zero; hard-coded fallback match present | Change fixture via CMS, reload, observe (06-01 T3) | PARTIAL (hard-coded fallbacks) | 06-01 T3 |
+| PORT-12 / CMS-06 / CMS-07 (Phase 5 partials) | Experience/settings/view-tracking behaviours behind C3–C5, C9 pass with tests | Same commands as PORT-07/CMS-05/CMS-02 rows | As above | As above | PARTIAL ×3 | 06-01 |
+| Release/supply-chain gate (C13, C14) | PR jobs least-privilege, no deploy secrets; SBOM+provenance+scan per image digest | `gh run list --workflow ci.yml --limit 1` (inspect) + CI internal jobs | No green run for SHA; missing SBOM; mutable action grep hit | Runbook records SHA, both digests, SBOM refs | Absent | 06-02 T3 |
+| Hosting decision gate (Q1–Q4, A2) | Packet dated w/ primary sources; ADR-0003 selected w/ provider/region/budget/RPO/RTO/retention/alert/domain OR explicit defer | `git diff --check HEAD -- docs/deployment/hosting-decision.md .planning/decisions/0003-hosting-choice.md` | Invented values present; undated claims | Owner checkpoint decision (06-03 T3, blocking) | Pending (gate now open) | 06-03 T3 |
+| Staging/promote gate (C15–C17, C20) | Digest-pair staging; smoke+ZAP baseline triaged; isolated restore + paired rollback vs ADR targets; owner launch approval | `pwsh -File infra/scripts/verify-backup-restore.ps1 -TargetName recovery_test_staging`; deploy smoke via `frontend/e2e` | Non-zero; digest mismatch; unapproved promotion attempted; ADR defer → no-op | Owner public-launch approval of exact digest pair (06-04 T3) | Not started (no proxy artifact) | 06-04 T1–T3 |
 
-- Use `cd backend && .\mvnw.cmd verify` for the Phase 3 backend verification suite, subject to confirming that exact wrapper command remains in `backend/README.md`.
-- Use `powershell -NoProfile -ExecutionPolicy Bypass -File infra/scripts/validate-openapi.ps1` for the pinned OpenAPI linter script planned by Phase 3; verify its existence and documented version before running.
-- Start local services with `docker compose --env-file infra/.env -f infra/compose.yaml up --build --wait`; never print resolved Compose configuration that might contain secrets.
-- Copy exact frontend commands from `frontend/README.md` when Phase 4/5 implementation establishes them. A missing command or browser test choice is a blocking validation gap to close before launch, not permission to guess or add an unreviewed package.
-- The Phase 4 Package Legitimacy Audit marks candidate packages for further verification; no Phase 6 step may install a package marked `[SUS]` before its required human review.
-- Record failing output with tokens, cookies, contact data, and draft contents redacted. Do not attach a real secret or production database dump to a report.
+## SCA baseline (Q7, C18)
+
+At 2026-12-13 / `4aaa6d2`: `deno audit` = 15 advisories (1 low, 9 moderate, 5 high, 0 critical), all transitive; `--level=critical` exits 0, `--level=high` exits 1, `--ignore <GHSA>` verified ineffective (GHSA-only findings, flag takes CVE ids). Gate blocks on `critical` now; ratchet to `high` only after triage/acceptance recorded in `docs/runbooks/release-readiness.md` (06-02 Task 3). Assumption A3 (highs unreachable in SSR path) remains an assumption until triaged.
+
+## Assumptions register (A1–A8 — none promoted without owner gate)
+
+A1 single public origin (06-04 nginx; if two-origin chosen, cookie/CSRF redesign required) · A2 RPO/RTO/retention/budget/region are owner inputs, never invented · A3 transitive-advisory reachability · A4 Playwright under Node 24 CI acceptable · A5 frontend `PORT` honoured (verify in 06-04 staging) · A6→resolved Q5 BUILD · A7 ZAP permitted by host (fallback: self-hosted staging) · A8 automated a11y is partial; manual evidence required (Q6).
 
 ## Release gates
 
-1. **Local quality gate:** requirement matrix passes on one commit; contract, backend, frontend, security, and local Compose checks are green.
-2. **Recovery gate:** isolated restore works and schema/image rollback compatibility is documented. Owner-selected RPO, RTO, backup retention, and downtime expectations are recorded before production.
-3. **Hosting decision gate:** after gates 1–2, compare current official hosting/pricing docs, then obtain an explicit owner selection or defer. A defer stops all provider-specific work.
-4. **Staging gate:** after selection, complete `06-03-PLAN.md` against the chosen host's current official docs and obtain an independent PASS before setup. It covers protected deployment identity, secrets, TLS/domain/origins, private DB connectivity, migration order, alerts, backup restore, and rollback; create a separate plan only if the selected host needs scope beyond this reviewed template.
-5. **Public launch gate:** owner approves public content/privacy; the exact staging backend and frontend digest pair passes browser/API/health/security checks; restore and paired rollback evidence is recorded; production promotes those same digests.
+1. **06-01 gate:** backend `verify` + frontend tasks green; C1–C9/C19 closed.
+2. **06-02 gate:** CI green incl. Playwright/axe (3 browsers), smoke, Lighthouse budgets, Trivy/SBOM, Gitleaks, audit-critical; zero mutable actions.
+3. **06-03 gate:** measured disposable restore; runbooks; manual Q6 evidence dated; hosting checkpoint decided or deferred.
+4. **06-04 gate (conditional):** ADR selected → nginx/env/entrypoint fixes → staging by digest → ZAP/restore/rollback → owner-only promotion. ADR defer/missing → verified no-op.
 
-## Sources and decision references
+## Sources
 
-- Phase 3 planning validation matrix: `.planning/phases/03-backend-service/03-VALIDATION.md`; Phase 4/5 validation records and exact commands must be available before this phase runs.
-- Phase 6 official-source research: [06-RESEARCH.md](06-RESEARCH.md), including Spring Boot health probes, Spring Security/CORS, PostgreSQL `pg_dump`/PITR, GitHub Actions security/environments/OIDC, Docker build secrets/attestations, and OWASP ASVS.
-- Project security baseline: [SECURITY.md](../02-backend-platform/SECURITY.md).
-- Deployment flow: [backend-delivery.md](../../../docs/deployment/backend-delivery.md).
+`06-RESEARCH.md` (2026-12-13 refresh) · `05-VERIFICATION.md` / `05-SECURITY.md` · `frontend/deno.json` tasks · `backend/mvnw.cmd` · `infra/scripts/validate-openapi.ps1` · `.github/workflows/ci.yml` · ADR-0003 (created by 06-03).
