@@ -59,7 +59,7 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 
 ## Phase 5 — Portfolio experience
 
-- **Status:** COMPLETE (`codex/phase-05-portfolio-experience`, pending ship to `main`)
+- **Status:** COMPLETE — shipped to `main` via PR #61 (tag `phase-05-portfolio-experience-complete`); independently verified in `05-VERIFICATION.md` (VERIFIED_WITH_GAPS, 14 PASS / 5 PARTIAL / 0 FAIL) and security-audited in `05-SECURITY.md` (OPEN_THREATS, non-blocking).
 - Establish Tailwind CSS v4 design tokens, Dark/Light mode + 4 customizable accent presets, Standard/Wide/Full layout widths, Zero-FOUC SSR initialization, 12 centralized shadcn/ui primitives, `motion/react` wrappers, interactive Three.js 3D background canvas, and dual-theme Markdown rendering.
 - Deliver interactive visitor showcases: CMS-driven landing hero with pulsing availability beacon and optional profile media, interactive engineering journey timeline with scroll-progress spine, filterable projects & articles with reading time, sticky TOC, share actions, and view counters.
 - Enable direct PostgreSQL `site_settings` (`V3` + `V5`) contact, presence, bio/SEO meta, branding/media, and default theme editing via CMS `ContactSettingsForm`, plus owner PNG/JPEG media upload (`V6`, `MediaController`, `ImageUploadField`) backed by a named Docker volume.
@@ -73,11 +73,15 @@ This roadmap separates completed planning from upcoming implementation. Detailed
 - **Validation:** `phases/05-portfolio-experience/05-VALIDATION.md`
 - **Review:** `phases/05-portfolio-experience/PLAN-REVIEW.md`, `phases/05-portfolio-experience/05-10-REVIEW.md`
 - **Completed in:** `05-01-SUMMARY.md` through `05-11-SUMMARY.md`
+- **Verified:** `phases/05-portfolio-experience/05-VERIFICATION.md` — 14 PASS / 5 PARTIAL (PORT-07, PORT-12, CMS-05, CMS-06, CMS-07) / 0 FAIL / 0 blockers.
+- **Security:** `phases/05-portfolio-experience/05-SECURITY.md` — no High/Critical; Medium findings carried to Phase 6.
+- **Milestone tag:** `phase-05-portfolio-experience-complete`
 
 ## Phase 6 — Quality and launch
 
 - **Status:** PLANNED; hosting choice is gated by Phase 3 local validation and Phase 6 quality/recovery evidence.
 - Verify supported browsers/devices, accessibility basics, performance, SEO, security configuration, and deployment.
+- **Carry-over from Phase 5:** add the missing backend integration tests (inquiry/honeypot/429, view increments, admin settings + CSRF, JSONB pagination counts); wire per-route `buildMetaTags()`/JSON-LD and expand the sitemap; live-wire contact `location`/`socialLinks` settings; resolve the security Medium findings (`X-Forwarded-For` trust, session-cookie `Secure`, actuator detail exposure); add project-view tracking/detail route; complete browser, keyboard, screen-reader, and visual UAT.
 - Set up domain and production environment; publish only after content and privacy review.
 - **Done when:** the production site is observable, recoverable, and ready for public use.
 - **Requirements:** PORT-06, PORT-07, PORT-08, PORT-09, CMS-01, CMS-02, CMS-03, CMS-04, CMS-05
