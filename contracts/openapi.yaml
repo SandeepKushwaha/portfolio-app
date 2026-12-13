@@ -628,7 +628,7 @@ components:
       properties:
         id: {type: string, format: uuid}
         url: {type: string, format: uri-reference}
-        contentType: {type: string, enum: [image/png, image/jpeg]}
+        contentType: {type: string, enum: [image/png, image/jpeg], example: image/png}
         sizeBytes: {type: integer, format: int64, minimum: 1, maximum: 5242880}
     Problem:
       type: object

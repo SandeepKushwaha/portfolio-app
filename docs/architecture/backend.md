@@ -1,60 +1,58 @@
 # Backend architecture and request flows
 
-**Status:** design baseline, before API implementation. The initial OpenAPI contract is a draft; content fields and media handling need review before the implementation phase.
+**Status:** Phase 5 implemented and verified (`V1`–`V6` Flyway migrations). The Spring Boot 3.4.3 service implements public portfolio reads, PostgreSQL-backed `site_settings`, rate-limited/honeypot visitor inquiries, privacy-safe view counters, owner-only PNG/JPEG media upload and public delivery, and CMS lifecycle endpoints synchronized with `contracts/openapi.yaml`.
 
 ## Architecture decisions
 
 - The Spring Boot service owns the public portfolio API and private owner CMS API.
-- PostgreSQL stores CMS-managed profile/about, pages, journey/experience, projects/work, and articles. Public contact details are read from version-controlled Markdown/YAML and served through the public API. V1 does not accept contact form submissions.
-- Public API requests are anonymous and can see published records only. CMS operations require the single owner account.
-- V1 login uses application-managed email/password and a server-side session cookie. Spring Security's filter chain handles authentication, authorization, CSRF, session management, and security headers. No custom auth filter or JWT is planned for v1.
-- Google sign-in, JWT, assistant/editor accounts, and multi-user role management are future options after local success and a real collaborator need.
-- Local development runs Spring Boot and PostgreSQL with Docker Compose. Production hosting is selected only after Phase 3 local backend acceptance and Phase 6 whole-application quality/recovery evidence pass.
+- PostgreSQL stores CMS-managed profile/about, pages, journey/experience, projects/work, articles (`content_entry` including `view_count`), site settings/contact/branding (`site_settings`), visitor inquiries (`visitor_inquiry`), and uploaded media metadata (`media_assets`). Bundled `contact/contact.yaml` serves only as an initial fallback when `site_settings` has not been seeded or read from DB.
+- Public API requests are anonymous (`credentials: "omit"`) and can see `PUBLISHED` records only. Stateless public `POST` endpoints exist strictly for visitor inquiry submission (`POST /api/v1/public/inquiries` with honeypot + daily-salted SHA-256 IP rate limiting) and session-deduped view counters (`POST /api/v1/public/{articles|projects}/{slug}/view`). CMS operations require the single `ROLE_OWNER` account.
+- Authentication uses application-managed email/password (`BCryptPasswordEncoder(12)`) and a server-side `HttpOnly` session cookie with `CookieCsrfTokenRepository` + `SpaCsrfTokenFilter`. Spring Security's filter chain handles authentication, authorization, CSRF, session fixation protection, and CORS.
+- Google sign-in, JWT, assistant/editor accounts, and multi-user role management remain future options after local success and a real collaborator need.
+- Local development runs Spring Boot, React/Deno SSR, and PostgreSQL with Docker Compose (`infra/compose.yaml`), including a named `portfolio_media` volume for uploaded assets. Production hosting is selected only after Phase 6/7 quality/recovery checks pass.
 
 ## System context
 
 ```mermaid
 flowchart LR
-  Visitor[Public visitor browser] -->|anonymous HTTPS GET| React[React public site]
+  Visitor[Public visitor browser] -->|anonymous HTTPS GET / stateless POST| React[React 19 + Deno SSR]
   Owner[Owner browser] -->|session + CSRF| ReactAdmin[React CMS]
   React -->|/api/v1/public/*| API[Spring Boot API]
   ReactAdmin -->|/api/v1/auth/* and /api/v1/admin/*| API
   API --> SEC[Spring Security filter chain]
   SEC --> APP[Controllers, validation, services]
-  APP --> PG[("PostgreSQL CMS content")]
-  APP --> YAML[Markdown/YAML contact content]
+  APP --> PG[("PostgreSQL 18\ncontent, settings, inquiries, media")]
+  APP --> VOL[("Named Media Volume\nopaque UUID PNG/JPEG")]
+  APP -. fallback only .-> YAML[contact/contact.yaml]
   GH[GitHub Actions] -->|PR checks, separate image builds| IMG[Backend API + Deno SSR OCI images]
-  IMG -. deploy only after local checks + host choice .-> HOST[Chosen container host]
+  IMG -. deploy only after quality/host gate .-> HOST[Chosen container host]
   HOST --> API
   HOST --> React
   HOST --> PG
 ```
 
-The frontend owns presentation and visitor/editor interactions. The backend owns content persistence, publication rules, input validation, authorization, and API errors. OpenAPI is the shared boundary; frontend work should consume the contract instead of depending on JPA/entity shapes.
+The frontend owns presentation and visitor/editor interactions. The backend owns content persistence, publication rules, input validation, inquiry anti-spam/rate limiting, media sanitization, authorization, and API errors. OpenAPI (`contracts/openapi.yaml`) is the shared boundary; frontend work consumes generated contract types instead of depending on JPA/entity shapes.
 
-## API surface planned
+## API surface
 
-The draft contract is [contracts/openapi.yaml](../../contracts/openapi.yaml). It is organized into three route groups:
+The shared contract is [contracts/openapi.yaml](../../contracts/openapi.yaml) (synced deterministically to [portfolio-backend.postman_collection.json](../../contracts/postman/portfolio-backend.postman_collection.json)). It is organized into four route groups:
 
 | Route | Access | Purpose |
 |---|---|---|
-| `GET /api/v1/public/profile` | Public | Profile and about summary |
-| `GET /api/v1/public/contact` | Public | Public contact details loaded from Markdown/YAML |
-| `GET /api/v1/public/journey` | Public | Published journey and experience entries |
-| `GET /api/v1/public/projects` | Public | Published work/project summaries |
-| `GET /api/v1/public/articles` | Public | Published article index, paginated and filterable by category |
-| `GET /api/v1/public/articles/{slug}` | Public | Published article detail |
-| `GET /api/v1/public/pages/{slug}` | Public | Other published content pages |
-| `GET /api/v1/auth/csrf` | Public | Obtain CSRF token/header name before login or writes |
-| `POST /api/v1/auth/login` | Public with CSRF | Authenticate owner email/password and establish session |
-| `GET /api/v1/auth/session` | Owner session | Read current authenticated owner status |
-| `POST /api/v1/auth/logout` | Owner session + CSRF | Invalidate the current session |
-| `/api/v1/admin/{contentType}` | Owner session + CSRF for writes | List/create profile, pages, experience, projects, and article content |
-| `/api/v1/admin/{contentType}/{id}` | Owner session + CSRF for writes | Read/update/archive CMS content |
-| `/api/v1/admin/{contentType}/{id}/publish` | Owner session + CSRF | Publish a validated draft |
-| `/api/v1/admin/{contentType}/{id}/unpublish` | Owner session + CSRF | Return published content to draft |
+| `GET /api/v1/health`, `/api/v1/health/ready` | Public | Liveness and PostgreSQL/Flyway readiness probes |
+| `GET /api/v1/public/profile`, `/contact`, `/settings` | Public | Published profile and PostgreSQL `site_settings` (branding, presence, contact, theme defaults) |
+| `GET /api/v1/public/journey`, `/projects`, `/articles` | Public | Published collections with server JSONB category filtering and exact pagination |
+| `GET /api/v1/public/articles/{slug}`, `/pages/{slug}` | Public | Published article/page detail (draft/archived return 404) |
+| `POST /api/v1/public/inquiries` | Public (stateless, rate-limited) | Submit visitor "Work with Me" inquiry with honeypot & daily-salted SHA-256 IP rate limit (3 / 10 min) |
+| `POST /api/v1/public/{articles\|projects}/{slug}/view` | Public (stateless) | Atomic `view_count` increment strictly on `PUBLISHED` entries |
+| `GET /api/v1/public/media/{id}` | Public | Serve stored PNG/JPEG bytes with `nosniff` and 365-day immutable cache |
+| `GET /api/v1/auth/csrf`, `POST /login`, `GET /session`, `POST /logout` | Public / Owner session | CSRF token issuance and owner session lifecycle |
+| `/api/v1/admin/{contentType}` & `/{id}`, `/publish`, `/unpublish` | Owner session + CSRF | List/create/update/publish/unpublish/archive CMS content (`articles`, `projects`, `experience`, `pages`, `profile`) |
+| `GET/PUT /api/v1/admin/settings` (`/admin/contact` alias) | Owner session + CSRF | Read and update PostgreSQL `site_settings` (contact, presence, SEO, theme, branding) |
+| `GET/PUT/DELETE /api/v1/admin/inquiries*`, `GET /admin/analytics/summary` | Owner session + CSRF | Triage visitor inquiries (`NEW`/`READ`/`REPLIED`/`ARCHIVED`) and read portfolio analytics KPIs |
+| `POST /api/v1/admin/media/upload` | Owner session + CSRF | Upload PNG/JPEG (max 5 MB), decode/re-encode to opaque UUID file, store metadata |
 
-All public reads filter to `PUBLISHED` in the service/repository query. A draft slug returns 404 publicly so draft existence is not disclosed. Admin responses may include drafts and editorial metadata, but are never cacheable by shared proxies.
+All public content reads filter to `PUBLISHED` in the service/repository query. A draft slug returns 404 publicly so draft existence is not disclosed. Admin responses may include drafts and editorial metadata, and use `Cache-Control: no-store`.
 
 ### CMS content lifecycle
 
@@ -70,7 +68,7 @@ stateDiagram-v2
 
 ### Database Entity-Relationship Diagram (ERD)
 
-Both tables use PostgreSQL 18 UUID primary keys (`gen_random_uuid()`) and strict check constraints:
+All entities use PostgreSQL 18 UUID primary keys (`gen_random_uuid()`, except the singleton `site_settings` configuration key `'default'`) and strict check constraints across Flyway migrations `V1`–`V6`:
 
 ```mermaid
 erDiagram
@@ -90,12 +88,51 @@ erDiagram
         string status "DRAFT, PUBLISHED, ARCHIVED"
         string title "Entry Title"
         jsonb payload "Structured Content Attributes"
+        bigint view_count "Atomic View Counter (V4)"
         int sort_order "Display Ordering Index"
         timestamp published_at "Publication Timestamp"
         timestamp created_at "Audit Creation"
         timestamp updated_at "Audit Last Update"
         string created_by "Audit Actor"
         string updated_by "Audit Actor"
+    }
+
+    SITE_SETTINGS {
+        string id PK "Singleton Key ('default')"
+        string owner_name "Owner Display Name"
+        string role_headline "Primary Headline"
+        string email "Public Contact Email"
+        boolean is_available "Live Availability Flag"
+        string default_theme "dark | light"
+        string default_accent "indigo | emerald | amber | violet"
+        string avatar_url "Profile Avatar URL (V5)"
+        string cover_image_url "Hero Cover URL (V5)"
+        string logo_url "Header Logo URL (V5)"
+        string site_title "Custom Brand Title (V5)"
+        jsonb social_links "Validated External Links"
+        jsonb custom_meta "Extensible Metadata"
+        timestamp updated_at "Audit Last Update"
+    }
+
+    VISITOR_INQUIRY {
+        uuid id PK "Primary Key (V4)"
+        string name "Requester Name"
+        string email "Requester Email"
+        string subject "Inquiry Subject"
+        string inquiry_category "Inquiry Type"
+        text message "Inquiry Message"
+        string status "NEW, READ, REPLIED, ARCHIVED"
+        string ip_hash "Daily UTC-Salted SHA-256"
+        timestamp created_at "Submission Timestamp"
+    }
+
+    MEDIA_ASSETS {
+        uuid id PK "Primary Key (V6)"
+        string storage_key UK "Opaque UUID Filename"
+        string content_type "image/png | image/jpeg"
+        bigint size_bytes "1 .. 5242880 Bytes"
+        timestamp created_at "Upload Timestamp"
+        string created_by "Owner Actor"
     }
 ```
 
@@ -107,38 +144,47 @@ All backend classes are strictly categorized under the base package `dev.kushwah
 flowchart TD
     subgraph WebLayer["Controller Layer (dev.kushwaha.sandeep.portfolio.app.controller)"]
         PUB_C["PublicContentController\n(/api/v1/public/**)"]
-        ADM_C["AdminContentController\n(/api/v1/admin/**)"]
-        AUTH_C["AuthController\n(/api/v1/auth/**)"]
-        CSRF_C["CsrfController\n(/api/v1/auth/csrf)"]
+        PUB_I["PublicInquiryController\n(POST /api/v1/public/inquiries)"]
+        ADM_C["AdminContentController\n(/api/v1/admin/{contentType})"]
+        ADM_S["AdminSettingsController\n(/api/v1/admin/settings)"]
+        ADM_I["AdminInquiryController\n(/api/v1/admin/inquiries)"]
+        ADM_A["AdminAnalyticsController\n(/api/v1/admin/analytics/summary)"]
+        MED_C["MediaController\n(/admin/media/upload, /public/media/{id})"]
+        AUTH_C["AuthController & CsrfController\n(/api/v1/auth/**)"]
         HLTH_C["HealthController\n(/api/v1/health/**)"]
     end
 
     subgraph SecurityLayer["Security & Filters (security / filter)"]
-        SEC_CFG["SecurityConfig\n(BCrypt, Session Fixation, Role Checks)"]
+        SEC_CFG["SecurityConfig\n(BCrypt, Session Fixation, Stateless Public POSTs, Role Checks)"]
         CSRF_F["SpaCsrfTokenFilter\n(CookieCsrfTokenRepository)"]
     end
 
     subgraph ServiceLayer["Service Layer (service / service.impl)"]
         AUTH_S["AuthService / AuthServiceImpl"]
-        CONT_S["ContentService\n(CMS Lifecycle & Published Projections)"]
+        CONT_S["ContentService\n(CMS Lifecycle, JSONB Pagination, Published Projections)"]
+        SET_S["SiteSettingsService / SiteSettingsServiceImpl"]
+        INQ_S["VisitorInquiryService / VisitorInquiryServiceImpl\n(Honeypot, Salted IP Rate Limit, Analytics)"]
         BOOT_CMD["OwnerBootstrapCommand\n(One-Time CLI Provisioning)"]
     end
 
     subgraph RepoLayer["Repository Layer (repository)"]
-        OWN_R["OwnerAccountRepository\n(Spring Data JPA)"]
-        CONT_R["ContentEntryRepository\n(Spring Data JPA)"]
+        OWN_R["OwnerAccountRepository"]
+        CONT_R["ContentEntryRepository"]
+        SET_R["SiteSettingsRepository"]
+        INQ_R["VisitorInquiryRepository"]
+        MED_R["MediaAssetRepository"]
     end
 
-    subgraph EntityLayer["Entity Layer & Database (entity / PostgreSQL 18)"]
-        OWN_E["OwnerAccount Entity\n(UUID PK)"]
-        CONT_E["ContentEntry Entity\n(UUID PK)"]
+    subgraph EntityLayer["Entity Layer & Storage (entity / PostgreSQL 18 / Media Volume)"]
+        ENTITIES["OwnerAccount, ContentEntry, SiteSettingsEntity,\nVisitorInquiryEntity, MediaAssetEntity"]
         PG_DB[("PostgreSQL 18 Database\n'portfolio-sandeep'")]
+        MEDIA_FS[("Media Storage Directory\n(app.media.storage-path)")]
     end
 
     subgraph DtoValidation["DTO, Validation & Exceptions (dto / validation / exception)"]
-        DTOS["DTO Records\n(PublicContentDto, AdminContentDto, ContentInput)"]
-        VAL["Validation\n(@ValidSlug, JSON limits)"]
-        EXC["GlobalExceptionHandler\n(RFC 7807 ProblemDetail)"]
+        DTOS["DTO Records\n(PublicContentDto, AdminContentDto, SiteSettingsDto,\nVisitorInquiryDto, AdminAnalyticsSummaryDto)"]
+        VAL["Validation\n(@ValidSlug, Safe URL & Dimension Bounds)"]
+        EXC["GlobalExceptionHandler\n(RFC 7807 ProblemDetail incl. 413 / 429)"]
     end
 
     WebLayer --> SecurityLayer
@@ -147,9 +193,10 @@ flowchart TD
     ServiceLayer --> RepoLayer
     RepoLayer --> EntityLayer
     EntityLayer --> PG_DB
+    MED_C --> MEDIA_FS
 ```
 
-The data model will have a common content identity and publication fields (ID, type, slug, title, summary, status, ordering, created/updated/published timestamps, audit actor), with type-specific fields for article/project/experience/profile/page. Uploaded media metadata is stored in PostgreSQL while opaque files live under a configurable path mounted from a named Docker volume. Uploads are limited to raster PNG and JPEG; the backend decodes and re-encodes image bytes before storage, which rejects active formats such as SVG and strips embedded metadata. Public media uses UUID URLs, `nosniff`, and immutable cache headers. Back up the media volume together with the database; restoring only one leaves CMS image references incomplete.
+The data model shares common content identity and publication fields (ID, type, slug, title, summary, status, ordering, `view_count`, created/updated/published timestamps, audit actor), with type-specific fields stored in `payload`. Uploaded media metadata is stored in PostgreSQL (`media_assets`) while opaque files live under `app.media.storage-path` mounted from the named Docker volume `portfolio_media`. Uploads are limited to raster PNG and JPEG (max 5 MB); the backend validates magic bytes, enforces `ImageReader` dimension/pixel limits before decode, and re-encodes image bytes before storage, rejecting SVG/active formats and stripping embedded metadata. Public media uses UUID URLs, `X-Content-Type-Options: nosniff`, `inline` disposition, and 365-day immutable cache headers. Back up the media volume together with the database; restoring only one leaves CMS image references incomplete.
 
 ```mermaid
 sequenceDiagram
@@ -158,36 +205,25 @@ sequenceDiagram
   participant DB as PostgreSQL metadata
   participant FS as Media volume
   Owner->>API: POST multipart with session + CSRF
-  API->>API: Bound size, validate PNG/JPEG, decode and re-encode
+  API->>API: Check 5 MB limit, PNG/JPEG signature, ImageReader bounds, re-encode
   API->>FS: Write opaque UUID file
-  API->>DB: Persist media metadata
-  API-->>Owner: 201 URL, media type, byte count
-  Owner->>API: GET public media UUID
+  API->>DB: Persist media_assets metadata
+  API-->>Owner: 201 {id, url, contentType, sizeBytes}
+  Owner->>API: GET /api/v1/public/media/{id}
   API->>DB: Resolve metadata
   API->>FS: Read opaque file
   API-->>Owner: Image bytes + nosniff + immutable cache
 ```
 
-Contact data is a separate content source. Example shape, with placeholders only:
-
-```yaml
-email: owner@example.invalid
-location: ""
-availability: ""
-links: []
-```
-
-The contact source is bundled/read by the backend and exposed as a typed JSON response. Do not put personal values in examples or accept submissions until privacy, retention, delivery, and anti-spam requirements are agreed.
-
 ## Request and consumption flows
 
-### Public visitor reads content
+### Public visitor reads content & submits inquiries
 
-1. React requests a `/api/v1/public/...` URL without credentials.
-2. Spring Security allows the intended public GET route; every other unlisted route remains denied.
-3. The application reads published content from PostgreSQL, or reads the contact YAML resource.
-4. The service maps data to public DTOs, omitting drafts, owner data, and internal fields.
-5. The API returns JSON, stable slugs, pagination metadata, and safe cache headers/ETags where appropriate.
+1. React requests `/api/v1/public/...` URLs without credentials (`credentials: "omit"`).
+2. Spring Security permits public `GET` routes plus stateless `POST /api/v1/public/inquiries` and `POST /api/v1/public/{articles|projects}/{slug}/view`; all unlisted routes remain denied.
+3. The application reads published content and `site_settings` from PostgreSQL (falling back to `contact/contact.yaml` only if settings are unavailable).
+4. `VisitorInquiryServiceImpl` silently drops honeypot-populated (`websiteUrl`) submissions and rate-limits real submissions (`3` inquiries per `10` minutes per UTC-daily-salted SHA-256 IP hash -> HTTP `429 ProblemDetail`), without storing plaintext visitor IPs.
+5. View-counter `POST`s atomically increment `content_entry.view_count` strictly when `status = 'PUBLISHED'` (returning `404` otherwise), with zero tracking cookies.
 
 ### Owner login
 

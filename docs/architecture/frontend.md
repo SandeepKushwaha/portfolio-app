@@ -1,6 +1,6 @@
 # Frontend architecture and request flows
 
-**Status:** Phase 4 implementation and local orchestration verified. React 19 + React Router 7 + Vite 6 under Deno 2 with Web Streams SSR, OpenAPI 3.1 client, comprehensive Markdown and Mermaid rendering, owner CMS authentication, and automated GitHub Actions CI integration. Exact runnable commands are documented in `frontend/README.md` and `frontend/deno.json`.
+**Status:** Phase 5 implemented and verified. React 19 + React Router 7 + Vite 6 under Deno 2 with Web Streams SSR, Tailwind CSS v4, 12 centralized shadcn/ui primitives, Dark/Light + 4-accent Zero-FOUC theme engine, `Standard`/`Wide`/`Full` layout presets, `motion/react` wrappers, SSR-safe dynamic Three.js `ThreeBackground`, TanStack Query SSR hydration + `@tanstack/react-store` UI state, OpenAPI 3.1 client, dual-theme Markdown/KaTeX/Mermaid rendering, PostgreSQL-backed settings, "Work with Me" `/contact` inquiry form, privacy-safe view counters, 4-tab Owner CMS with image upload (`ImageUploadField`), and enterprise SEO infrastructure (`seo.ts`, `/sitemap.xml`, `/robots.txt`). Exact runnable commands are documented in `frontend/README.md` and `frontend/deno.json`.
 
 ## Responsibility boundary
 
@@ -8,31 +8,33 @@
 flowchart TD
     subgraph DenoRuntime["Deno 2 Runtime Engine (frontend/)"]
         SERVER["Deno HTTP Server / SSR Engine"]
-        CONFIG["deno.json & Import Maps"]
+        CONFIG["deno.json & Tailwind v4 / Vite 6"]
     end
 
     subgraph ReactApp["React 19 Application Architecture"]
-        ROUTER["Router & Route Shell"]
+        ROUTER["Router Shell (root.tsx)\n- Zero-FOUC THEME_INIT_SCRIPT\n- Sanitized window.__ENV__\n- TanStack Query + uiStore\n- MotionConfig + ThreeBackground"]
 
         subgraph PublicArea["Public Visitor Presentation (/...)"]
-            HOME["Home / Landing Page (/)"]
+            HOME["Home / Hero (/)"]
             ABOUT["About & Profile (/about)"]
-            JOURNEY["Journey / Experience (/journey)"]
+            JOURNEY["Journey Timeline (/journey)"]
             PROJECTS["Projects Showcase (/projects)"]
             ARTICLES["Articles Index & Detail (/articles/*)"]
-            CONTACT["Read-Only Contact (/contact)"]
+            CONTACT["Contact & Work-with-Me (/contact)"]
+            SEO_ROUTES["SEO Routes (/sitemap.xml, /robots.txt)"]
         end
 
-        subgraph AdminArea["Protected Owner CMS (/admin/...)"]
-            LOGIN_UI["Owner Login & CSRF Hook"]
-            DASHBOARD["CMS Content Dashboard"]
-            EDITOR["Article/Project/Journey Editor"]
+        subgraph AdminArea["Protected Owner CMS (/login, /admin)"]
+            LOGIN_UI["Owner Sign In (/login, linked from Footer)"]
+            DASHBOARD["4-Tab CMS Workspace\n(Overview, Content, Inquiries, Settings)"]
+            EDITOR["ContentForm + MarkdownEditor + ImageUploadField"]
         end
 
         subgraph ApiBoundary["Frontend API Client Boundary"]
-            CLIENT["Typed OpenAPI Fetch Client"]
+            CLIENT["Typed OpenAPI Fetch Client (openapi.d.ts)"]
             CSRF_HANDLER["CSRF Token & Cookie Manager"]
             ERR_PARSER["RFC 7807 Problem Detail Parser"]
+            VIEW_BEACON["sessionStorage View Beacon (omit creds)"]
         end
     end
 
@@ -48,19 +50,21 @@ flowchart TD
     ApiBoundary -->|HTTPS /api/v1/...| SPRING_API
 ```
 
-`frontend/` is an independently buildable React application managed by Deno. It presents the public portfolio and private owner CMS, provides route-level loading/error/empty states, and maps API responses into UI view models. `backend/` is a separately buildable Spring Boot API that owns identity, authorization, CSRF validation, content validation/publication, persistence, and canonical API errors. The apps communicate through `contracts/openapi.yaml`; the frontend does not import backend persistence entities or assume undocumented fields.
+`frontend/` is an independently buildable React application managed by Deno. It presents the public portfolio and private owner CMS, provides route-level loading/error/empty states, and maps API responses into UI view models. `backend/` is a separately buildable Spring Boot API that owns identity, authorization, CSRF validation, content validation/publication, inquiry rate limiting, media sanitization, persistence, and canonical API errors. The apps communicate through `contracts/openapi.yaml`; the frontend does not import backend persistence entities or assume undocumented fields.
 
 ## Route areas
 
 | Route area | Access | Data source and behavior |
 |---|---|---|
-| `/` | Public | Approved profile and selected published highlights; neutral state when no approved content exists. |
-| `/about` | Public | Published profile/page content; no invented biography. |
-| `/journey` or `/experience` | Public | Canonical route selected at the Phase 5 decision checkpoint; published journey/experience only. |
-| `/projects` | Public | Published project index; cards target this index or owner-approved safe external URLs. No project-detail route is assumed. |
-| `/articles` and `/articles/:slug` | Public | Paginated published writing and stable slug details; draft/archived slugs share public not-found behavior. |
-| `/contact` | Public | Read-only Markdown/YAML-backed contact details. No form or submission API in v1. |
-| `/admin/**` | Owner UI | Session-aware CMS UI for profile, pages, experience, projects, and articles; backend authorization remains authoritative. |
+| `/` | Public | CMS-driven `site_settings` & `profile` hero with `<StatusBeacon />`, optional `avatarUrl`/`coverImageUrl`, and published project/article highlights via `<ContentCard />` (zero invented metrics). |
+| `/about` | Public | Published profile/page content with `<PageHeader />`, `<MarkdownBody />`, and profile media card; no invented biography. |
+| `/journey` | Public | Canonical interactive chronological timeline with `<ScrollProgressLine variant="spine" />`, organization/duration badges, and mobile reflow; published experience only. |
+| `/projects` | Public | Published project showcase with `<FilterPills />`, search, constrained `16:9` covers, `viewCount` badges, safe external links (`isSafeExternalUrl`), and click-triggered view beacons. |
+| `/articles` and `/articles/:slug` | Public | Server-side JSONB category filtering, `readingTimeMinutes`, `viewCount`, sticky desktop TOC (`extractHeadings`), `<ShareButtons />`, `<ScrollProgressLine variant="top" />`, and dual-theme Markdown/Mermaid; draft/archived slugs return 404. |
+| `/pages/:slug` | Public | Published general Markdown pages with 404 for unpublished slugs. |
+| `/contact` | Public | Live PostgreSQL `site_settings` contact details, copy email, `<StatusBeacon />`, privacy notice, and "Work with Me" inquiry form (`POST /api/v1/public/inquiries` with `websiteUrl` honeypot). |
+| `/sitemap.xml`, `/robots.txt` | Public | Dynamic XML sitemap and `robots.txt` using runtime `APP_CANONICAL_ORIGIN` / request origin (`seo.ts`). |
+| `/login`, `/admin` | Owner UI | Linked subtly from `SiteFooter`; neutral SSR shell, client session check, and 4-tab CMS (`Overview` KPIs, `Content` CRUD + `ImageUploadField`, `Inquiries` detail `Dialog` + triage, `Site Settings` `ContactSettingsForm`). |
 
 Route labels, data use, and content rules are detailed in `.planning/phases/04-frontend-integration/` and `.planning/phases/05-portfolio-experience/`.
 
@@ -73,14 +77,16 @@ sequenceDiagram
   participant A as Spring Boot API
   participant D as PostgreSQL
   V->>F: GET public route
-  F->>A: Anonymous GET /api/v1/public/**
-  A->>D: Query published records only
-  D-->>A: Published rows
+  F->>A: Anonymous GET /api/v1/public/** (settings, profile, content)
+  A->>D: Query published records & site_settings
+  D-->>A: Published rows + settings
   A-->>F: Contract DTOs and safe cache semantics
-  F-->>V: SSR HTML, route metadata, hydrated page
+  F-->>V: Zero-FOUC SSR HTML, sanitized __ENV__, hydrated page
+  V->>A: Optional stateless POST /api/v1/public/inquiries (credentials: omit)
+  V->>A: Optional sessionStorage-deduped POST /api/v1/public/{articles|projects}/{slug}/view
 ```
 
-Use only typed anonymous public operations for public SSR and route loaders. Do not include admin/editor fields, draft content, owner cookies, or CMS responses in public HTML or shared caches. Keep article/page Markdown rendering on the reviewed safe renderer with raw HTML disabled and safe URL handling. A direct URL request must return route content and title/description in initial HTML, not a JS-only shell.
+Use only typed anonymous public operations for public SSR and route loaders (`credentials: "omit"`). Do not include admin/editor fields, draft content, owner cookies, or CMS responses in public HTML or shared caches. Keep article/page Markdown rendering on the reviewed safe renderer with raw HTML disabled (`rehype-sanitize`) and safe URL handling. A direct URL request must return route content and title/description in initial HTML, not a JS-only shell. `root.tsx` injects only public browser-safe `window.__ENV__.API_BASE_URL` (never internal `http://backend:8080`), escaped against `<` injection.
 
 ## Owner authentication and writes
 
@@ -122,11 +128,12 @@ The owner signs in with the app-managed email/password account. Spring issues a 
 
 ## API and UI state handling
 
-- Generate or maintain client types from `contracts/openapi.yaml` only after the Phase 4 package review approves a tool. Otherwise use a small typed mapping layer and contract checks.
-- Centralize base URL, Fetch credentials, Problem Details parsing, pagination mapping, and CSRF behavior in the frontend API boundary; route components must not each invent request conventions.
-- Preserve separate loading, empty, not-found, validation, conflict, unauthorized, forbidden, and recoverable network-error states where the contract requires them.
+- Generate and maintain client types from `contracts/openapi.yaml` via `deno task openapi:generate` (`frontend/app/api/openapi.d.ts`) and keep `contracts/postman/portfolio-backend.postman_collection.json` synchronized via `deno run -A scripts/sync-postman.ts`.
+- Centralize base URL, Fetch credentials, Problem Details parsing, pagination mapping, and CSRF behavior in `frontend/app/api/` and `frontend/app/auth/`; route components must not invent request conventions.
+- Use per-request `createQueryClient()` on SSR and singleton `getQueryClient()` on the client (`frontend/app/lib/queryClient.ts`), and manage fine-grained UI customization (`theme`, `accent`, `layoutWidth`, `motion`, `ambient`) via `uiStore` (`@tanstack/react-store`) synchronized with `THEME_INIT_SCRIPT`.
+- Preserve separate loading, empty, not-found, validation (`400`), rate-limit (`429`), payload-limit (`413`), conflict (`409`), unauthorized (`401`), forbidden (`403`), and recoverable network-error states.
 - Never turn an API error into a claim that a write succeeded; do not automatically retry unsafe requests.
-- Contact stays read-only. Do not add analytics, submissions, or third-party data collection without a separately approved scope change.
+- Visitor contact inquiries use `POST /api/v1/public/inquiries` (`credentials: "omit"`, honeypot `websiteUrl`, server rate limiting) and view counters use `sessionStorage`-deduped `POST /api/v1/public/{articles|projects}/{slug}/view` with zero tracking cookies or visitor PII.
 
 ## Accessibility, SEO, and privacy
 

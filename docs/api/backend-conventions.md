@@ -1,27 +1,27 @@
 # Backend API conventions
 
-Status: design baseline for review; v1 authentication is app-managed email/password with a server-side session.
+Status: Phase 5 implemented and verified (`V1`–`V6`); authentication is app-managed email/password with a server-side session, PostgreSQL `site_settings` stores owner contact/branding configuration, and public stateless `POST` routes handle rate-limited inquiries and privacy-safe view counters.
 
 ## Boundaries
 
 ```mermaid
 flowchart TD
     REQ["Incoming HTTP Request"] --> CORS["CORS Filter\n(Exact Frontend Origins)"]
-    CORS --> CSRF["CSRF Filter\n(Validate X-CSRF-TOKEN on Unsafe Methods)"]
+    CORS --> CSRF["CSRF Filter\n(Validate X-CSRF-TOKEN; Exempt Stateless Public Inquiries & Views)"]
     CSRF --> ROUTER{"Route Segregation"}
 
-    ROUTER -->|"/api/v1/public/**"| PUB["Public Endpoints\n- Anonymous Access\n- Filter: status == PUBLISHED\n- Draft Slugs Return 404"]
+    ROUTER -->|"/api/v1/public/**"| PUB["Public Endpoints\n- Anonymous Access\n- GET: status == PUBLISHED, settings, media\n- POST /inquiries (honeypot + salted IP limit)\n- POST /{articles|projects}/{slug}/view"]
     ROUTER -->|"/api/v1/auth/**"| AUTH["Auth Endpoints\n- GET /csrf (Public Token)\n- POST /login (Session Rotation)\n- GET /session (Session Status)\n- POST /logout (Invalidation)"]
-    ROUTER -->|"/api/v1/admin/**"| ADM["Admin CMS Endpoints\n- Requires ROLE_OWNER\n- Draft, Published, Archived Access\n- Audited Writes & State Transitions"]
+    ROUTER -->|"/api/v1/admin/**"| ADM["Admin CMS Endpoints\n- Requires ROLE_OWNER + CSRF\n- Content CRUD, Settings, Inquiries,\n  Analytics Summary, Media Upload"]
     ROUTER -->|"/api/v1/health/**"| HLTH["Health & Probes\n- Liveness & Readiness"]
 ```
 
-- Public read routes live under `/api/v1/public`; they return published content only.
-- Owner CMS routes live under `/api/v1/admin`; every operation requires the owner role.
-- V1 login is Spring Security-managed email/password with server-side session. `/api/v1/auth/csrf`, `/api/v1/auth/login`, `/api/v1/auth/session`, and `/api/v1/auth/logout` are auth/session operations, not CMS CRUD resources.
-- Keep controller DTOs separate from JPA entities. PostgreSQL is the source of truth for CMS-managed content. Public contact details are configuration content maintained in Markdown/YAML and are not a contact-submission store.
+- Public read routes live under `/api/v1/public`; they return published content, public `site_settings` / `contact`, and stored PNG/JPEG media assets (`nosniff`, immutable cache) only. Stateless public `POST` endpoints are restricted strictly to `/api/v1/public/inquiries`, `/api/v1/public/articles/{slug}/view`, and `/api/v1/public/projects/{slug}/view`.
+- Owner CMS routes live under `/api/v1/admin`; every operation requires `ROLE_OWNER` and CSRF validation on unsafe methods.
+- Authentication is Spring Security-managed email/password with server-side session (`JSESSIONID`). `/api/v1/auth/csrf`, `/api/v1/auth/login`, `/api/v1/auth/session`, and `/api/v1/auth/logout` are auth/session operations, not CMS CRUD resources.
+- Keep controller DTOs separate from JPA entities. PostgreSQL is the source of truth for CMS-managed content (`content_entry`), site configuration (`site_settings`, with `contact/contact.yaml` fallback only), visitor inquiries (`visitor_inquiry`, storing only daily-salted SHA-256 `ip_hash`), and uploaded image metadata (`media_assets`).
 - Use `dev.kushwaha.sandeep.portfolio.app` as the Java base package. Keep web controllers, services (`service.impl` for implementations), Spring Data repositories, configuration, filters, DTOs, entities, validation, security, utilities, and exceptions in their matching packages. Spring Data repository interfaces do not need hand-written `impl` classes; do not add a custom security filter unless a concrete protocol requires one.
-- Use UUID primary keys for persisted entities and `string`/`uuid` identifiers in OpenAPI. Schema changes after an applied migration must use a new Flyway migration.
+- Use UUID primary keys for persisted entities (except the singleton `'default'` `site_settings` row) and `string`/`uuid` identifiers in OpenAPI. Schema changes after an applied migration must use a new Flyway migration.
 - Public content types: profile/about, journey/experience, projects/work, articles, and general pages. Flexible categories/tags allow future research, lifestyle, and opinion content.
 
 ## Resource and publication rules
@@ -46,6 +46,8 @@ flowchart TD
     DTO -->|AccessDeniedException| E403["403 Forbidden\nRFC 7807 ProblemDetail\ncode: 'FORBIDDEN'\ndetail: 'Access denied'"]
     DTO -->|ResourceNotFoundException| E404["404 Not Found\nRFC 7807 ProblemDetail\ncode: 'NOT_FOUND'\ndetail: 'Resource not found'"]
     DTO -->|DataIntegrityViolation| E409["409 Conflict\nRFC 7807 ProblemDetail\ncode: 'CONFLICT'\ndetail: 'Slug or constraint conflict'"]
+    DTO -->|MaxUploadSizeExceededException| E413["413 Payload Too Large\nRFC 7807 ProblemDetail\ncode: 'PAYLOAD_TOO_LARGE'\ndetail: 'Uploaded media exceeds 5 MB limit'"]
+    DTO -->|RateLimitExceeded| E429["429 Too Many Requests\nRFC 7807 ProblemDetail\nstatus: 429\ndetail: 'Too many inquiries submitted'"]
     DTO -->|Generic Exception| E500["500 Internal Server Error\nRFC 7807 ProblemDetail\ncode: 'INTERNAL_ERROR'\ndetail: 'An unexpected error occurred'"]
 ```
 
